@@ -90,9 +90,14 @@
   function safeText(value) { return String(value == null ? '' : value); }
   function renderAttendance(value) {
     const entries = [];
-    Object.entries(value || {}).forEach(([date, records]) => {
-      Object.entries(records || {}).forEach(([id, item]) => {
-        if (item && typeof item === 'object') entries.push({ id, date, ...item });
+    Object.entries(value || {}).forEach(([key, item]) => {
+      if (!item || typeof item !== 'object') return;
+      if (typeof item.nis === 'string' || typeof item.isoDate === 'string' || typeof item.status === 'string') {
+        entries.push({ id: key, ...item });
+        return;
+      }
+      Object.entries(item).forEach(([id, record]) => {
+        if (record && typeof record === 'object') entries.push({ id, date: key, ...record });
       });
     });
     entries.sort((a,b) => String(b.isoDate || b.date || b.dateKey || b.date).localeCompare(String(a.isoDate || a.date || a.dateKey || a.date)) || String(b.time || '').localeCompare(String(a.time || '')));
