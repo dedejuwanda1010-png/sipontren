@@ -208,3 +208,11 @@ The user supplied a local Firebase JSON export for inspection. A read-only local
 A local read-only dry-run utility and sanitized report were created in the working session. The utility reads a supplied JSON file, reports structural counts and anomalies, and writes only a sanitized Markdown report. It makes no network/Firebase calls and does not write a migrated JSON or modify the source. The user should run it locally against their own backup if they want to reproduce the report.
 
 No production database, Firebase Rules, or application data were changed. Cloud sync remains disabled.
+
+## Data-preservation fix in state normalization (2026-12-06)
+
+- Updated `normalizeState()` so fee variables are no longer filtered out merely because the key is `seragam` or the label contains "seragam". The prior filter could silently remove a configured fee item that historical payment records reference.
+- Added `customSubjects` to the initial state and preserved the production `customSubjects` array independently during normalization. It is intentionally not merged into `subjects` until the application semantics and user-facing behavior are reviewed.
+- This change is limited to the repository branch `perbaikan-keamanan`; no Firebase data, Rules, or production deployment was changed.
+- The cloud feature flag remains disabled.
+- Validation performed in this step: source-level inspection of the updated normalization blocks and comparison against the uploaded backup's observed key structure. Browser/runtime integration tests and a production migration have not been performed.
