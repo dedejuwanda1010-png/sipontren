@@ -51,6 +51,10 @@ test.before(async () => {
         'guru-a': {
           classes: { 'VII-A': true },
           subjects: { IPA: true }
+        },
+        'guru-b': {
+          classes: { 'VII-B': true },
+          subjects: { IPS: true }
         }
       },
       attendance: {
@@ -96,6 +100,17 @@ test('teacher can read assigned class and subject attendance only', async () => 
   const db = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
   await assertSucceeds(get(ref(db, 'attendance/2026-12-01/ATT-A')));
   await assertFails(get(ref(db, 'attendance/2026-12-01/ATT-B')));
+});
+
+test('teacher assignment records are readable only by their own UID', async () => {
+  const ownDb = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
+  await assertSucceeds(get(ref(ownDb, 'teacherAssignments/guru-a')));
+  await assertFails(get(ref(ownDb, 'teacherAssignments/guru-b')));
+  await assertFails(get(ref(ownDb, 'teacherAssignments')));
+
+  const otherDb = testEnv.authenticatedContext('guru-b', { role: 'teacher' }).database();
+  await assertSucceeds(get(ref(otherDb, 'teacherAssignments/guru-b')));
+  await assertFails(get(ref(otherDb, 'teacherAssignments/guru-a')));
 });
 
 test('bendahara can read finance paths but not operations permits', async () => {
