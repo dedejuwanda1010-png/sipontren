@@ -167,3 +167,10 @@ test('child-level grants do not grant collection or parent reads', async () => {
   await assertSucceeds(get(ref(anonymousDb, 'announcements/ANN-PUBLIC')));
   await assertFails(get(ref(anonymousDb, 'announcements')));
 });
+
+
+test('guardian UID mapping, not a client role claim, controls student reads', async () => {
+  const forgedRoleDb = testEnv.authenticatedContext('wali-b', { role: 'guardian' }).database();
+  await assertFails(get(ref(forgedRoleDb, 'students/NIS-A/profile')));
+  await assertFails(get(ref(forgedRoleDb, 'students/NIS-A/attendance')));
+});
