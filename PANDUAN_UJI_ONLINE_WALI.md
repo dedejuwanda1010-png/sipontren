@@ -50,3 +50,15 @@ Jangan pernah membuka `authPrivate` untuk pembacaan klien. Pastikan Rules defaul
 ## Catatan sebelum produksi
 
 Draft Rules saat ini hanya mengatur pembacaan jalur terstruktur tertentu. Aplikasi lama masih menggunakan skema monolitik dan belum seluruh alur absensi guru ditulis ke jalur per-santri. Karena itu, Portal Wali tidak boleh dianggap siap produksi hanya karena halaman login dapat dibuka. Perlu migrasi terencana dan pengujian isolasi lintas akun terlebih dahulu.
+
+
+## Firebase staging yang sudah dibuat
+
+- Project ID: `sipontren-staging`
+- Realtime Database: `https://sipontren-staging-default-rtdb.asia-southeast1.firebasedatabase.app`
+- Region: `asia-southeast1`
+- RTDB dibuat dalam locked mode.
+- Web app staging terdaftar; konfigurasi Web SDK staging dipasang pada `wali-online.html`.
+- Alias CLI `staging` ditambahkan pada `.firebaserc`; alias `default` tetap menunjuk emulator `demo-sipontren-emulator`.
+
+**Batas aman:** perubahan ini hanya konfigurasi source code pada branch `perbaikan-keamanan`. Belum ada deploy Hosting/Functions/Rules, belum ada pembuatan akun Auth, belum ada secret, dan belum ada data uji yang ditulis ke Firebase. Jangan jalankan perintah deploy tanpa memilih project `staging` secara eksplisit. Project produksi `sipontren-46475` tidak ditambahkan sebagai alias CLI.
