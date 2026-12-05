@@ -14,7 +14,7 @@ const DATABASE_URL = 'https://sipontren-staging-default-rtdb.asia-southeast1.fir
 
 function loginEmail(nis) {
   const encoded = Buffer.from(nis, 'utf8').toString('base64url');
-  return 'wali-' + encoded + '@accounts.sipontren.invalid';
+  return 'wali-' + encoded + '@sipontren-staging.firebaseapp.com';
 }
 
 function validateRows(rows) {
