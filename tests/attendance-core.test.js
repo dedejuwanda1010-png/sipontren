@@ -42,8 +42,11 @@ test('pondok attendance checks pondok class and role', () => {
   ), true);
 });
 
-test('idempotency accepts an identical retry but not a changed record', () => {
-  const record = { ...valid, requestId: valid.requestId };
-  assert.equal(core.sameRequest(record, valid), true);
-  assert.equal(core.sameRequest(record, { ...valid, status: 'Izin' }), false);
+test('idempotency accepts an identical retry but rejects changed attendance details or teacher', () => {
+  const record = { ...valid, teacherUid: 'teacher-a' };
+  assert.equal(core.sameRequest(record, { ...valid, teacherUid: 'teacher-a' }), true);
+  assert.equal(core.sameRequest(record, { ...valid, teacherUid: 'teacher-b' }), false);
+  assert.equal(core.sameRequest(record, { ...valid, teacherUid: 'teacher-a', status: 'Izin' }), false);
+  assert.equal(core.sameRequest(record, { ...valid, teacherUid: 'teacher-a', time: '07:11' }), false);
+  assert.equal(core.sameRequest(record, { ...valid, teacherUid: 'teacher-a', topic: 'Unit 2' }), false);
 });
