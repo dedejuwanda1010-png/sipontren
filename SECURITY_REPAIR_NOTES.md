@@ -444,3 +444,11 @@ No production Firebase Rules, data, Authentication accounts, `index.html`, or de
 - The Wali portal remains scoped to the student record associated with the logged-in NIS; it does not expose a class directory or other students. This is intentional privacy behavior, not a missing class browser.
 - These are client-side navigation and filtering improvements. They do not create server-enforced authorization. The app still has the previously documented monolithic local-state and client-side credential limitations. Cloud sync remains disabled and Firebase production has not been changed.
 - Emulator tests and browser interaction tests have not been run in this environment. Verify the new class navigation and teacher class-scope behavior with synthetic/local data before any production release.
+
+## Teacher attendance write-entry validation (2026-12-06)
+
+- Added a second validation gate inside `setGuruStudentStatus()`, the function used by both checklist buttons and barcode/manual NIS entry.
+- Before recording attendance, the function now verifies that the teacher session resolves to a known teacher, the NIS resolves to an existing student, the selected class is in that teacher's assigned class list, and the student belongs to that exact formal or pondok class.
+- Attendance status is restricted to `Hadir`, `Sakit`, `Izin`, or `Alpa`; unsupported session categories are rejected.
+- This closes a client-side workflow gap where a manually supplied NIS could reach the attendance writer without passing the roster filter.
+- This remains client-side validation only. A user who can alter browser state/code may bypass it; production authorization and write validation must be enforced by trusted backend code and Firebase Rules. Emulator tests and browser interaction tests have not yet been run for this change.
