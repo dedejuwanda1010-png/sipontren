@@ -248,3 +248,79 @@ The present PIN flows may continue to serve as a local/offline workflow, but the
 ### Safe status
 
 No login code, Firebase Rules, production database, or deployment was changed as part of this audit. The only change in this step is this documentation entry on `perbaikan-keamanan`. Browser/runtime and Firebase Emulator tests remain outstanding.
+
+
+## Proposed role-scoped data architecture (design only; 2026-12-06)
+
+This section is a target design to guide a later refactor. It is not an implemented database schema, Firebase Ruleset, or migration script. Exact field-level mapping must be validated against every UI workflow and the backup before implementation.
+
+### Design principles
+
+- Do not expose the current monolithic `appState` to every signed-in client.
+- Separate identity/authorization from business records. Client-submitted role names, NIS values, teacher codes, and class assignments are never authoritative.
+- Keep private credentials and authorization mappings out of general-purpose profile records.
+- Enforce access on the server (Realtime Database Rules and, where appropriate, trusted Cloud Functions); client-side hidden tabs are usability only.
+- Grant least privilege per record and operation. Reads and writes are separate decisions.
+- Keep an immutable pre-migration backup and perform a dry-run comparison before any production migration.
+
+### Proposed logical data domains
+
+The following names are illustrative and subject to review; do not create these paths in production yet.
+
+| Logical domain | Suggested path shape | Intended consumers |
+| --- | --- | --- |
+| Public school configuration | `/publicConfig` | Public app and authenticated roles; only non-sensitive display values |
+| Staff authorization | `/authorization/staff/{uid}` | Server provisioning only; client may read only its own minimal claims if required |
+| Guardian authorization | `/authorization/guardians/{uid}` | Server provisioning only; maps UID to permitted student record(s) |
+| Student private profile | `/students/{nis}/profile` | Linked guardian for own student; authorized staff according to duty |
+| Student finance | `/students/{nis}/finance` | Linked guardian read-only view for own student; finance roles for maintenance |
+| Student permits | `/students/{nis}/permits/{permitId}` | Linked guardian for own student; authorized permit staff |
+| Teacher directory (safe view) | `/staffDirectory/{teacherId}` | Authenticated users only if needed; exclude PIN and private fields |
+| Teacher assignments | `/teacherAssignments/{uid}` | Assigned teacher read-only; server/admin provisioning |
+| Attendance | `/attendance/{date}/{recordId}` | Assigned teacher for permitted class/subject workflow; authorized staff |
+| Finance ledger | `/finance/payments/{paymentId}` | Finance roles; guardian sees only a filtered own-student view |
+| Fee catalog | `/finance/feeCatalog` | Public-safe fee descriptions if needed; write restricted to finance/admin |
+| Permits queue | `/operations/permits/{permitId}` | Authorized operations staff; guardian access limited to own records |
+| PPDB | `/admissions/applicants/{applicantId}` | Admissions staff; public applicant receives only a narrowly scoped status response |
+| QRIS review queue | `/finance/qrisPending/{paymentId}` | Finance roles only |
+| Announcements | `/announcements/{id}` | Public/authenticated read according to content; authorized publisher write |
+| Subjects | `/academics/subjects` | Relevant academic staff; authorized editor write |
+| Audit events | `/audit/{eventId}` | Trusted server writes; limited reviewer reads |
+
+### Role and access matrix (initial proposal)
+
+| Role | Read scope | Write scope |
+| --- | --- | --- |
+| Public visitor | Public configuration, published announcements, own PPDB status response only | Submit own PPDB application through validated endpoint |
+| Guardian | Linked student's safe profile, own permit history, own finance statement | Own permitted request and profile photo workflow only after validation |
+| Teacher | Own safe profile, assigned classes/subjects, attendance data needed for assigned work | Attendance records only within assigned class/subject and permitted time/workflow |
+| Bendahara | Finance catalog, payment ledger, QRIS queue, minimum student identity fields needed for billing | Finance records and fee settings under approved business rules |
+| Pengasuh/admin | Student, attendance, permits, teacher, admissions, and operational data required by approved duties | Corresponding operational records; sensitive finance actions remain separately permissioned if required |
+| System administrator | Provisioning and technical configuration | Identity mapping, rules, and system configuration through trusted administrative process |
+
+This matrix is a discussion baseline, not authorization approval. In particular, the exact finance visibility of Pengasuh, the guardian photo workflow, and the teacher attendance correction workflow must be confirmed with the institution.
+
+### Migration mapping and preservation requirements
+
+- Existing `students`, `teachers`, `attendanceLogs`, `payments`, `permits`, `settings`, `feeVariables`, `subjects`, `customSubjects`, `announcements`, `ppdbApplicants`, and `pendingQrisPayments` must be inventoried field by field before splitting.
+- Do not copy student PINs, teacher PINs, admin PINs, or Bendahara PINs into the new profile paths. Replace them with individually provisioned Firebase Authentication identities and server-controlled mappings; plan credential reset/activation with the institution.
+- Do not discard historical payment rows or silently infer missing months/fee keys. Preserve the original payment IDs and source records; send anomalies to a reconciliation report.
+- Preserve `subjects` and `customSubjects` separately until their business meaning is confirmed.
+- Preserve the legacy `seragam` fee key and any historical references until Bendahara approves a reconciliation.
+- The backup snapshot did not contain `ppdbApplicants` or `pendingQrisPayments`; confirm whether they are empty, stored elsewhere, or intentionally omitted before migration.
+- Keep an explicit source-to-target count and monetary-total reconciliation for payments, plus record counts and identifier checks for every migrated collection.
+
+### Implementation and test sequence
+
+1. Inventory all reads/writes and UI workflows by collection, including hidden modals, exports, public links, and QRIS approval.
+2. Confirm the role matrix and identity provisioning process with the institution.
+3. Implement a local-only data adapter and schema validator; no Firebase writes.
+4. Write emulator-only Rules and trusted server functions; do not publish them to the production project.
+5. Create synthetic test identities for each role and test both allowed and denied access, including cross-student, cross-class, wrong-role, and privilege-escalation cases.
+6. Run migration transformation against a copy of the backup, compare record counts, payment totals, orphan references, and checksums; obtain finance and operations review.
+7. Only after explicit approval, schedule production migration and Rules rollout with a tested rollback plan.
+8. Re-enable cloud sync only after emulator tests, security review, and controlled production verification pass.
+
+### Current boundary
+
+No paths, Rules, Authentication users, Cloud Functions, or production data were created or changed by this design note. The application remains in local-only fail-closed mode. This proposal requires further field-level analysis and institutional approval before implementation.
