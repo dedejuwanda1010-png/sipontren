@@ -452,3 +452,11 @@ No production Firebase Rules, data, Authentication accounts, `index.html`, or de
 - Attendance status is restricted to `Hadir`, `Sakit`, `Izin`, or `Alpa`; unsupported session categories are rejected.
 - This closes a client-side workflow gap where a manually supplied NIS could reach the attendance writer without passing the roster filter.
 - This remains client-side validation only. A user who can alter browser state/code may bypass it; production authorization and write validation must be enforced by trusted backend code and Firebase Rules. Emulator tests and browser interaction tests have not yet been run for this change.
+
+## Progressive class browsing (2026-12-06)
+
+- Admin/Pengasuh class browsing now starts with formal jenjang choices. After selecting a jenjang, the next step displays only rombel values found under that jenjang, with a back-to-jenjang action.
+- Selecting a jenjang or rombel filters the student roster; pondok classes remain a separate direct navigation group.
+- The all-students action clears the selected jenjang and all class filters.
+- This is a navigation and usability improvement over independent simultaneous jenjang/rombel lists. It does not provide server-side access control; Wali and Guru access must continue to be enforced by trusted authorization, not by this admin browser.
+- Browser regression testing has not yet been run.
