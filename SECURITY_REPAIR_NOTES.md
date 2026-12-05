@@ -106,3 +106,14 @@ Remaining caveats:
 - Do not change the flag to true until Firebase Authentication is integrated into the app, role/UID mappings are established, database rules are tested with the Firebase Emulator (including unauthenticated, wali, teacher, bendahara, and pengasuh cases), and a controlled migration/rollback plan is approved.
 - Existing data in Firebase is not deleted or modified by this change. Existing local browser data remains in local storage, subject to the user's browser/device storage lifecycle.
 - This does not by itself secure the Firebase project against direct external access. The deployed Realtime Database Rules must be inspected and set to deny unauthorized access independently.
+
+## Production database path and backup checkpoint (2026-12-06)
+
+- The user inspected the Firebase Realtime Database console for project `sipontren-46475`. The visible production root node is `sipontren_data`.
+- The visible child keys under that root are `announcements`, `attendanceLogs`, `customSubjects`, `feeVariables`, `lastUpdated`, `payments`, `permits`, `settings`, `students`, `subjects`, and `teachers`. This inventory is based on screenshots of key names only; nested schemas and record contents have not been inspected.
+- The inspected Rules screenshot showed a deny rule for `sipontren_data`. No grant was visible in the displayed JSON. The full currently published ruleset and effective access have not been independently tested.
+- Both the repository `main` and `perbaikan-keamanan` versions of `index.html` configure the Realtime Database root as `sipontren_v45_data`, not `sipontren_data`. The project configuration points to the same Firebase project shown in the console.
+- This path mismatch is unresolved. Do not change the configured root path, rename nodes, copy records, or enable cloud sync until the actual deployed app/version, full schema mapping, backup contents, and migration/rollback procedure are verified.
+- The user reports that they completed a manual JSON export and saved it outside the chat. This backup has not been opened or independently verified by maintainers; treat it as user-reported, not verified.
+- No Firebase data or Rules were changed during this inspection. Cloud sync remains disabled by `FIREBASE_CLOUD_WRITES_ENABLED = false`.
+- Next safe work: inspect the full application data model and every Firebase read/write path; produce a field-by-field migration mapping and a dry-run/validation checklist. Any migration or production Rules change requires separate explicit approval after backup verification.
