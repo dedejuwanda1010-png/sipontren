@@ -86,3 +86,81 @@ exports.guardianSignIn = onCall(
     }
   }
 );
+
+
+const {
+  validateAttendanceInput,
+  teacherCanRecord,
+  sameRequest
+} = require("./attendance-core");
+
+// Staging contract: authorization/teachers/{uid} is provisioned by a trusted
+// admin process and contains { active, code, name, roleType, classes[], subjects[] }.
+// Student profiles live at students/{nis}/profile. No browser-supplied teacher
+// identity, class assignment, or student name is trusted by this endpoint.
+exports.recordStudentAttendance = onCall(
+  {
+    region: REGION,
+    enforceAppCheck: true
+  },
+  async (request) => {
+    if (!request.auth || request.auth.token.role !== "teacher") {
+      throw new HttpsError("permission-denied", "Akun guru diperlukan.");
+    }
+
+    const parsed = validateAttendanceInput(request.data);
+    if (!parsed.ok) {
+      throw new HttpsError("invalid-argument", "Data absensi tidak valid.");
+    }
+    const attendance = parsed.value;
+    const uid = request.auth.uid;
+    const db = getDatabase();
+
+    try {
+      const [teacherSnap, studentSnap] = await Promise.all([
+        db.ref("authorization/teachers/" + uid).get(),
+        db.ref("students/" + attendance.nis + "/profile").get()
+      ]);
+      const teacher = teacherSnap.val();
+      const student = studentSnap.val();
+
+      if (!student || !teacherCanRecord(teacher, attendance, student)) {
+        throw new HttpsError("permission-denied", "Guru tidak memiliki akses untuk kelas atau santri ini.");
+      }
+
+      const record = {
+        id: attendance.requestId,
+        requestId: attendance.requestId,
+        nis: attendance.nis,
+        studentName: typeof student.name === "string" ? student.name : "",
+        mode: attendance.mode,
+        kelas: attendance.kelas,
+        mapel: attendance.mapel,
+        topic: attendance.topic,
+        teacherName: typeof teacher.name === "string" ? teacher.name : "",
+        teacherCode: typeof teacher.code === "string" ? teacher.code : "",
+        isoDate: attendance.isoDate,
+        date: new Date(attendance.isoDate + "T00:00:00.000Z").toLocaleDateString("id-ID", { timeZone: "UTC" }),
+        time: attendance.time,
+        status: attendance.status,
+        createdAt: Date.now()
+      };
+
+      const recordRef = db.ref("students/" + attendance.nis + "/attendance/" + attendance.requestId);
+      const result = await recordRef.transaction((current) => {
+        if (current === null) return record;
+        if (sameRequest(current, record)) return current;
+        return; // Abort: same idempotency key cannot overwrite another record.
+      });
+
+      if (!result.committed && !sameRequest(result.snapshot.val(), record)) {
+        throw new HttpsError("already-exists", "ID permintaan sudah digunakan untuk catatan berbeda.");
+      }
+      return { ok: true, id: attendance.requestId, duplicate: !result.committed };
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      console.error("recordStudentAttendance failed", error);
+      throw new HttpsError("internal", "Absensi belum dapat disimpan. Coba lagi nanti.");
+    }
+  }
+);
