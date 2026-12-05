@@ -44,3 +44,11 @@ The root used by the app (`sipontren_v45_data`) differs from the root in the Rul
 ## Scope of this commit
 
 This file documents the verified starting point and safe migration sequence. It does not claim that authentication or per-role database security is implemented. No existing records are deleted or rewritten.
+
+## Branch changes applied
+
+- Public PPDB status lookup now requires both the exact registration number and the guardian WhatsApp number, instead of accepting a partial applicant-name search.
+- Public PPDB status responses no longer disclose the assigned NIS, guardian PIN, or internal administrator notes.
+- PPDB enrollment approval now refuses to process an applicant whose status is no longer `Menunggu Verifikasi`, reducing accidental repeat enrollment from stale/repeated actions.
+
+These are client-side privacy and workflow improvements, not a replacement for server-side authorization. Because the app still downloads and stores the full shared data object in the browser, production access remains dependent on correctly restrictive Firebase Rules and a future role-scoped data migration. Do not treat this branch as production-secure yet.
