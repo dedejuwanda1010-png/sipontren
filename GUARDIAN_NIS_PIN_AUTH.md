@@ -64,3 +64,13 @@ The Rules draft grants the linked guardian read access to the attendance child p
 - Deploy reviewed Rules that include the per-student attendance read rule.
 
 The standalone page is intentionally not linked from the live app and cannot authenticate until these prerequisites are completed. It is a preview implementation, not a live service. Do not deploy it against production until the owner approves the Firebase changes and the migration has been rehearsed on a backup.
+
+
+## Login guru (pratinjau backend, belum aktif)
+
+- Callable `teacherSignIn` menerima kode guru + PIN dan memverifikasi hash scrypt pada `authPrivate/teacherCredentials/{KODE}`.
+- Credential berisi `active`, `code`, `uid`, `pinSalt`, `pinHash`.
+- Mapping otorisasi wajib tersedia di `authorization/teachers/{uid}` dengan `active`, `code`, `name`, `roleType` (`sekolah` atau `pondok`), `classes[]`, dan `subjects[]`.
+- UID, PIN hash, role, dan penugasan harus dibuat melalui proses admin tepercaya. Jangan menaruh PIN mentah atau membuat mapping dari browser/localStorage.
+- Setelah login, callable `recordStudentAttendance` memeriksa ulang mapping guru dan profil santri sebelum menulis absensi.
+- Belum dideploy atau diaktifkan. Skema ini adalah kontrak staging untuk ditinjau sebelum provisioning.
