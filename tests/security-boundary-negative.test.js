@@ -24,7 +24,8 @@ function redTeamFixture() {
     ],
     attendanceLogs: [
       { id: 'ATT-A', nis: 'NIS-A', kelas: 'VII-A', mapel: 'IPA', date: '2026-12-01', status: 'Hadir', teacherCode: 'G-A' },
-      { id: 'ATT-B', nis: 'NIS-B', kelas: 'VII-B', mapel: 'IPS', date: '2026-12-01', status: 'Hadir', teacherCode: 'G-B' }
+      { id: 'ATT-B', nis: 'NIS-B', kelas: 'VII-B', mapel: 'IPS', date: '2026-12-01', status: 'Hadir', teacherCode: 'G-B' },
+      { id: 'ATT-LEGACY', nis: 'NIS-B', kelas: 'VII-B', mapel: 'IPS', date: '2026-12-02', status: 'Izin' }
     ],
     paymentsByCashier: [{ id: 'LEDGER-1', amount: 999 }]
   };
@@ -46,7 +47,7 @@ test('KNOWN SECURITY GAP: caller can forge teacher class assignments', () => {
   // A browser caller can supply a class list that was never verified by a server.
   const forgedRequest = adapter.teacherView('G-A', ['VII-A', 'VII-B']);
 
-  assert.deepEqual(forgedRequest.attendance.map(row => row.id), ['ATT-A', 'ATT-B']);
+  assert.deepEqual(forgedRequest.attendance.map(row => row.id), ['ATT-A', 'ATT-LEGACY']);
 });
 
 test('KNOWN LIMITATION: unauthenticated access is not modeled or rejected by this adapter', () => {
