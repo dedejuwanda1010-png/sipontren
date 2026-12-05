@@ -83,7 +83,7 @@
   function guardianLoginEmail(nis) {
     // Deterministic, non-deliverable sign-in identifier; credentials are provisioned
     // by the trusted offline admin tool. It is not an authorization mechanism.
-    const encoded = btoa(unescape(encodeURIComponent(nis))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+    const encoded = btoa(unescape(encodeURIComponent(nis))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
     return 'wali-' + encoded + '@accounts.sipontren.invalid';
   }
 
