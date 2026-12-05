@@ -2628,6 +2628,9 @@
       return DEFAULT_PUBLIC_APP_URL;
     }
 
+    // Fail-closed: cloud writes stay disabled until Firebase Auth + server-side role rules are deployed and verified.
+    const FIREBASE_CLOUD_WRITES_ENABLED = false;
+
     const firebaseConfig = {
       apiKey: "AIzaSyDShHBg4CRxISXdCVkw5Kk7ONEbwwlWi38",
       authDomain: "sipontren-46475.firebaseapp.com",
@@ -2955,45 +2958,45 @@
 
     function persistNode(nodeKey, notify = false) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected) {
-        try {
-          dbRef.child(nodeKey).set(appState[nodeKey]);
-          dbRef.child('lastUpdated').set(appState.lastUpdated);
-        } catch (e) {}
+      if (FIREBASE_CLOUD_WRITES_ENABLED && dbRef && isFirebaseConnected) {
+        dbRef.child(nodeKey).set(appState[nodeKey])
+          .then(() => dbRef.child('lastUpdated').set(appState.lastUpdated))
+          .catch(() => showToast('Gagal menyimpan perubahan ke cloud.', 'error'));
       }
       if (notify) {
-        showToast('Pengaturan berhasil disimpan.');
+        showToast(FIREBASE_CLOUD_WRITES_ENABLED ? 'Pengaturan berhasil disimpan.' : 'Tersimpan di perangkat ini. Sinkronisasi cloud dinonaktifkan sementara demi keamanan.', FIREBASE_CLOUD_WRITES_ENABLED ? 'success' : 'warning');
       }
     }
 
     function persistNodes(nodeKeys) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected && Array.isArray(nodeKeys)) {
-        try {
-          const updates = { lastUpdated: appState.lastUpdated };
-          nodeKeys.forEach(k => {
-            updates[k] = appState[k];
-          });
-          dbRef.update(updates);
-        } catch (e) {}
+      if (FIREBASE_CLOUD_WRITES_ENABLED && dbRef && isFirebaseConnected && Array.isArray(nodeKeys)) {
+        const updates = { lastUpdated: appState.lastUpdated };
+        nodeKeys.forEach(k => {
+          updates[k] = appState[k];
+        });
+        dbRef.update(updates).catch(() => showToast('Gagal menyimpan perubahan ke cloud.', 'error'));
       }
     }
 
     function persistState(notify = false) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected) {
-        try {
-          dbRef.set(appState);
-        } catch (e) {}
-      }
-      if (notify) {
-        showToast('Seluruh data berhasil disinkronkan.');
+      if (FIREBASE_CLOUD_WRITES_ENABLED && dbRef && isFirebaseConnected) {
+        dbRef.set(appState).then(() => {
+          if (notify) showToast('Seluruh data berhasil disinkronkan.');
+        }).catch(() => showToast('Gagal menyinkronkan seluruh data ke cloud.', 'error'));
+      } else if (notify) {
+        showToast('Data tersimpan lokal. Sinkronisasi cloud belum diaktifkan demi keamanan.', 'warning');
       }
     }
 
     function forcePushToCloud() {
-      if (!dbRef) {
-        showToast('Firebase tidak tersedia di browser ini.', 'warning');
+      if (!FIREBASE_CLOUD_WRITES_ENABLED) {
+        showToast('Unggah cloud dinonaktifkan sementara sampai autentikasi dan aturan akses berbasis peran siap.', 'warning');
+        return;
+      }
+      if (!dbRef || !isFirebaseConnected) {
+        showToast('Firebase belum terhubung.', 'warning');
         return;
       }
       persistState(true);
