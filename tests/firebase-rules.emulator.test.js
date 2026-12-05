@@ -37,13 +37,13 @@ test.before(async () => {
       },
       students: {
         'NIS-A': {
-          profile: { name: 'Santri A' },
+          profile: { name: 'Santri A', kelas: 'VII-A', pondokKelas: 'Pondok A' },
           attendance: { '2026-12-01': { 'ATT-A': { status: 'Hadir', date: '2026-12-01' } } },
           finance: { balance: 100 },
           permits: { 'PER-A': { status: 'pending' } }
         },
         'NIS-B': {
-          profile: { name: 'Santri B' },
+          profile: { name: 'Santri B', kelas: 'VII-B', pondokKelas: 'Pondok B' },
           attendance: { '2026-12-01': { 'ATT-B': { status: 'Izin', date: '2026-12-01' } } },
           finance: { balance: 200 },
           permits: { 'PER-B': { status: 'approved' } }
@@ -51,9 +51,11 @@ test.before(async () => {
       },
       teacherAssignments: {
         'guru-a': {
+          active: true, code: 'GR01', name: 'Guru A', roleType: 'sekolah',
           classes: { 'VII-A': { subjects: { IPA: true } } }
         },
         'guru-b': {
+          active: true, code: 'GR02', name: 'Guru B', roleType: 'sekolah',
           classes: { 'VII-B': { subjects: { IPS: true } } }
         }
       },
@@ -173,4 +175,32 @@ test('guardian UID mapping, not a client role claim, controls student reads', as
   const forgedRoleDb = testEnv.authenticatedContext('wali-b', { role: 'guardian' }).database();
   await assertFails(get(ref(forgedRoleDb, 'students/NIS-A/profile')));
   await assertFails(get(ref(forgedRoleDb, 'students/NIS-A/attendance')));
+});
+
+
+test('assigned teacher can create a new attendance record only for matching student class and subject', async () => {
+  const db = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
+  const record = {
+    id: 'ATT-WRITE-001', requestId: 'ATT-WRITE-001', nis: 'NIS-A',
+    teacherUid: 'guru-a', teacherCode: 'GR01', studentName: 'Santri A',
+    mode: 'mapel', kelas: 'VII-A', mapel: 'IPA', topic: 'Bab 1',
+    teacherName: 'Guru A', isoDate: '2026-12-06', date: '06/12/2026',
+    time: '07:10', status: 'Tepat Waktu', createdAt: 1796554200000
+  };
+  await assertSucceeds(set(ref(db, 'students/NIS-A/attendance/ATT-WRITE-001'), record));
+});
+
+test('teacher cannot write attendance for another class, subject, UID, or modify existing record', async () => {
+  const db = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
+  const base = {
+    id: 'ATT-WRITE-002', requestId: 'ATT-WRITE-002', nis: 'NIS-A',
+    teacherUid: 'guru-a', teacherCode: 'GR01', studentName: 'Santri A',
+    mode: 'mapel', kelas: 'VII-A', mapel: 'IPA', topic: 'Bab 1',
+    teacherName: 'Guru A', isoDate: '2026-12-06', date: '06/12/2026',
+    time: '07:10', status: 'Tepat Waktu', createdAt: 1796554200000
+  };
+  await assertFails(set(ref(db, 'students/NIS-A/attendance/ATT-CROSS-SUBJECT'), { ...base, id: 'ATT-CROSS-SUBJECT', requestId: 'ATT-CROSS-SUBJECT', mapel: 'IPS' }));
+  await assertFails(set(ref(db, 'students/NIS-B/attendance/ATT-CROSS-CLASS'), { ...base, id: 'ATT-CROSS-CLASS', requestId: 'ATT-CROSS-CLASS', nis: 'NIS-B', studentName: 'Santri B', kelas: 'VII-B' }));
+  await assertFails(set(ref(db, 'students/NIS-A/attendance/ATT-FORGED-UID'), { ...base, id: 'ATT-FORGED-UID', requestId: 'ATT-FORGED-UID', teacherUid: 'guru-b' }));
+  await assertFails(set(ref(db, 'students/NIS-A/attendance/ATT-EXTRA'), { ...base, id: 'ATT-EXTRA', requestId: 'ATT-EXTRA', injected: true }));
 });
