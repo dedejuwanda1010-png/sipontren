@@ -4553,6 +4553,10 @@
     function approveAndEnrollPpdbApplicant(id) {
       const a = (appState.ppdbApplicants || []).find(item => item.id === id);
       if (!a) return;
+      if (a.status !== 'Menunggu Verifikasi') {
+        showToast('Pendaftar ini sudah diproses. Muat ulang data sebelum melakukan tindakan lanjutan.', 'warning');
+        return;
+      }
 
       const nis = (document.getElementById('ppdb-approve-nis')?.value || '').trim();
       const pondokKelas = (document.getElementById('ppdb-approve-pondok')?.value || 'Kelas 1 Pondok').trim();
