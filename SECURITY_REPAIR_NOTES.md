@@ -460,3 +460,11 @@ No production Firebase Rules, data, Authentication accounts, `index.html`, or de
 - The all-students action clears the selected jenjang and all class filters.
 - This is a navigation and usability improvement over independent simultaneous jenjang/rombel lists. It does not provide server-side access control; Wali and Guru access must continue to be enforced by trusted authorization, not by this admin browser.
 - Browser regression testing has not yet been run.
+
+## Regression automation and roster table cleanup (2026-12-06)
+
+- Added a GitHub Actions workflow on `perbaikan-keamanan` to run inline JavaScript syntax checks, the existing local unit/negative-boundary tests, and isolated Firebase RTDB Rules Emulator tests.
+- Added `tests/check-inline-js.py` to extract inline script blocks from `index.html` and run `node --check` on each block.
+- Removed the stale `PIN Wali` column heading from the admin roster. The row renderer no longer emits a PIN cell, consistent with the earlier removal of guardian PIN display.
+- The workflow is intended to test the draft Rules only against the synthetic emulator project ID `demo-sipontren-emulator`. It does not deploy Rules or connect to the production Firebase project.
+- CI runs are pending at the time of this note; no test pass is claimed until GitHub Actions reports completion.
