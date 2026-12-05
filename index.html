@@ -2711,6 +2711,9 @@
         },
         feeVariables: JSON.parse(JSON.stringify(DEFAULT_FEE_VARIABLES)),
         subjects: [...DEFAULT_CUSTOM_SUBJECTS],
+        // Retain the legacy customSubjects collection independently until
+        // its semantics and UI migration are explicitly reconciled.
+        customSubjects: [],
         students: [
           {
             nis: '2026001',
@@ -2837,8 +2840,11 @@
       const rawVars = Array.isArray(raw.feeVariables) && raw.feeVariables.length > 0
         ? raw.feeVariables
         : base.feeVariables;
+      // Preserve every configured fee item from the source data.
+      // Historical records may still reference keys such as "seragam";
+      // filtering them here would silently orphan payment history.
       const normalizedVars = rawVars
-        .filter(v => v && v.key !== 'seragam' && !String(v.label || '').toLowerCase().includes('seragam'))
+        .filter(v => v && typeof v === 'object')
         .map(v => {
           const defMatch = DEFAULT_FEE_VARIABLES.find(d => d.key === v.key);
           return {
@@ -2859,6 +2865,8 @@
         settings: { ...base.settings, ...(raw.settings || {}) },
         feeVariables: normalizedVars,
         subjects: Array.isArray(raw.subjects) && raw.subjects.length > 0 ? raw.subjects : [...DEFAULT_CUSTOM_SUBJECTS],
+        // Preserve this legacy node separately; do not merge or discard it.
+        customSubjects: Array.isArray(raw.customSubjects) ? raw.customSubjects : [],
         students: normalizedStudents,
         teachers: Array.isArray(raw.teachers) && raw.teachers.length > 0 ? raw.teachers : base.teachers,
         attendanceLogs: Array.isArray(raw.attendanceLogs) ? raw.attendanceLogs : [],
