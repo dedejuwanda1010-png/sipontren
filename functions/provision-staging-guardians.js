@@ -24,7 +24,7 @@ function validateRows(rows) {
     const nis = typeof row.nis === 'string' ? row.nis.trim() : '';
     const pin = row.pin;
     if (!/^[A-Za-z0-9-]{3,32}$/.test(nis)) throw new Error('NIS tidak valid pada baris ' + (index + 1));
-    if (typeof pin !== 'string' || !/^\\d{6,12}$/.test(pin)) throw new Error('PIN harus 6–12 angka pada NIS ' + nis);
+    if (typeof pin !== 'string' || !/^\d{6,12}$/.test(pin)) throw new Error('PIN harus 6–12 angka pada NIS ' + nis);
     if (seen.has(nis)) throw new Error('NIS duplikat: ' + nis);
     seen.add(nis);
     return { nis, pin, active: row.active !== false };
