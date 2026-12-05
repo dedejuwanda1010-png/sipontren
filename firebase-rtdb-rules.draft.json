@@ -28,7 +28,63 @@
           }
         },
         "attendance": {
-          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')",
+          "$recordId": {
+            ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')",
+            ".write": "auth != null && auth.token.role === 'teacher' && !data.exists() && newData.child('nis').val() === $nis && newData.child('teacherUid').val() === auth.uid && root.child('teacherAssignments').child(auth.uid).child('active').val() === true && root.child('teacherAssignments').child(auth.uid).child('classes').child(newData.child('kelas').val()).exists() && ((newData.child('mode').val() === 'mapel' && root.child('teacherAssignments').child(auth.uid).child('roleType').val() === 'sekolah' && root.child('teacherAssignments').child(auth.uid).child('classes').child(newData.child('kelas').val()).child('subjects').child(newData.child('mapel').val()).val() === true && root.child('students').child($nis).child('profile').child('kelas').val() === newData.child('kelas').val()) || (newData.child('mode').val() === 'sekolah' && root.child('teacherAssignments').child(auth.uid).child('roleType').val() === 'sekolah' && (root.child('students').child($nis).child('profile').child('kelas').val() === newData.child('kelas').val() || root.child('students').child($nis).child('profile').child('jenjang').val() === newData.child('kelas').val())) || (newData.child('mode').val() === 'pondok' && root.child('teacherAssignments').child(auth.uid).child('roleType').val() === 'pondok' && root.child('students').child($nis).child('profile').child('pondokKelas').val() === newData.child('kelas').val()))",
+            ".validate": "newData.hasChildren(['id','requestId','nis','teacherUid','teacherCode','studentName','mode','kelas','mapel','topic','teacherName','isoDate','date','time','status','createdAt'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $recordId"
+            },
+            "requestId": {
+              ".validate": "newData.isString() && newData.val() === $recordId"
+            },
+            "nis": {
+              ".validate": "newData.isString() && newData.val() === $nis"
+            },
+            "teacherUid": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "teacherCode": {
+              ".validate": "newData.isString() && newData.val() === root.child('teacherAssignments').child(auth.uid).child('code').val()"
+            },
+            "studentName": {
+              ".validate": "newData.isString() && newData.val() === root.child('students').child($nis).child('profile').child('name').val()"
+            },
+            "mode": {
+              ".validate": "newData.val() === 'mapel' || newData.val() === 'sekolah' || newData.val() === 'pondok'"
+            },
+            "kelas": {
+              ".validate": "newData.isString() && newData.val().length > 0"
+            },
+            "mapel": {
+              ".validate": "newData.isString()"
+            },
+            "topic": {
+              ".validate": "newData.isString()"
+            },
+            "teacherName": {
+              ".validate": "newData.isString() && newData.val() === root.child('teacherAssignments').child(auth.uid).child('name').val()"
+            },
+            "isoDate": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/)"
+            },
+            "date": {
+              ".validate": "newData.isString()"
+            },
+            "time": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01]\\\\d|2[0-3]):[0-5]\\\\d$/)"
+            },
+            "status": {
+              ".validate": "newData.val() === 'Tepat Waktu' || newData.val() === 'Terlambat' || newData.val() === 'Sakit' || newData.val() === 'Izin' || newData.val() === 'Alpa'"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     },
