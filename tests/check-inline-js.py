@@ -5,7 +5,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-HTML_FILE = Path(__file__).resolve().parents[1] / "index.html"
+ROOT = Path(__file__).resolve().parents[1]
+HTML_FILES = [ROOT / "index.html", ROOT / "wali-online.html"]
 
 
 class InlineScripts(HTMLParser):
@@ -36,19 +37,20 @@ class InlineScripts(HTMLParser):
             self.external = False
 
 
-parser = InlineScripts()
-parser.feed(HTML_FILE.read_text(encoding="utf-8"))
-if not parser.blocks:
-    raise SystemExit("No inline JavaScript blocks found.")
-
-for index, source in enumerate(parser.blocks, start=1):
+total_blocks = 0
+for html_file in HTML_FILES:
+    parser = InlineScripts()
+    parser.feed(html_file.read_text(encoding="utf-8"))
+    if not parser.blocks:
+        raise SystemExit(f"No inline JavaScript blocks found in {html_file.name}.")
+    for index, source in enumerate(parser.blocks, start=1):
     with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
-        handle.write(source)
-        handle.flush()
-        result = subprocess.run(
-            ["node", "--check", handle.name],
-            text=True,
-            capture_output=True,
+            handle.write(source)
+            handle.flush()
+            result = subprocess.run(
+                ["node", "--check", handle.name],
+                text=True,
+                capture_output=True,
         )
     if result.returncode:
         print(f"Inline script #{index}: SYNTAX ERROR")
@@ -56,4 +58,4 @@ for index, source in enumerate(parser.blocks, start=1):
         raise SystemExit(result.returncode)
     print(f"Inline script #{index}: syntax OK")
 
-print(f"Checked {len(parser.blocks)} inline script block(s).")
+print(f"Checked {total_blocks} inline script block(s) across {len(HTML_FILES)} HTML files.")
