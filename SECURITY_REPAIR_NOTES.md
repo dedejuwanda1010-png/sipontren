@@ -388,3 +388,24 @@ The module is intentionally not imported by `index.html` yet. Integrating it int
 Ran `node --test` against the module and its test file in a local temporary workspace. Result: 5 tests passed, 0 failed. The first test run exposed that teacher class assignments may be primitive arrays; the projection helper was updated to preserve arrays containing only primitive values, and the full test suite passed on rerun.
 
 This is a unit test of the isolated projection contract only. It is not a browser integration test, Firebase Emulator test, authorization test, or proof that the production app no longer exposes sensitive fields. No `index.html` behavior, Firebase configuration, Rules, production data, or deployment was changed in this step.
+
+## Local role-view adapter prototype (2026-12-06)
+
+Added two isolated files on `perbaikan-keamanan`:
+
+- `local-role-adapter.js`: local-only adapter prototype for guardian and teacher view shaping.
+- `tests/local-role-adapter.test.js`: synthetic-fixture tests for guardian NIS filtering, teacher class/teacher filtering, invalid inputs, sensitive-field exclusion, and source non-mutation.
+
+### Validation performed
+
+Ran the Node built-in test runner locally against both test files (`node --test tests/*.test.js`): **10 tests passed, 0 failed** (5 projection-contract tests and 5 adapter tests). The adapter tests use invented synthetic records only; no production backup records or personal data were included.
+
+### Critical limitations
+
+- The adapter is a prototype for view-model behavior, not a security boundary. Its identity and assignment arguments are caller-supplied and can be forged in a modified browser.
+- The adapter must not be used to filter a full production dataset as a substitute for server-enforced access control.
+- It is not imported by `index.html`, makes no Firebase/network calls, and performs no persistence.
+- The teacher assignment list must eventually come from a trusted UID mapping; guardian student linkage must likewise come from trusted server-controlled authorization data.
+- No browser integration, Firebase Emulator, Rules, production database, or deployment tests were performed.
+
+The cloud feature flag remains disabled. Production Firebase Rules/data and the `main` branch remain untouched.
