@@ -7,7 +7,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
   <style>
     *{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#10231d;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -64,9 +63,8 @@
     messagingSenderId: "753452585676",
     appId: "1:753452585676:web:6b19421319175b309a6869"
   };
-  // Replace with the reCAPTCHA v3 site key registered for this exact web domain.
+  // App Check can be enabled after registering the staging web app/domain.
   const APP_CHECK_SITE_KEY = "REPLACE_WITH_RECAPTCHA_V3_SITE_KEY";
-  const REGION = "asia-southeast1";
   const $ = (id) => document.getElementById(id);
   const loginStatus = (message) => { $('loginStatus').textContent = message; $('loginStatus').classList.remove('hidden'); };
   let attendanceRef = null;
@@ -76,11 +74,17 @@
   const app = firebase.initializeApp(FIREBASE_CONFIG);
   const auth = firebase.auth();
   const db = firebase.database();
-  const functions = firebase.app().functions(REGION);
 
   if (APP_CHECK_SITE_KEY !== "REPLACE_WITH_RECAPTCHA_V3_SITE_KEY") {
     const provider = new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY);
     firebase.appCheck().activate(provider, true);
+  }
+
+  function guardianLoginEmail(nis) {
+    // Deterministic, non-deliverable sign-in identifier; credentials are provisioned
+    // by the trusted offline admin tool. It is not an authorization mechanism.
+    const encoded = btoa(unescape(encodeURIComponent(nis))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+    return 'wali-' + encoded + '@accounts.sipontren.invalid';
   }
 
   function safeText(value) { return String(value == null ? '' : value); }
@@ -129,19 +133,13 @@
     const button = $('loginButton'); button.disabled = true; button.textContent = 'Memeriksa…';
     $('loginStatus').classList.add('hidden');
     try {
-      if (APP_CHECK_SITE_KEY === "REPLACE_WITH_RECAPTCHA_V3_SITE_KEY") {
-        throw new Error('Portal belum dikonfigurasi: App Check site key belum dipasang.');
-      }
       const nis = $('nis').value.trim();
       const pin = $('pin').value.trim();
-      const result = await functions.httpsCallable('guardianSignIn')({ nis, pin });
-      const payload = result.data || {};
-      if (!payload.token || payload.nis !== nis) throw new Error('Respons login tidak valid.');
-      await auth.signInWithCustomToken(payload.token);
+      await auth.signInWithEmailAndPassword(guardianLoginEmail(nis), pin);
       $('pin').value = '';
-      await loadGuardianPortal(payload.nis);
+      await loadGuardianPortal(nis);
     } catch (error) {
-      loginStatus(error.message || 'Login gagal. Periksa NIS dan PIN.');
+      loginStatus('Login gagal. Periksa NIS dan PIN, atau hubungi pengurus pesantren.');
     } finally {
       button.disabled = false; button.textContent = 'Masuk ke Portal';
     }
