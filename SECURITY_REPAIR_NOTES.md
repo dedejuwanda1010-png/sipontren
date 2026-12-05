@@ -90,3 +90,9 @@ Remaining caveats:
 - The app now warns that cloud data is unavailable and does not silently seed the cloud from the browser's local state.
 - This avoids an uncontrolled initial overwrite/seed operation. It is not a complete Firebase security fix: the app still uses a monolithic root listener and full-state writes when connected, and the current client-side role model is not server-enforced.
 - Do not enable public read/write rules or use a blanket authenticated rule on this root. Before cloud sync is re-enabled for real users, implement Firebase Authentication, trusted UID-to-role mapping, role-scoped data paths, and server-enforced authorization; migrate data with a verified backup and a controlled one-time migration.
+
+## Teacher attendance view hardening
+
+- Escaped dynamic student identity fields in the teacher attendance checklist and recap.
+- Escaped dynamic attendance fields and record identifiers in the teacher's own attendance history.
+- This remains defense-in-depth in client-rendered views, not authorization. Teacher access to attendance/student records must ultimately be filtered and enforced by trusted server/database rules.
