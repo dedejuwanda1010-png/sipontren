@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract inline script blocks from index.html and ask Node to syntax-check them."""
+"""Extract inline JavaScript from app and guardian portal and syntax-check with Node."""
 from html.parser import HTMLParser
 from pathlib import Path
 import subprocess
@@ -14,14 +14,12 @@ class InlineScripts(HTMLParser):
         super().__init__(convert_charrefs=False)
         self.blocks = []
         self.current = None
-        self.external = False
 
     def handle_starttag(self, tag, attrs):
         if tag.lower() != "script":
             return
         attrs = dict(attrs)
-        self.external = bool(attrs.get("src"))
-        self.current = [] if not self.external else None
+        self.current = [] if not attrs.get("src") else None
 
     def handle_data(self, data):
         if self.current is not None:
@@ -34,7 +32,6 @@ class InlineScripts(HTMLParser):
                 if source.strip():
                     self.blocks.append(source)
             self.current = None
-            self.external = False
 
 
 total_blocks = 0
@@ -44,18 +41,19 @@ for html_file in HTML_FILES:
     if not parser.blocks:
         raise SystemExit(f"No inline JavaScript blocks found in {html_file.name}.")
     for index, source in enumerate(parser.blocks, start=1):
-    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
             handle.write(source)
             handle.flush()
             result = subprocess.run(
                 ["node", "--check", handle.name],
                 text=True,
                 capture_output=True,
-        )
-    if result.returncode:
-        print(f"Inline script #{index}: SYNTAX ERROR")
-        print(result.stderr)
-        raise SystemExit(result.returncode)
-    print(f"Inline script #{index}: syntax OK")
+            )
+        total_blocks += 1
+        if result.returncode:
+            print(f"{html_file.name} inline script #{index}: SYNTAX ERROR")
+            print(result.stderr)
+            raise SystemExit(result.returncode)
+        print(f"{html_file.name} inline script #{index}: syntax OK")
 
 print(f"Checked {total_blocks} inline script block(s) across {len(HTML_FILES)} HTML files.")
