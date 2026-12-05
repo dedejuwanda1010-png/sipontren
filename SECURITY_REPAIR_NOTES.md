@@ -1,0 +1,46 @@
+# SIPONTREN v4.5 — Security repair notes
+
+Status: assessment on branch `perbaikan-keamanan`. No production code, Firebase data, or Firebase Rules have been changed by this commit.
+
+## Confirmed findings in the current `index.html`
+
+1. The app initializes Firebase App and Realtime Database compat SDKs, but does not load the Firebase Authentication SDK.
+2. The app's Realtime Database reference is `sipontren_v45_data`.
+3. The sync listener reads the complete object at that single root and normalizes it into the browser's full `appState`.
+4. `persistState()` writes the complete `appState` object to that same root. `persistNode()` and `persistNodes()` write selected children under it.
+5. Admin login compares a submitted PIN with `appState.settings.adminPin` / `bendaharaPin` in browser code. Role visibility is applied in the client.
+6. Teacher login compares a submitted PIN with teacher records in the client-side `appState`.
+7. Parent login compares NIS and PIN with student records in the client-side `appState`.
+8. The configured database URL is the project's Realtime Database endpoint. Firebase web config values are client configuration, not authorization credentials.
+
+## Security consequence
+
+A single shared data root containing student, parent, staff, finance, attendance and settings data cannot provide meaningful per-role access by merely adding a Firebase Auth sign-in screen. If all signed-in users are granted read access to this root, each can potentially read the entire application dataset. If access is denied, current sync and cloud writes fail. Client-side hidden tabs and PIN comparisons are not database authorization.
+
+The root used by the app (`sipontren_v45_data`) differs from the root in the Rules screenshot previously reviewed (`sipontren_data`). The reviewed Rules therefore do not by themselves prove that the app's root is explicitly protected; Realtime Database default-deny behavior may block it if there are no broader ancestor grants. Check the complete Rules document, including root-level grants.
+
+## Safe migration required before enabling cloud access
+
+1. Keep the existing production database data intact and retain a restricted backup.
+2. Define the user/role model and provision Firebase Authentication accounts. Do not put passwords, PINs, or role grants in public-readable app data.
+3. Move from the monolithic `sipontren_v45_data` object to separated paths with least-privilege rules. At minimum, isolate private student/guardian records, finance, staff, attendance, PPDB, and public configuration. Define ownership/tenant checks and role grants for every path.
+4. Use trusted server-side administration (for example, Firebase Admin SDK in a controlled Cloud Function or other trusted backend) to assign/verify roles and perform privileged operations. Never trust a role supplied only by browser code.
+5. Replace browser PIN checks with Firebase Auth sessions; map authenticated UIDs to server-controlled roles. Keep parent access scoped to the parent's own student record(s).
+6. Update sync and write functions to use the new paths and validate writes. Do not restore a blanket `.read: true` or `.write: true`.
+7. Add migration tooling that copies and verifies data without deleting the source. Test against a separate Firebase project or emulator first.
+8. Only after tests pass, plan a controlled production migration and publish. No production Rules or live data changes should be made as part of this branch-only preparation.
+
+## Known application defects from the initial code review
+
+- Some payment records lack a month value, while month filtering falls back to the currently selected month.
+- Payment approval needs a pending-state check to prevent repeated approval.
+- QRIS request amount and selected fee-item totals need consistency validation.
+- PPDB status lookup should not reveal student identifiers or guardian credentials.
+- Database-derived strings are inserted into HTML in multiple places; escape untrusted text or use safe DOM text APIs.
+- Whole-state lastUpdated synchronization can overwrite concurrent edits and is sensitive to device clock differences.
+- JSON import replaces app state and can be pushed to cloud; require preview, validation, backup and explicit confirmation.
+- Data integrity review found references to NIS values absent from the student list and possible duplicate transaction groups; do not auto-delete without reconciliation.
+
+## Scope of this commit
+
+This file documents the verified starting point and safe migration sequence. It does not claim that authentication or per-role database security is implemented. No existing records are deleted or rewritten.
