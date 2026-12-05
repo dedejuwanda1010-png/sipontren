@@ -13,7 +13,7 @@ test('NIS normalization and validation reject malformed identifiers', () => {
   assert.equal(auth.validNis(2026001), false);
 });
 
-test('PIN validation accepts legacy four-digit PINs and bounded numeric PINs', () => {
+test('teacher code normalization and validation are strict', () => {\n  assert.equal(auth.normalizeTeacherCode(' gr01 '), 'GR01');\n  assert.equal(auth.validTeacherCode('GR01'), true);\n  assert.equal(auth.validTeacherCode('GR-02'), true);\n  assert.equal(auth.validTeacherCode(''), false);\n  assert.equal(auth.validTeacherCode('GR 01'), false);\n  assert.equal(auth.validTeacherCode('../GR01'), false);\n});\n\ntest('PIN validation accepts legacy four-digit PINs and bounded numeric PINs', () => {
   assert.equal(auth.validPin('1122'), true);
   assert.equal(auth.validPin('123456'), true);
   assert.equal(auth.validPin('123456789012'), true);
