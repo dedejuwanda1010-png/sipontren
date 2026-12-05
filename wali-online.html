@@ -84,7 +84,7 @@
     // Deterministic, non-deliverable sign-in identifier; credentials are provisioned
     // by the trusted offline admin tool. It is not an authorization mechanism.
     const encoded = btoa(unescape(encodeURIComponent(nis))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-    return 'wali-' + encoded + '@accounts.sipontren.invalid';
+    return 'wali-' + encoded + '@sipontren-staging.firebaseapp.com';
   }
 
   function safeText(value) { return String(value == null ? '' : value); }
@@ -139,6 +139,7 @@
       $('pin').value = '';
       await loadGuardianPortal(nis);
     } catch (error) {
+      await auth.signOut().catch(() => {});
       loginStatus('Login gagal. Periksa NIS dan PIN, atau hubungi pengurus pesantren.');
     } finally {
       button.disabled = false; button.textContent = 'Masuk ke Portal';
