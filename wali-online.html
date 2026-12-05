@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portal Wali Santri — SIPONTREN</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#10231d;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    main{max-width:760px;margin:36px auto;padding:0 16px}.hero{background:#065f46;color:white;padding:24px;border-radius:22px}
+    .panel{background:white;border:1px solid #dbe5df;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 5px 18px #0f172a0a}
+    label{display:block;font-weight:650;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #cbd5d0;border-radius:11px;font:inherit}
+    button{border:0;border-radius:11px;background:#d99a20;color:#18251e;font-weight:750;padding:13px 18px;cursor:pointer;margin-top:14px}
+    button.secondary{background:#e2e8f0}button:disabled{opacity:.55;cursor:wait}
+    .muted{color:#64748b}.hidden{display:none!important}.status{padding:12px;border-radius:12px;background:#fef3c7;color:#78350f;margin-top:14px}
+    .row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #e5e7eb;padding:12px 0}
+    .row:last-child{border:0}.pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:750;background:#dcfce7;color:#166534}
+    .pill.izin,.pill.sakit{background:#fef3c7;color:#92400e}.pill.alpa{background:#fee2e2;color:#991b1b}
+    @media(max-width:520px){main{margin:16px auto}.hero{padding:19px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div style="font-size:12px;letter-spacing:.08em;font-weight:800;color:#fcd34d">SIPONTREN • PORTAL WALI</div>
+    <h1 style="margin:8px 0 5px">Pantau Kehadiran Ananda</h1>
+    <div style="color:#d1fae5">Masuk menggunakan NIS dan PIN yang diberikan pihak pesantren.</div>
+  </section>
+  <section class="panel" id="loginPanel">
+    <h2 style="margin:0">Login Wali Santri</h2>
+    <form id="loginForm">
+      <label for="nis">NIS Santri</label><input id="nis" inputmode="text" autocomplete="username" required maxlength="32">
+      <label for="pin">PIN Wali</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required minlength="6" maxlength="12">
+      <button id="loginButton" type="submit">Masuk ke Portal</button>
+    </form>
+    <div id="loginStatus" class="status hidden" role="status"></div>
+    <p class="muted" style="font-size:12px;margin-bottom:0">PIN terdiri dari 6–12 angka. Jika belum memiliki PIN atau lupa PIN, hubungi pengurus pesantren.</p>
+  </section>
+  <section class="panel hidden" id="dashboard">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:start">
+      <div><div class="muted" style="font-size:12px">DATA SANTRI</div><h2 id="studentName" style="margin:4px 0"></h2><div id="studentMeta" class="muted"></div></div>
+      <button class="secondary" id="logoutButton" style="margin:0">Keluar</button>
+    </div>
+    <div class="row"><strong>Riwayat Kehadiran</strong><span id="attendanceCount" class="muted"></span></div>
+    <div id="attendanceList"><p class="muted">Memuat riwayat absensi…</p></div>
+    <div id="emptyAttendance" class="muted hidden" style="padding:18px 0">Belum ada catatan absensi yang tersedia.</div>
+    <p class="muted" style="font-size:12px;margin-bottom:0">Data diperbarui otomatis saat guru menyimpan absensi ke jalur data online SIPONTREN.</p>
+  </section>
+  <p class="muted" style="text-align:center;font-size:12px;margin:18px 0">Akses terbatas pada santri yang terhubung dengan akun Wali.</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBMspyoEzpg98R3to1vd7uIb2BufsI5H0w",
+    authDomain: "sipontren-staging.firebaseapp.com",
+    databaseURL: "https://sipontren-staging-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "sipontren-staging",
+    storageBucket: "sipontren-staging.firebasestorage.app",
+    messagingSenderId: "753452585676",
+    appId: "1:753452585676:web:6b19421319175b309a6869"
+  };
+  // App Check can be enabled after registering the staging web app/domain.
+  const APP_CHECK_SITE_KEY = "REPLACE_WITH_RECAPTCHA_V3_SITE_KEY";
+  const $ = (id) => document.getElementById(id);
+  const loginStatus = (message) => { $('loginStatus').textContent = message; $('loginStatus').classList.remove('hidden'); };
+  let attendanceRef = null;
+  let attendanceHandler = null;
+  let activeNis = null;
+
+  const app = firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  if (APP_CHECK_SITE_KEY !== "REPLACE_WITH_RECAPTCHA_V3_SITE_KEY") {
+    const provider = new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY);
+    firebase.appCheck().activate(provider, true);
+  }
+
+  function guardianLoginEmail(nis) {
+    // Deterministic, non-deliverable sign-in identifier; credentials are provisioned
+    // by the trusted offline admin tool. It is not an authorization mechanism.
+    const encoded = btoa(unescape(encodeURIComponent(nis))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    return 'wali-' + encoded + '@sipontren-staging.firebaseapp.com';
+  }
+
+  function safeText(value) { return String(value == null ? '' : value); }
+  function renderAttendance(value) {
+    const entries = [];
+    Object.entries(value || {}).forEach(([key, item]) => {
+      if (!item || typeof item !== 'object') return;
+      if (typeof item.nis === 'string' || typeof item.isoDate === 'string' || typeof item.status === 'string') {
+        entries.push({ id: key, ...item });
+        return;
+      }
+      Object.entries(item).forEach(([id, record]) => {
+        if (record && typeof record === 'object') entries.push({ id, date: key, ...record });
+      });
+    });
+    entries.sort((a,b) => String(b.isoDate || b.date || b.dateKey || b.date).localeCompare(String(a.isoDate || a.date || a.dateKey || a.date)) || String(b.time || '').localeCompare(String(a.time || '')));
+    $('attendanceCount').textContent = entries.length + ' catatan';
+    $('attendanceList').replaceChildren();
+    $('emptyAttendance').classList.toggle('hidden', entries.length !== 0);
+    entries.slice(0,100).forEach(item => {
+      const row = document.createElement('div'); row.className = 'row';
+      const info = document.createElement('div');
+      const date = document.createElement('div'); date.style.fontWeight = '700';
+      date.textContent = safeText(item.isoDate || item.date || item.dateKey);
+      const detail = document.createElement('div'); detail.className = 'muted'; detail.style.fontSize = '12px';
+      detail.textContent = [item.mapel, item.teacherName, item.time].filter(Boolean).map(safeText).join(' • ');
+      info.append(date, detail);
+      const badge = document.createElement('span'); badge.className = 'pill ' + String(item.status || '').toLowerCase();
+      badge.textContent = safeText(item.status || 'Tercatat');
+      row.append(info,badge); $('attendanceList').append(row);
+    });
+  }
+
+  async function loadGuardianPortal(nis) {
+    activeNis = nis;
+    const profileSnap = await db.ref('students/' + nis + '/profile').get();
+    const profile = profileSnap.val() || {};
+    $('studentName').textContent = safeText(profile.name || 'Santri');
+    $('studentMeta').textContent = ['NIS: ' + nis, profile.jenjang, profile.kelas].filter(Boolean).join(' • ');
+    $('loginPanel').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    attendanceRef = db.ref('students/' + nis + '/attendance');
+    attendanceHandler = snap => renderAttendance(snap.val());
+    attendanceRef.on('value', attendanceHandler, error => {
+      $('attendanceList').textContent = 'Riwayat absensi belum dapat dimuat: ' + error.message;
+    });
+  }
+
+  $('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('loginButton'); button.disabled = true; button.textContent = 'Memeriksa…';
+    $('loginStatus').classList.add('hidden');
+    try {
+      const nis = $('nis').value.trim();
+      const pin = $('pin').value.trim();
+      await auth.signInWithEmailAndPassword(guardianLoginEmail(nis), pin);
+      $('pin').value = '';
+      await loadGuardianPortal(nis);
+    } catch (error) {
+      await auth.signOut().catch(() => {});
+      loginStatus('Login gagal. Periksa NIS dan PIN, atau hubungi pengurus pesantren.');
+    } finally {
+      button.disabled = false; button.textContent = 'Masuk ke Portal';
+    }
+  });
+
+  $('logoutButton').addEventListener('click', async () => {
+    if (attendanceRef && attendanceHandler) attendanceRef.off('value', attendanceHandler);
+    attendanceRef = null; attendanceHandler = null; activeNis = null;
+    await auth.signOut();
+    $('dashboard').classList.add('hidden');
+    $('loginPanel').classList.remove('hidden');
+    $('pin').value = '';
+  });
+
+})();
+</script>
+</body>
+</html>

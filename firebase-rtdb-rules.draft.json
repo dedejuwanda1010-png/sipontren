@@ -1,0 +1,139 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "publicConfig": {
+      ".read": true
+    },
+    "announcements": {
+      "$announcementId": {
+        ".read": "data.child('published').val() === true"
+      }
+    },
+    "authorization": {
+      ".read": false,
+      ".write": false
+    },
+    "students": {
+      "$nis": {
+        "profile": {
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin' || auth.token.role === 'bendahara')"
+        },
+        "finance": {
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'bendahara' || auth.token.role === 'admin')"
+        },
+        "permits": {
+          "$permitId": {
+            ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
+          }
+        },
+        "attendance": {
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')",
+          "$recordId": {
+            ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')",
+            ".write": "auth != null && auth.token.role === 'teacher' && !data.exists() && newData.child('nis').val() === $nis && newData.child('teacherUid').val() === auth.uid && root.child('teacherAssignments').child(auth.uid).child('active').val() === true && root.child('teacherAssignments').child(auth.uid).child('classes').child(newData.child('kelas').val()).exists() && ((newData.child('mode').val() === 'mapel' && root.child('teacherAssignments').child(auth.uid).child('roleType').val() === 'sekolah' && root.child('teacherAssignments').child(auth.uid).child('classes').child(newData.child('kelas').val()).child('subjects').child(newData.child('mapel').val()).val() === true && root.child('students').child($nis).child('profile').child('kelas').val() === newData.child('kelas').val()) || (newData.child('mode').val() === 'sekolah' && root.child('teacherAssignments').child(auth.uid).child('roleType').val() === 'sekolah' && (root.child('students').child($nis).child('profile').child('kelas').val() === newData.child('kelas').val() || root.child('students').child($nis).child('profile').child('jenjang').val() === newData.child('kelas').val())) || (newData.child('mode').val() === 'pondok' && root.child('teacherAssignments').child(auth.uid).child('roleType').val() === 'pondok' && root.child('students').child($nis).child('profile').child('pondokKelas').val() === newData.child('kelas').val()))",
+            ".validate": "newData.hasChildren(['id','requestId','nis','teacherUid','teacherCode','mode','kelas','mapel','topic','teacherName','isoDate','date','time','status','createdAt'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $recordId"
+            },
+            "requestId": {
+              ".validate": "newData.isString() && newData.val() === $recordId"
+            },
+            "nis": {
+              ".validate": "newData.isString() && newData.val() === $nis"
+            },
+            "teacherUid": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "teacherCode": {
+              ".validate": "newData.isString() && newData.val() === root.child('teacherAssignments').child(auth.uid).child('code').val()"
+            },
+            "mode": {
+              ".validate": "newData.val() === 'mapel' || newData.val() === 'sekolah' || newData.val() === 'pondok'"
+            },
+            "kelas": {
+              ".validate": "newData.isString() && newData.val().length > 0"
+            },
+            "mapel": {
+              ".validate": "newData.isString()"
+            },
+            "topic": {
+              ".validate": "newData.isString()"
+            },
+            "teacherName": {
+              ".validate": "newData.isString() && newData.val() === root.child('teacherAssignments').child(auth.uid).child('name').val()"
+            },
+            "isoDate": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "date": {
+              ".validate": "newData.isString()"
+            },
+            "time": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01]\\d|2[0-3]):[0-5]\\d$/)"
+            },
+            "status": {
+              ".validate": "newData.val() === 'Tepat Waktu' || newData.val() === 'Terlambat' || newData.val() === 'Sakit' || newData.val() === 'Izin' || newData.val() === 'Alpa'"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "staffDirectory": {
+      "$teacherId": {
+        ".read": "auth != null && (auth.token.role === 'pengasuh' || auth.token.role === 'admin' || auth.token.role === 'bendahara')"
+      }
+    },
+    "teacherAssignments": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "attendance": {
+      "$date": {
+        "$recordId": {
+          ".read": "auth != null && (auth.token.role === 'pengasuh' || auth.token.role === 'admin' || (auth.token.role === 'teacher' && root.child('teacherAssignments').child(auth.uid).child('classes').child(data.child('kelas').val()).child('subjects').child(data.child('mapel').val()).val() === true))"
+        }
+      }
+    },
+    "finance": {
+      "payments": {
+        "$paymentId": {
+          ".read": "auth != null && (auth.token.role === 'bendahara' || auth.token.role === 'admin')"
+        }
+      },
+      "feeCatalog": {
+        ".read": "auth != null && (auth.token.role === 'bendahara' || auth.token.role === 'admin' || auth.token.role === 'pengasuh')"
+      },
+      "qrisPending": {
+        "$paymentId": {
+          ".read": "auth != null && (auth.token.role === 'bendahara' || auth.token.role === 'admin')"
+        }
+      }
+    },
+    "operations": {
+      "permits": {
+        "$permitId": {
+          ".read": "auth != null && (auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
+        }
+      }
+    },
+    "admissions": {
+      "applicants": {
+        "$applicantId": {
+          ".read": "auth != null && (auth.token.role === 'admissions' || auth.token.role === 'admin')"
+        }
+      }
+    },
+    "audit": {
+      ".read": "auth != null && auth.token.role === 'admin'",
+      ".write": false
+    }
+  }
+}

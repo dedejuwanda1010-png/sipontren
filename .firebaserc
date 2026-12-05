@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "demo-sipontren-emulator",
+    "staging": "sipontren-staging"
+  }
+}

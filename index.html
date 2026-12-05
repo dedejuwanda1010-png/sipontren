@@ -919,6 +919,18 @@
           </button>
         </div>
       </div>
+      <div id="admin-class-browser" class="px-5 py-4 border-b border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800">Telusuri Kelas</h3>
+            <p class="text-[11px] text-slate-500">Pilih jenjang atau kelas pondok untuk menampilkan santri pada kelompok tersebut.</p>
+          </div>
+          <button type="button" onclick="clearAdminClassBrowser()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer">Tampilkan Semua</button>
+        </div>
+        <div id="admin-class-browser-formal" class="flex flex-wrap gap-2"></div>
+        <div id="admin-class-browser-pondok" class="flex flex-wrap gap-2"></div>
+        <p id="admin-class-browser-status" class="text-[11px] font-bold text-emerald-800" aria-live="polite">Semua kelas ditampilkan.</p>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
@@ -928,7 +940,6 @@
               <th class="py-3 px-4 font-bold">Kelas Formal & Pondok (1–6)</th>
               <th class="py-3 px-4 font-bold">Klasifikasi Biaya</th>
               <th class="py-3 px-4 font-bold">Wali & No. WA</th>
-              <th class="py-3 px-4 font-bold">PIN Wali</th>
               <th class="py-3 px-4 font-bold text-right">Aksi (Edit / Hapus)</th>
             </tr>
           </thead>
@@ -2628,6 +2639,9 @@
       return DEFAULT_PUBLIC_APP_URL;
     }
 
+    // Fail-closed: cloud writes stay disabled until Firebase Auth + server-side role rules are deployed and verified.
+    const FIREBASE_CLOUD_WRITES_ENABLED = false;
+
     const firebaseConfig = {
       apiKey: "AIzaSyDShHBg4CRxISXdCVkw5Kk7ONEbwwlWi38",
       authDomain: "sipontren-46475.firebaseapp.com",
@@ -2708,6 +2722,9 @@
         },
         feeVariables: JSON.parse(JSON.stringify(DEFAULT_FEE_VARIABLES)),
         subjects: [...DEFAULT_CUSTOM_SUBJECTS],
+        // Retain the legacy customSubjects collection independently until
+        // its semantics and UI migration are explicitly reconciled.
+        customSubjects: [],
         students: [
           {
             nis: '2026001',
@@ -2834,8 +2851,11 @@
       const rawVars = Array.isArray(raw.feeVariables) && raw.feeVariables.length > 0
         ? raw.feeVariables
         : base.feeVariables;
+      // Preserve every configured fee item from the source data.
+      // Historical records may still reference keys such as "seragam";
+      // filtering them here would silently orphan payment history.
       const normalizedVars = rawVars
-        .filter(v => v && v.key !== 'seragam' && !String(v.label || '').toLowerCase().includes('seragam'))
+        .filter(v => v && typeof v === 'object')
         .map(v => {
           const defMatch = DEFAULT_FEE_VARIABLES.find(d => d.key === v.key);
           return {
@@ -2856,6 +2876,8 @@
         settings: { ...base.settings, ...(raw.settings || {}) },
         feeVariables: normalizedVars,
         subjects: Array.isArray(raw.subjects) && raw.subjects.length > 0 ? raw.subjects : [...DEFAULT_CUSTOM_SUBJECTS],
+        // Preserve this legacy node separately; do not merge or discard it.
+        customSubjects: Array.isArray(raw.customSubjects) ? raw.customSubjects : [],
         students: normalizedStudents,
         teachers: Array.isArray(raw.teachers) && raw.teachers.length > 0 ? raw.teachers : base.teachers,
         attendanceLogs: Array.isArray(raw.attendanceLogs) ? raw.attendanceLogs : [],
@@ -2946,54 +2968,65 @@
       } catch (e) {}
     }
 
+    let localStorageWarningShown = false;
+
     function saveLocalStateOnly() {
       appState.lastUpdated = Date.now();
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {}
+        localStorageWarningShown = false;
+        return true;
+      } catch (error) {
+        console.error('SIPONTREN gagal menyimpan data lokal:', error);
+        if (!localStorageWarningShown) {
+          showToast('Penyimpanan perangkat penuh atau tidak tersedia. Segera unduh backup dan kosongkan ruang sebelum melanjutkan perubahan.', 'error');
+          localStorageWarningShown = true;
+        }
+        return false;
+      }
     }
 
     function persistNode(nodeKey, notify = false) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected) {
-        try {
-          dbRef.child(nodeKey).set(appState[nodeKey]);
-          dbRef.child('lastUpdated').set(appState.lastUpdated);
-        } catch (e) {}
+      if (FIREBASE_CLOUD_WRITES_ENABLED && dbRef && isFirebaseConnected) {
+        dbRef.child(nodeKey).set(appState[nodeKey])
+          .then(() => dbRef.child('lastUpdated').set(appState.lastUpdated))
+          .catch(() => showToast('Gagal menyimpan perubahan ke cloud.', 'error'));
       }
       if (notify) {
-        showToast('Pengaturan berhasil disimpan.');
+        showToast(FIREBASE_CLOUD_WRITES_ENABLED ? 'Pengaturan berhasil disimpan.' : 'Tersimpan di perangkat ini. Sinkronisasi cloud dinonaktifkan sementara demi keamanan.', FIREBASE_CLOUD_WRITES_ENABLED ? 'success' : 'warning');
       }
     }
 
     function persistNodes(nodeKeys) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected && Array.isArray(nodeKeys)) {
-        try {
-          const updates = { lastUpdated: appState.lastUpdated };
-          nodeKeys.forEach(k => {
-            updates[k] = appState[k];
-          });
-          dbRef.update(updates);
-        } catch (e) {}
+      if (FIREBASE_CLOUD_WRITES_ENABLED && dbRef && isFirebaseConnected && Array.isArray(nodeKeys)) {
+        const updates = { lastUpdated: appState.lastUpdated };
+        nodeKeys.forEach(k => {
+          updates[k] = appState[k];
+        });
+        dbRef.update(updates).catch(() => showToast('Gagal menyimpan perubahan ke cloud.', 'error'));
       }
     }
 
     function persistState(notify = false) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected) {
-        try {
-          dbRef.set(appState);
-        } catch (e) {}
-      }
-      if (notify) {
-        showToast('Seluruh data berhasil disinkronkan.');
+      if (FIREBASE_CLOUD_WRITES_ENABLED && dbRef && isFirebaseConnected) {
+        dbRef.set(appState).then(() => {
+          if (notify) showToast('Seluruh data berhasil disinkronkan.');
+        }).catch(() => showToast('Gagal menyinkronkan seluruh data ke cloud.', 'error'));
+      } else if (notify) {
+        showToast('Data tersimpan lokal. Sinkronisasi cloud belum diaktifkan demi keamanan.', 'warning');
       }
     }
 
     function forcePushToCloud() {
-      if (!dbRef) {
-        showToast('Firebase tidak tersedia di browser ini.', 'warning');
+      if (!FIREBASE_CLOUD_WRITES_ENABLED) {
+        showToast('Unggah cloud dinonaktifkan sementara sampai autentikasi dan aturan akses berbasis peran siap.', 'warning');
+        return;
+      }
+      if (!dbRef || !isFirebaseConnected) {
+        showToast('Firebase belum terhubung.', 'warning');
         return;
       }
       persistState(true);
@@ -3013,6 +3046,13 @@
     }
 
     function initFirebaseSync() {
+      // Fail closed: do not read or write the monolithic student/finance node
+      // until authenticated, role-scoped access rules are deployed and verified.
+      if (!FIREBASE_CLOUD_WRITES_ENABLED) {
+        updateCloudBadge(false);
+        showToast('Mode lokal aktif. Akses cloud dijeda sementara sampai keamanan Firebase siap.', 'warning');
+        return;
+      }
       try {
         if (!window.firebase) return;
         if (!firebase.apps.length) {
@@ -3036,7 +3076,11 @@
               renderAll();
             }
           } else {
-            dbRef.set(appState);
+            // Jangan bootstrap node cloud secara otomatis dari state browser.
+            // Node kosong harus ditinjau dan diinisialisasi melalui proses migrasi
+            // yang terkontrol agar data lokal tidak menimpa data cloud secara diam-diam.
+            updateCloudBadge(false);
+            showToast('Data cloud belum tersedia. Sinkronisasi otomatis dihentikan; periksa konfigurasi Firebase.', 'warning');
           }
         });
       } catch (e) {
@@ -3363,6 +3407,7 @@
       if (statSantriEl) statSantriEl.textContent = appState.students.length;
       if (statSekolahEl) statSekolahEl.textContent = appState.attendanceLogs.filter(a => a.mode === 'sekolah').length;
       if (statPondokEl) statPondokEl.textContent = appState.attendanceLogs.filter(a => a.mode === 'pondok' || a.mode === 'mapel').length;
+      renderAdminClassBrowser();
       updateFinanceKpiCards();
 
       const lblSekolah = document.getElementById('lbl-deadline-sekolah');
@@ -3493,16 +3538,22 @@
     function getFilteredStudentsForAdmin() {
       const query = (document.getElementById('search-santri-input')?.value || '').toLowerCase().trim();
       const kelasFilter = (document.getElementById('filter-santri-kelas')?.value || 'all').toLowerCase().trim();
+      const browser = document.getElementById('admin-class-browser');
+      const browserType = browser?.dataset.filterType || '';
+      const browserValue = browser?.dataset.filterValue || '';
       return appState.students.filter(s => {
         const matchQuery = !query ||
-          s.nis.toLowerCase().includes(query) ||
-          s.name.toLowerCase().includes(query) ||
+          String(s.nis || '').toLowerCase().includes(query) ||
+          String(s.name || '').toLowerCase().includes(query) ||
           String(s.kelas || '').toLowerCase().includes(query) ||
           String(s.jenjang || '').toLowerCase().includes(query) ||
           String(s.pondokKelas || '').toLowerCase().includes(query) ||
           String(s.kamar || '').toLowerCase().includes(query);
 
         if (!matchQuery) return false;
+        if (browserType === 'jenjang') return String(s.jenjang || '').trim() === browserValue;
+        if (browserType === 'rombel') return String(s.kelas || '').trim() === browserValue;
+        if (browserType === 'pondok') return String(s.pondokKelas || '').trim() === browserValue;
         if (kelasFilter === 'all') return true;
 
         if (kelasFilter.includes('pondok') || kelasFilter.includes('non-mukim')) {
@@ -3512,6 +3563,84 @@
         const formalStr = String(s.jenjang || '').toLowerCase().trim();
         return formalStr === kelasFilter || formalStr.startsWith(kelasFilter + ' ');
       });
+    }
+
+    function renderAdminClassBrowser() {
+      const formalEl = document.getElementById('admin-class-browser-formal');
+      const pondokEl = document.getElementById('admin-class-browser-pondok');
+      const browser = document.getElementById('admin-class-browser');
+      if (!formalEl || !pondokEl || !browser) return;
+      const makeButtons = (values, type, prefix) => values.map(value => {
+        const count = appState.students.filter(st =>
+          (type === 'jenjang' ? String(st.jenjang || '').trim() :
+           type === 'rombel' ? String(st.kelas || '').trim() :
+           String(st.pondokKelas || '').trim()) === value &&
+          (type !== 'rombel' || !browser.dataset.selectedJenjang ||
+           String(st.jenjang || '').trim() === browser.dataset.selectedJenjang)
+        ).length;
+        return `<button type="button" onclick="selectAdminClass('${type}', decodeURIComponent('${encodeURIComponent(value).replace(/'/g, '%27')}'))"
+          class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-[11px] font-extrabold cursor-pointer">
+          ${escapeHtml(prefix)} ${escapeHtml(value)} <span class="ml-1 opacity-70">(${count})</span>
+        </button>`;
+      }).join('');
+      const selectedJenjang = browser.dataset.selectedJenjang || '';
+      if (selectedJenjang) {
+        const rombel = [...new Set(appState.students
+          .filter(st => String(st.jenjang || '').trim() === selectedJenjang)
+          .map(st => String(st.kelas || '').trim()).filter(Boolean))].sort();
+        formalEl.innerHTML = `<button type="button" onclick="backAdminClassBrowser()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer">← Kembali ke jenjang</button>
+          <span class="w-full text-[11px] font-extrabold text-emerald-900">Jenjang dipilih: ${escapeHtml(selectedJenjang)} — pilih rombel</span>` +
+          makeButtons(rombel, 'rombel', 'Rombel');
+      } else {
+        const jenjang = [...new Set(appState.students.map(st => String(st.jenjang || '').trim()).filter(Boolean))].sort();
+        formalEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">1. Pilih jenjang formal</span>` +
+          makeButtons(jenjang, 'jenjang', 'Jenjang');
+      }
+      const pondok = [...new Set(appState.students.map(st => String(st.pondokKelas || '').trim()).filter(Boolean))].sort();
+      pondokEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">Kelas pondok</span>` +
+        makeButtons(pondok, 'pondok', 'Pondok');
+    }
+
+    function selectAdminClass(type, value) {
+      const browser = document.getElementById('admin-class-browser');
+      if (!browser || !['jenjang', 'rombel', 'pondok'].includes(type)) return;
+      if (type === 'jenjang') browser.dataset.selectedJenjang = value;
+      if (type === 'pondok') delete browser.dataset.selectedJenjang;
+      browser.dataset.filterType = type;
+      browser.dataset.filterValue = value;
+      const status = document.getElementById('admin-class-browser-status');
+      if (status) status.textContent = `Filter aktif: ${type === 'jenjang' ? 'Jenjang' : type === 'rombel' ? 'Rombel' : 'Kelas pondok'} — ${value}`;
+      const select = document.getElementById('filter-santri-kelas');
+      if (select) select.value = 'all';
+      renderAdminClassBrowser();
+      renderStudentsTable();
+    }
+
+    function backAdminClassBrowser() {
+      const browser = document.getElementById('admin-class-browser');
+      if (!browser) return;
+      delete browser.dataset.selectedJenjang;
+      browser.dataset.filterType = '';
+      browser.dataset.filterValue = '';
+      const status = document.getElementById('admin-class-browser-status');
+      if (status) status.textContent = 'Pilih jenjang formal atau kelas pondok.';
+      renderAdminClassBrowser();
+      renderStudentsTable();
+    }
+
+    function clearAdminClassBrowser() {
+      const browser = document.getElementById('admin-class-browser');
+      if (browser) {
+        delete browser.dataset.filterType;
+        delete browser.dataset.filterValue;
+        delete browser.dataset.selectedJenjang;
+      }
+      const status = document.getElementById('admin-class-browser-status');
+      if (status) status.textContent = 'Semua kelas ditampilkan.';
+      const select = document.getElementById('filter-santri-kelas');
+      if (select) select.value = 'all';
+      renderAdminClassBrowser();
+      renderStudentsTable();
     }
 
     function renderStudentsTable() {
@@ -3532,53 +3661,50 @@
       tbody.innerHTML = filtered.map(st => {
         const meta = getCategoryMeta(st.category, st.customMonthlyFee);
         const photoAvatar = st.photoData
-          ? `<img src="${st.photoData}" alt="${st.name}" class="w-9 h-11 rounded-lg object-cover border border-emerald-300 shrink-0" />`
+          ? `<img src="${escapeHtml(st.photoData)}" alt="${escapeHtml(st.name)}" class="w-9 h-11 rounded-lg object-cover border border-emerald-300 shrink-0" />`
           : `<div class="w-9 h-11 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center font-extrabold text-[10px] shrink-0">3x4</div>`;
         return `
         <tr class="hover:bg-slate-50 transition">
-          <td class="py-3 px-4 font-mono font-bold text-emerald-900">${st.nis}</td>
+          <td class="py-3 px-4 font-mono font-bold text-emerald-900">${escapeHtml(st.nis)}</td>
           <td class="py-3 px-4 font-bold text-slate-900">
             <div class="flex items-center gap-2.5">
               ${photoAvatar}
-              <span>${st.name}</span>
+              <span>${escapeHtml(st.name)}</span>
             </div>
           </td>
           <td class="py-3 px-4 space-y-1">
             <div>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">🏫 ${st.jenjang}</span>
-              <span class="text-slate-600 ml-1">${st.kelas || ''}</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">🏫 ${escapeHtml(st.jenjang)}</span>
+              <span class="text-slate-600 ml-1">${escapeHtml(st.kelas || '')}</span>
             </div>
             <div>
-              <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-950 border border-amber-200 font-bold text-[11px]">🕌 ${st.pondokKelas || 'Kelas 1 Pondok'}</span>
-              ${st.kamar ? `<span class="text-slate-500 ml-1 text-[11px]">(${st.kamar})</span>` : ''}
+              <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-950 border border-amber-200 font-bold text-[11px]">🕌 ${escapeHtml(st.pondokKelas || 'Kelas 1 Pondok')}</span>
+              ${st.kamar ? `<span class="text-slate-500 ml-1 text-[11px]">(${escapeHtml(st.kamar)})</span>` : ''}
             </div>
           </td>
           <td class="py-3 px-4">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${meta.badgeClass}">${meta.shortLabel}</span>
           </td>
           <td class="py-3 px-4">
-            <div class="font-semibold text-slate-800">${st.waliName}</div>
-            <div class="text-[11px] text-slate-500">${st.waliWa}</div>
-          </td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-mono font-bold">${st.pin}</span>
+            <div class="font-semibold text-slate-800">${escapeHtml(st.waliName)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(st.waliWa)}</div>
           </td>
           <td class="py-3 px-4 text-right">
             <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-              <button type="button" onclick="openQrCardModal('${st.nis}')"
+              <button type="button" onclick="openQrCardModal('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
                 Kartu QR
               </button>
-              <button type="button" onclick="sendParentPortalWa('${st.nis}')"
+              <button type="button" onclick="sendParentPortalWa('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
                 WA Portal Wali
               </button>
-              <button type="button" onclick="openStudentModal('${st.nis}')"
+              <button type="button" onclick="openStudentModal('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold inline-flex items-center gap-1 cursor-pointer" title="Edit Data Santri">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 <span>Edit</span>
               </button>
-              <button type="button" onclick="requestDeleteStudent('${st.nis}')"
+              <button type="button" onclick="requestDeleteStudent('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-extrabold inline-flex items-center gap-1 cursor-pointer" title="Hapus Data Santri">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 <span>Hapus</span>
@@ -4340,20 +4466,31 @@
     }
 
     function openPpdbStatusCheckModal() {
-      const regOrWa = prompt('Masukkan Nomor Registrasi PPDB (contoh: PPDB-2026-001) atau Nama Calon Santri:');
-      if (!regOrWa) return;
-      const q = regOrWa.trim().toLowerCase();
-      const found = (appState.ppdbApplicants || []).find(
-        a => a.regNo.toLowerCase() === q || a.name.toLowerCase().includes(q)
+      const regInput = prompt('Masukkan Nomor Registrasi PPDB (contoh: PPDB-2026-001):');
+      if (!regInput) return;
+      const phoneInput = prompt('Masukkan nomor WhatsApp orang tua/wali yang digunakan saat mendaftar:');
+      if (!phoneInput) return;
+
+      const normalizePhone = value => String(value || '').replace(/\\D/g, '').replace(/^0+/, '');
+      const regNo = String(regInput).trim().toUpperCase();
+      const phone = normalizePhone(phoneInput);
+      const found = (appState.ppdbApplicants || []).find(a =>
+        String(a.regNo || '').trim().toUpperCase() === regNo &&
+        phone.length >= 8 &&
+        normalizePhone(a.waliWa) === phone
       );
+
       if (!found) {
-        showToast('Data pendaftar tidak ditemukan. Periksa kembali Nomor Registrasi Anda.', 'warning');
+        showToast('Data tidak ditemukan. Periksa nomor registrasi dan WhatsApp yang digunakan saat mendaftar.', 'warning');
         return;
       }
-      if (found.status === 'Diterima / Santri Aktif' && found.assignedNis) {
-        showToast(`SELAMAT! ${found.name} DITERIMA. NIS: ${found.assignedNis} | PIN Wali: ${found.assignedPin}`);
+
+      // Never disclose NIS, PIN wali, or internal admin notes in the public status lookup.
+      const status = String(found.status || 'Menunggu Verifikasi');
+      if (status === 'Diterima / Santri Aktif') {
+        showToast('Alhamdulillah, pendaftaran dinyatakan DITERIMA. Silakan hubungi panitia melalui kanal resmi untuk informasi selanjutnya.');
       } else {
-        showToast(`Status ${found.name} (${found.regNo}): ${found.status}${found.adminNote ? ' — ' + found.adminNote : ''}`, 'warning');
+        showToast(`Status pendaftaran ${found.regNo}: ${status}. Untuk informasi lebih lanjut, silakan hubungi panitia PPDB.`, 'warning');
       }
     }
 
@@ -4368,6 +4505,16 @@
         `🔗 ${ppdbUrl}`
       ].join('\n');
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
     }
 
     function renderAdminPpdbTable() {
@@ -4412,28 +4559,27 @@
             <td class="py-3 px-4">
               <div class="flex items-center gap-2.5">
                 ${docs.photo
-                  ? `<img src="${docs.photo}" alt="${a.name}" class="w-10 h-12 rounded-lg object-cover border border-emerald-300 shrink-0" />`
+                  ? `<img src="${docs.photo}" alt="${escapeHtml(a.name)}" class="w-10 h-12 rounded-lg object-cover border border-emerald-300 shrink-0" />`
                   : `<div class="w-10 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] text-slate-400">3x4</div>`}
                 <div>
-                  <div class="font-mono font-extrabold text-emerald-900">${a.regNo}</div>
-                  <div class="text-[10px] text-slate-400">${a.submittedAt}</div>
+                  <div class="font-mono font-extrabold text-emerald-900">${escapeHtml(a.regNo)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(a.submittedAt)}</div>
                 </div>
               </div>
             </td>
             <td class="py-3 px-4">
-              <div class="font-extrabold text-slate-900">${a.name} (${a.gender})</div>
-              <div class="text-[11px] text-slate-500">Asal: ${a.prevSchool} • Wali: ${a.waliName}</div>
+              <div class="font-extrabold text-slate-900">${escapeHtml(a.name)} (${escapeHtml(a.gender)})</div>
+              <div class="text-[11px] text-slate-500">Asal: ${escapeHtml(a.prevSchool)} • Wali: ${escapeHtml(a.waliName)}</div>
             </td>
             <td class="py-3 px-4">
-              <div class="font-bold text-slate-800">${a.jenjang}</div>
-              <div class="text-[11px] text-amber-900 font-bold">${a.program} • ${String(a.category || 'mandiri').toUpperCase()}</div>
+              <div class="font-bold text-slate-800">${escapeHtml(a.jenjang)}</div>
+              <div class="text-[11px] text-amber-900 font-bold">${escapeHtml(a.program)} • ${escapeHtml(String(a.category || 'mandiri').toUpperCase())}</div>
             </td>
             <td class="py-3 px-4">
               <div class="flex flex-wrap gap-1">${docBadges || '-'}</div>
             </td>
             <td class="py-3 px-4">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${statusBadge}">${a.status}</span>
-              ${a.assignedNis ? `<div class="text-[11px] font-mono font-bold text-emerald-800 mt-1">NIS: ${a.assignedNis} | PIN: ${a.assignedPin}</div>` : ''}
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${statusBadge}">${escapeHtml(a.status)}</span>
             </td>
             <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
               <button type="button" onclick="openPpdbReviewModal('${a.id}')"
@@ -4452,9 +4598,9 @@
 
     function openPpdbReviewModal(id) {
       const a = (appState.ppdbApplicants || []).find(item => item.id === id);
-      if (!a) return;
+      if (!a || !/^ppdb-[0-9]+$/.test(String(a.id || ''))) return;
 
-      document.getElementById('ppdb-rev-subtitle').textContent = `${a.regNo} • ${a.name} (${a.jenjang} — ${a.program})`;
+      document.getElementById('ppdb-rev-subtitle').textContent = `${escapeHtml(a.regNo)} • ${escapeHtml(a.name)} (${escapeHtml(a.jenjang)} — ${escapeHtml(a.program)})`;
       const docs = a.docs || {};
       const docCards = [
         { label: '📸 Pas Photo 3x4 (Otomatis untuk Kartu QR)', src: docs.photo },
@@ -4467,22 +4613,22 @@
 
       document.getElementById('ppdb-rev-body').innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <div><span class="text-slate-500">Nama Calon Santri:</span> <strong>${a.name}</strong> (${a.gender})</div>
-          <div><span class="text-slate-500">Tempat, Tgl Lahir:</span> <strong>${a.ttl}</strong></div>
-          <div><span class="text-slate-500">NISN / Asal Sekolah:</span> <strong>${a.nisn || '-'} / ${a.prevSchool}</strong></div>
-          <div><span class="text-slate-500">Jenjang & Jalur:</span> <strong>${a.jenjang} • ${a.program} • ${String(a.category).toUpperCase()}</strong></div>
-          <div><span class="text-slate-500">Ayah / Ibu:</span> <strong>${a.fatherName} / ${a.motherName}</strong></div>
-          <div><span class="text-slate-500">Wali & No. WA:</span> <strong>${a.waliName} (${a.waliWa})</strong></div>
-          <div class="sm:col-span-2"><span class="text-slate-500">Alamat:</span> <strong>${a.address}</strong></div>
+          <div><span class="text-slate-500">Nama Calon Santri:</span> <strong>${escapeHtml(a.name)}</strong> (${escapeHtml(a.gender)})</div>
+          <div><span class="text-slate-500">Tempat, Tgl Lahir:</span> <strong>${escapeHtml(a.ttl)}</strong></div>
+          <div><span class="text-slate-500">NISN / Asal Sekolah:</span> <strong>${escapeHtml(a.nisn || '-')} / ${escapeHtml(a.prevSchool)}</strong></div>
+          <div><span class="text-slate-500">Jenjang & Jalur:</span> <strong>${escapeHtml(a.jenjang)} • ${escapeHtml(a.program)} • ${escapeHtml(String(a.category).toUpperCase())}</strong></div>
+          <div><span class="text-slate-500">Ayah / Ibu:</span> <strong>${escapeHtml(a.fatherName)} / ${escapeHtml(a.motherName)}</strong></div>
+          <div><span class="text-slate-500">Wali & No. WA:</span> <strong>${escapeHtml(a.waliName)} (${escapeHtml(a.waliWa)})</strong></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">Alamat:</span> <strong>${escapeHtml(a.address)}</strong></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           ${docCards.map(d => `
             <div class="p-3 rounded-2xl border border-slate-200 bg-white space-y-1.5">
-              <p class="font-extrabold text-slate-800 text-[11px]">${d.label}</p>
+              <p class="font-extrabold text-slate-800 text-[11px]">${escapeHtml(d.label)}</p>
               ${d.src
-                ? `<a href="${d.src}" target="_blank" rel="noopener" class="block h-44 rounded-xl bg-slate-100 overflow-hidden border border-slate-200">
-                     <img src="${d.src}" alt="${d.label}" class="w-full h-full object-contain" />
+                ? `<a href="${escapeHtml(d.src)}" target="_blank" rel="noopener" class="block h-44 rounded-xl bg-slate-100 overflow-hidden border border-slate-200">
+                     <img src="${escapeHtml(d.src)}" alt="${escapeHtml(d.label)}" class="w-full h-full object-contain" />
                    </a>`
                 : `<div class="h-44 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-400">Tidak diunggah</div>`}
             </div>
@@ -4494,17 +4640,17 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label class="block font-bold text-slate-700 mb-1">NIS Baru Santri</label>
-              <input type="text" id="ppdb-approve-nis" value="${a.assignedNis || (new Date().getFullYear() + String(appState.students.length + 1).padStart(3, '0'))}"
+              <input type="text" id="ppdb-approve-nis" value="${escapeHtml(a.assignedNis || (new Date().getFullYear() + String(appState.students.length + 1).padStart(3, '0')))}"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-extrabold" />
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Kelas Pondok / Asrama</label>
-              <input type="text" id="ppdb-approve-pondok" value="${a.program.includes('Non-Mukim') ? 'Non-Mukim (Sekolah Saja)' : 'Kelas 1 Pondok'}"
+              <input type="text" id="ppdb-approve-pondok" value="${escapeHtml(a.program.includes('Non-Mukim') ? 'Non-Mukim (Sekolah Saja)' : 'Kelas 1 Pondok')}"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold" />
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Catatan Panitia (Opsional)</label>
-              <input type="text" id="ppdb-approve-note" value="${a.adminNote || ''}" placeholder="Cth: Berkas lengkap & valid"
+              <input type="text" id="ppdb-approve-note" value="${escapeHtml(a.adminNote || '')}" placeholder="Cth: Berkas lengkap & valid"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
             </div>
           </div>
@@ -4542,6 +4688,10 @@
     function approveAndEnrollPpdbApplicant(id) {
       const a = (appState.ppdbApplicants || []).find(item => item.id === id);
       if (!a) return;
+      if (a.status !== 'Menunggu Verifikasi') {
+        showToast('Pendaftar ini sudah diproses. Muat ulang data sebelum melakukan tindakan lanjutan.', 'warning');
+        return;
+      }
 
       const nis = (document.getElementById('ppdb-approve-nis')?.value || '').trim();
       const pondokKelas = (document.getElementById('ppdb-approve-pondok')?.value || 'Kelas 1 Pondok').trim();
@@ -4839,18 +4989,18 @@
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 text-slate-600">${log.date} • <strong class="text-slate-900">${log.time}</strong></td>
-            <td class="py-2.5 px-4 font-bold text-slate-900">${log.studentName} <span class="text-slate-400 font-normal">(${log.nis})</span></td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(log.date)} • <strong class="text-slate-900">${escapeHtml(log.time)}</strong></td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(log.studentName)} <span class="text-slate-400 font-normal">(${escapeHtml(log.nis)})</span></td>
             <td class="py-2.5 px-4">
-              <div class="font-bold text-slate-800">${modeLabel}</div>
-              ${log.teacherName ? `<div class="text-[11px] text-teal-800 font-semibold">Pengajar: ${log.teacherName}</div>` : ''}
-              ${log.topic ? `<div class="text-[11px] text-slate-500">Materi: ${log.topic}</div>` : ''}
+              <div class="font-bold text-slate-800">${escapeHtml(modeLabel)}</div>
+              ${log.teacherName ? `<div class="text-[11px] text-teal-800 font-semibold">Pengajar: ${escapeHtml(log.teacherName)}</div>` : ''}
+              ${log.topic ? `<div class="text-[11px] text-slate-500">Materi: ${escapeHtml(log.topic)}</div>` : ''}
             </td>
             <td class="py-2.5 px-4">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}">${log.status}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}">${escapeHtml(log.status)}</span>
             </td>
             <td class="py-2.5 px-4 text-right">
-              <button type="button" onclick="deleteAttendanceLog('${log.id}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
+              <button type="button" onclick="deleteAttendanceLog('${escapeHtml(log.id)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
             </td>
           </tr>
         `;
@@ -5484,16 +5634,16 @@
       const assignedClasses = getTeacherAssignedClasses(teacher);
       const quickBar = document.getElementById('guru-quick-classes-bar');
       if (quickBar) {
-        if (assignedClasses.length > 1) {
-          quickBar.innerHTML = `<span class="text-[11px] font-bold text-slate-500 mr-1">Pilih Cepat Kelas Ampuan:</span>` +
+        if (assignedClasses.length > 0) {
+          quickBar.innerHTML = `<span class="w-full text-[11px] font-bold text-slate-500 mr-1">Pilih kelas ampuan:</span>` +
             assignedClasses.map(cls => `
-              <button type="button" onclick="selectGuruQuickClass('${cls.replace(/'/g, "\\'")}')"
+              <button type="button" onclick="selectGuruQuickClass(decodeURIComponent('${encodeURIComponent(cls).replace(/'/g, '%27')}'))"
                 class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold cursor-pointer">
-                ${cls}
+                ${escapeHtml(cls)}
               </button>
             `).join('');
         } else {
-          quickBar.innerHTML = '';
+          quickBar.innerHTML = '<span class="text-[11px] text-rose-700 font-bold">Belum ada kelas ampuan yang terdaftar.</span>';
         }
       }
 
@@ -5522,19 +5672,17 @@
       const searchQ = (document.getElementById('guru-search-student')?.value || '').toLowerCase().trim();
       const sessionCat = document.getElementById('guru-session-category')?.value || 'mapel';
 
-      let list = appState.students;
-      if (kelasFilter) {
-        const matched = list.filter(s => {
-          const pondokMatch = String(s.pondokKelas || '').toLowerCase().includes(kelasFilter);
-          const formalMatch = String(s.jenjang || '').toLowerCase().includes(kelasFilter) ||
-                              String(s.kelas || '').toLowerCase().includes(kelasFilter);
-          if (sessionCat === 'pondok' || kelasFilter.includes('pondok')) {
-            return pondokMatch || formalMatch;
-          }
-          return formalMatch || pondokMatch;
-        });
-        if (matched.length > 0) list = matched;
-      }
+      const teacher = appState.teachers.find(t => t.code === loggedGuruCode);
+      const assignedClasses = getTeacherAssignedClasses(teacher);
+      const isAssignedClass = assignedClasses.some(value => value.toLowerCase() === kelasFilter);
+      if (!kelasFilter || !isAssignedClass) return [];
+      let list = appState.students.filter(s => {
+        if (sessionCat === 'pondok' || kelasFilter.includes('pondok')) {
+          return String(s.pondokKelas || '').trim().toLowerCase() === kelasFilter;
+        }
+        return String(s.jenjang || '').trim().toLowerCase() === kelasFilter ||
+               String(s.kelas || '').trim().toLowerCase() === kelasFilter;
+      });
       if (searchQ) {
         list = list.filter(s => s.name.toLowerCase().includes(searchQ) || s.nis.toLowerCase().includes(searchQ));
       }
@@ -5565,7 +5713,7 @@
         const curStatus = existing ? existing.status : '';
         const makeBtn = (label, val, activeColor) => {
           const isActive = curStatus === val;
-          return `<button type="button" onclick="setGuruStudentStatus('${st.nis}', '${val}')"
+          return `<button type="button" onclick="setGuruStudentStatus('${escapeHtml(st.nis)}', '${val}')"
             class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${
               isActive ? activeColor : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }">${label}</button>`;
@@ -5574,8 +5722,8 @@
         return `
           <div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50">
             <div>
-              <div class="text-xs font-bold text-slate-900">${st.name}</div>
-              <div class="text-[11px] text-slate-500 font-mono">NIS: ${st.nis} • 🏫 ${st.jenjang} (${st.kelas || '-'}) • 🕌 ${st.pondokKelas || 'Pondok'}</div>
+              <div class="text-xs font-bold text-slate-900">${escapeHtml(st.name)}</div>
+              <div class="text-[11px] text-slate-500 font-mono">NIS: ${escapeHtml(st.nis)} • 🏫 ${escapeHtml(st.jenjang)} (${escapeHtml(st.kelas || '-')}) • 🕌 ${escapeHtml(st.pondokKelas || 'Pondok')}</div>
             </div>
             <div class="flex items-center gap-1.5">
               ${makeBtn('Hadir', 'Hadir', 'bg-emerald-600 text-white border-emerald-600')}
@@ -5595,6 +5743,22 @@
       const kelas = (document.getElementById('guru-session-kelas')?.value || '').trim();
       const isoDate = document.getElementById('guru-session-date')?.value || new Date().toISOString().slice(0, 10);
       const topic = (document.getElementById('guru-session-topic')?.value || '').trim();
+      const student = appState.students.find(s => String(s.nis || '') === String(nis || '').trim());
+      const assignedClasses = getTeacherAssignedClasses(teacher);
+      const classIsAssigned = assignedClasses.some(value => value.toLowerCase() === kelas.toLowerCase());
+      const studentIsInSelectedClass = sessionCat === 'pondok'
+        ? String(student?.pondokKelas || '').trim().toLowerCase() === kelas.toLowerCase()
+        : String(student?.jenjang || '').trim().toLowerCase() === kelas.toLowerCase() ||
+          String(student?.kelas || '').trim().toLowerCase() === kelas.toLowerCase();
+      const allowedStatuses = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
+
+      // Validate at the write entry point as well as in the rendered checklist.
+      // This also protects barcode/manual calls that do not pass through the checklist.
+      if (!teacher || !student || !classIsAssigned || !studentIsInSelectedClass ||
+          !['mapel', 'pondok'].includes(sessionCat) || !allowedStatuses.includes(status)) {
+        showToast('Absensi ditolak: santri atau kelas tidak termasuk ampuan Anda.', 'error');
+        return false;
+      }
 
       recordStudentAttendance(nis, sessionCat, 'guru', {
         customIsoDate: isoDate,
@@ -5602,11 +5766,12 @@
         mapel,
         kelas,
         topic,
-        teacherName: teacher?.name || '',
-        teacherCode: teacher?.code || '',
+        teacherName: teacher.name || '',
+        teacherCode: teacher.code || '',
         replaceSameSession: true,
         force: true
       });
+      return true;
     }
 
     function markAllGuruStudentsPresent() {
@@ -5650,12 +5815,12 @@
         const catIcon = log.mode === 'pondok' ? '🕌' : '📘';
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 text-slate-600">${log.date} • <strong>${log.time}</strong></td>
-            <td class="py-2.5 px-4 font-bold text-slate-900">${log.studentName} (${log.nis})</td>
-            <td class="py-2.5 px-4">${catIcon} <strong>${log.mapel || '-'}</strong> (${log.kelas || '-'}) ${log.topic ? `<span class="text-slate-500">• ${log.topic}</span>` : ''}</td>
-            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${log.status}</span></td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(log.date)} • <strong>${escapeHtml(log.time)}</strong></td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(log.studentName)} (${escapeHtml(log.nis)})</td>
+            <td class="py-2.5 px-4">${catIcon} <strong>${escapeHtml(log.mapel || '-')}</strong> (${escapeHtml(log.kelas || '-')}) ${log.topic ? `<span class="text-slate-500">• ${escapeHtml(log.topic)}</span>` : ''}</td>
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${escapeHtml(log.status)}</span></td>
             <td class="py-2.5 px-4 text-right">
-              <button type="button" onclick="deleteAttendanceLog('${log.id}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
+              <button type="button" onclick="deleteAttendanceLog('${escapeHtml(log.id)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
             </td>
           </tr>
         `;
@@ -5702,7 +5867,7 @@
 
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2 px-4 font-bold text-slate-900">${r.st.name} <span class="font-mono font-normal text-slate-400">(${r.st.nis})</span></td>
+          <td class="py-2 px-4 font-bold text-slate-900">${escapeHtml(r.st.name)} <span class="font-mono font-normal text-slate-400">(${escapeHtml(r.st.nis)})</span></td>
           <td class="py-2 px-3 text-center font-extrabold text-emerald-700">${r.hadir}</td>
           <td class="py-2 px-3 text-center font-bold text-sky-700">${r.sakit}</td>
           <td class="py-2 px-3 text-center font-bold text-amber-700">${r.izin}</td>
@@ -6033,7 +6198,7 @@
           .filter(p => {
             if (p.varKey !== v.key) return false;
             if (cycle === 'sekali') return true;
-            return (p.month || monthName) === monthName;
+            return p.month === monthName;
           })
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
         const remaining = Math.max(0, billed - paid);
@@ -6053,7 +6218,7 @@
           .filter(p => {
             if (p.varKey !== v.key) return false;
             if (cycle === 'sekali') return true;
-            return (p.month || monthName) === monthName;
+            return p.month === monthName;
           })
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
         return {
@@ -6093,7 +6258,7 @@
 
       const totalCollected = (appState.payments || []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
       const monthCollected = (appState.payments || [])
-        .filter(p => (p.month || currentMonth) === currentMonth)
+        .filter(p => p.month === currentMonth)
         .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
       if (monthLabelEl) monthLabelEl.textContent = `Kas Bulan ${currentMonth}`;
@@ -6865,12 +7030,39 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(String(ev.target.result || '{}'));
-          appState = normalizeState(parsed);
-          persistState(true);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+              !Array.isArray(parsed.students) || !Array.isArray(parsed.teachers) ||
+              !Array.isArray(parsed.payments)) {
+            throw new Error('Struktur backup tidak sesuai SIPONTREN.');
+          }
+
+          if (!confirm('Impor backup akan mengganti data lokal saat ini. Backup data sekarang akan diunduh terlebih dahulu. Lanjutkan?')) {
+            e.target.value = '';
+            return;
+          }
+
+          // Keep a downloadable copy of the current state before attempting replacement.
+          exportJsonBackup();
+
+          const candidate = normalizeState(parsed);
+          candidate.lastUpdated = Date.now();
+          // Persist the candidate before swapping in-memory state, so a quota/error
+          // leaves the currently loaded data untouched.
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(candidate));
+          appState = candidate;
+          localStorageWarningShown = false;
           renderAll();
+          showToast('Backup berhasil dipulihkan ke perangkat ini.', 'success');
         } catch (err) {
-          showToast('File JSON tidak valid!', 'error');
+          console.error('SIPONTREN gagal mengimpor backup:', err);
+          showToast('Impor dibatalkan. File tidak sesuai atau penyimpanan perangkat gagal; data yang sedang terbuka tetap dipertahankan.', 'error');
+        } finally {
+          e.target.value = '';
         }
+      };
+      reader.onerror = () => {
+        showToast('File backup tidak dapat dibaca. Data lokal tidak diubah.', 'error');
+        e.target.value = '';
       };
       reader.readAsText(file);
     }
@@ -7329,6 +7521,37 @@
       });
 
       const customOptNote = (document.getElementById('wq-custom-optional-note')?.value || '').trim();
+      if (selectedItems.some(item => !item.key || !Number.isFinite(item.amount) || item.amount <= 0)) {
+        showToast('Rincian pembayaran tidak valid. Periksa kembali pos dan nominalnya.', 'warning');
+        return;
+      }
+      if (selectedItems.length) {
+        const selectedTotal = selectedItems.reduce((sum, item) => sum + item.amount, 0);
+        if (Math.round(selectedTotal) !== Math.round(amount)) {
+          showToast('Total nominal QRIS harus sama dengan jumlah seluruh rincian pembayaran yang dipilih.', 'warning');
+          return;
+        }
+        const monthFinance = computeStudentMonthFinance(st.nis, monthName);
+        const seenKeys = new Set();
+        for (const selected of selectedItems) {
+          if (seenKeys.has(selected.key)) {
+            showToast('Pos pembayaran yang sama terpilih lebih dari sekali.', 'warning');
+            return;
+          }
+          seenKeys.add(selected.key);
+          const feeItem = monthFinance.items.find(item => item.key === selected.key);
+          if (!feeItem) {
+            showToast('Ada pos pembayaran yang tidak dikenal. Muat ulang halaman dan coba kembali.', 'warning');
+            return;
+          }
+          if (!feeItem.isOptional && selected.amount > Number(feeItem.remaining || 0)) {
+            showToast(`Nominal untuk ${feeItem.label} melebihi sisa tagihan. Periksa kembali rinciannya.`, 'warning');
+            return;
+          }
+          selected.label = feeItem.label;
+        }
+      }
+
       const selectedSummary = selectedItems.length
         ? selectedItems.map(x => `${x.label} (${formatRupiah(x.amount)})`).join(', ') + (customOptNote ? ` + ${customOptNote}` : '')
         : (customOptNote || 'Pembayaran Tagihan Pendidikan');
@@ -7390,17 +7613,17 @@
           listEl.innerHTML = pendingList.map(q => `
             <div class="p-3 rounded-2xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="font-extrabold text-slate-900">${q.studentName} <span class="font-mono text-slate-400 font-normal">(${q.nis})</span></div>
-                <div class="text-slate-600">Bulan: <strong>${q.month}</strong> • Nominal: <strong class="text-emerald-700">${formatRupiah(q.amount)}</strong></div>
-                ${q.selectedSummary ? `<div class="text-[11px] text-amber-900 font-semibold">Rincian: ${q.selectedSummary}</div>` : ''}
-                <div class="text-[11px] text-slate-500">Pengirim: ${q.senderNote} • Waktu: ${q.submittedAt}</div>
+                <div class="font-extrabold text-slate-900">${escapeHtml(q.studentName)} <span class="font-mono text-slate-400 font-normal">(${escapeHtml(q.nis)})</span></div>
+                <div class="text-slate-600">Bulan: <strong>${escapeHtml(q.month)}</strong> • Nominal: <strong class="text-emerald-700">${formatRupiah(q.amount)}</strong></div>
+                ${q.selectedSummary ? `<div class="text-[11px] text-amber-900 font-semibold">Rincian: ${escapeHtml(q.selectedSummary)}</div>` : ''}
+                <div class="text-[11px] text-slate-500">Pengirim: ${escapeHtml(q.senderNote)} • Waktu: ${escapeHtml(q.submittedAt)}</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="approvePendingQris('${q.id}')"
+                <button type="button" onclick="approvePendingQris('${escapeHtml(q.id)}')"
                   class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
                   ✓ Setujui & Lunaskan
                 </button>
-                <button type="button" onclick="rejectPendingQris('${q.id}')"
+                <button type="button" onclick="rejectPendingQris('${escapeHtml(q.id)}')"
                   class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">
                   Tolak
                 </button>
@@ -7421,7 +7644,7 @@
             wBox.classList.remove('hidden');
             wList.innerHTML = waliPending.map(q => `
               <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200">
-                <span>Bulan <strong>${q.month}</strong> (${q.selectedSummary || q.senderNote}) • ${q.submittedAt}</span>
+                <span>Bulan <strong>${escapeHtml(q.month)}</strong> (${escapeHtml(q.selectedSummary || q.senderNote)}) • ${escapeHtml(q.submittedAt)}</span>
                 <strong class="text-emerald-800">${formatRupiah(q.amount)} (Menunggu ACC)</strong>
               </div>
             `).join('');
@@ -7433,6 +7656,30 @@
     function approvePendingQris(qrisId) {
       const req = (appState.pendingQrisPayments || []).find(q => q.id === qrisId);
       if (!req) return;
+      if (req.status !== 'pending') {
+        showToast('Konfirmasi ini sudah diproses. Muat ulang antrean sebelum melakukan tindakan lanjutan.', 'warning');
+        return;
+      }
+      if (!Number.isFinite(Number(req.amount)) || Number(req.amount) <= 0) {
+        showToast('Nominal konfirmasi tidak valid. Pembayaran tidak dapat disetujui.', 'error');
+        return;
+      }
+      if (Array.isArray(req.selectedItems) && req.selectedItems.length > 0) {
+        const selectedTotal = req.selectedItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        if (req.selectedItems.some(item => !item.key || !Number.isFinite(Number(item.amount)) || Number(item.amount) <= 0) ||
+            Math.round(selectedTotal) !== Math.round(Number(req.amount))) {
+          showToast('Rincian dan total nominal konfirmasi tidak cocok. Periksa manual sebelum menyetujui.', 'error');
+          return;
+        }
+        const monthFinance = computeStudentMonthFinance(req.nis, req.month);
+        for (const selected of req.selectedItems) {
+          const feeItem = monthFinance.items.find(item => item.key === selected.key);
+          if (!feeItem || (!feeItem.isOptional && Number(selected.amount) > Number(feeItem.remaining || 0))) {
+            showToast('Sisa tagihan sudah berubah atau rincian tidak valid. Periksa manual sebelum menyetujui.', 'error');
+            return;
+          }
+        }
+      }
 
       const dateStr = new Date().toLocaleDateString('id-ID');
       const noteText = `QRIS/Transfer (${req.senderNote})`;
