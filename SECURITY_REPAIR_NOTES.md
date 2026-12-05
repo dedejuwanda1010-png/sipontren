@@ -468,3 +468,14 @@ No production Firebase Rules, data, Authentication accounts, `index.html`, or de
 - Removed the stale `PIN Wali` column heading from the admin roster. The row renderer no longer emits a PIN cell, consistent with the earlier removal of guardian PIN display.
 - The workflow is intended to test the draft Rules only against the synthetic emulator project ID `demo-sipontren-emulator`. It does not deploy Rules or connect to the production Firebase project.
 - CI runs are pending at the time of this note; no test pass is claimed until GitHub Actions reports completion.
+
+
+## Local-first save and backup-restore safeguards (2026-12-06)
+
+- Local storage write failures are no longer silently swallowed. The app logs the error and shows a one-time warning so staff are not misled into thinking unsaved changes were safely persisted.
+- JSON backup import now validates the top-level object and core students, teachers, and payments arrays before accepting it.
+- Import requires explicit confirmation and triggers a download of the currently loaded data before replacement.
+- The normalized candidate is written to localStorage before it replaces the in-memory appState. If parsing, validation, or localStorage persistence fails, the current in-memory data remains active.
+- The file input is reset after completion/cancellation so the same backup can be selected again.
+- This improves local operational safety but does not provide encrypted storage, multi-device sync, or protection against someone with direct access to the browser profile. Keep exported backups in a restricted location.
+- Browser interaction and quota-exhaustion tests remain required. No production Firebase, cloud sync, database migration, or main branch changes were made.
