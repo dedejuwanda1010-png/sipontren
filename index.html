@@ -5590,7 +5590,7 @@
         const curStatus = existing ? existing.status : '';
         const makeBtn = (label, val, activeColor) => {
           const isActive = curStatus === val;
-          return `<button type="button" onclick="setGuruStudentStatus('${st.nis}', '${val}')"
+          return `<button type="button" onclick="setGuruStudentStatus('${escapeHtml(st.nis)}', '${val}')"
             class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${
               isActive ? activeColor : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }">${label}</button>`;
@@ -5599,8 +5599,8 @@
         return `
           <div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50">
             <div>
-              <div class="text-xs font-bold text-slate-900">${st.name}</div>
-              <div class="text-[11px] text-slate-500 font-mono">NIS: ${st.nis} • 🏫 ${st.jenjang} (${st.kelas || '-'}) • 🕌 ${st.pondokKelas || 'Pondok'}</div>
+              <div class="text-xs font-bold text-slate-900">${escapeHtml(st.name)}</div>
+              <div class="text-[11px] text-slate-500 font-mono">NIS: ${escapeHtml(st.nis)} • 🏫 ${escapeHtml(st.jenjang)} (${escapeHtml(st.kelas || '-')}) • 🕌 ${escapeHtml(st.pondokKelas || 'Pondok')}</div>
             </div>
             <div class="flex items-center gap-1.5">
               ${makeBtn('Hadir', 'Hadir', 'bg-emerald-600 text-white border-emerald-600')}
@@ -5675,12 +5675,12 @@
         const catIcon = log.mode === 'pondok' ? '🕌' : '📘';
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 text-slate-600">${log.date} • <strong>${log.time}</strong></td>
-            <td class="py-2.5 px-4 font-bold text-slate-900">${log.studentName} (${log.nis})</td>
-            <td class="py-2.5 px-4">${catIcon} <strong>${log.mapel || '-'}</strong> (${log.kelas || '-'}) ${log.topic ? `<span class="text-slate-500">• ${log.topic}</span>` : ''}</td>
-            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${log.status}</span></td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(log.date)} • <strong>${escapeHtml(log.time)}</strong></td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(log.studentName)} (${escapeHtml(log.nis)})</td>
+            <td class="py-2.5 px-4">${catIcon} <strong>${escapeHtml(log.mapel || '-')}</strong> (${escapeHtml(log.kelas || '-')}) ${log.topic ? `<span class="text-slate-500">• ${escapeHtml(log.topic)}</span>` : ''}</td>
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${escapeHtml(log.status)}</span></td>
             <td class="py-2.5 px-4 text-right">
-              <button type="button" onclick="deleteAttendanceLog('${log.id}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
+              <button type="button" onclick="deleteAttendanceLog('${escapeHtml(log.id)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
             </td>
           </tr>
         `;
@@ -5727,7 +5727,7 @@
 
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2 px-4 font-bold text-slate-900">${r.st.name} <span class="font-mono font-normal text-slate-400">(${r.st.nis})</span></td>
+          <td class="py-2 px-4 font-bold text-slate-900">${escapeHtml(r.st.name)} <span class="font-mono font-normal text-slate-400">(${escapeHtml(r.st.nis)})</span></td>
           <td class="py-2 px-3 text-center font-extrabold text-emerald-700">${r.hadir}</td>
           <td class="py-2 px-3 text-center font-bold text-sky-700">${r.sakit}</td>
           <td class="py-2 px-3 text-center font-bold text-amber-700">${r.izin}</td>
