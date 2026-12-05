@@ -4381,6 +4381,16 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
     function renderAdminPpdbTable() {
       const list = appState.ppdbApplicants || [];
       const pendingCount = list.filter(a => a.status === 'Menunggu Verifikasi').length;
@@ -4423,28 +4433,27 @@
             <td class="py-3 px-4">
               <div class="flex items-center gap-2.5">
                 ${docs.photo
-                  ? `<img src="${docs.photo}" alt="${a.name}" class="w-10 h-12 rounded-lg object-cover border border-emerald-300 shrink-0" />`
+                  ? `<img src="${docs.photo}" alt="${escapeHtml(a.name)}" class="w-10 h-12 rounded-lg object-cover border border-emerald-300 shrink-0" />`
                   : `<div class="w-10 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] text-slate-400">3x4</div>`}
                 <div>
-                  <div class="font-mono font-extrabold text-emerald-900">${a.regNo}</div>
-                  <div class="text-[10px] text-slate-400">${a.submittedAt}</div>
+                  <div class="font-mono font-extrabold text-emerald-900">${escapeHtml(a.regNo)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(a.submittedAt)}</div>
                 </div>
               </div>
             </td>
             <td class="py-3 px-4">
-              <div class="font-extrabold text-slate-900">${a.name} (${a.gender})</div>
-              <div class="text-[11px] text-slate-500">Asal: ${a.prevSchool} • Wali: ${a.waliName}</div>
+              <div class="font-extrabold text-slate-900">${escapeHtml(a.name)} (${escapeHtml(a.gender)})</div>
+              <div class="text-[11px] text-slate-500">Asal: ${escapeHtml(a.prevSchool)} • Wali: ${escapeHtml(a.waliName)}</div>
             </td>
             <td class="py-3 px-4">
-              <div class="font-bold text-slate-800">${a.jenjang}</div>
-              <div class="text-[11px] text-amber-900 font-bold">${a.program} • ${String(a.category || 'mandiri').toUpperCase()}</div>
+              <div class="font-bold text-slate-800">${escapeHtml(a.jenjang)}</div>
+              <div class="text-[11px] text-amber-900 font-bold">${escapeHtml(a.program)} • ${escapeHtml(String(a.category || 'mandiri').toUpperCase())}</div>
             </td>
             <td class="py-3 px-4">
               <div class="flex flex-wrap gap-1">${docBadges || '-'}</div>
             </td>
             <td class="py-3 px-4">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${statusBadge}">${a.status}</span>
-              ${a.assignedNis ? `<div class="text-[11px] font-mono font-bold text-emerald-800 mt-1">NIS: ${a.assignedNis} | PIN: ${a.assignedPin}</div>` : ''}
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${statusBadge}">${escapeHtml(a.status)}</span>
             </td>
             <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
               <button type="button" onclick="openPpdbReviewModal('${a.id}')"
