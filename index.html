@@ -5706,6 +5706,22 @@
       const kelas = (document.getElementById('guru-session-kelas')?.value || '').trim();
       const isoDate = document.getElementById('guru-session-date')?.value || new Date().toISOString().slice(0, 10);
       const topic = (document.getElementById('guru-session-topic')?.value || '').trim();
+      const student = appState.students.find(s => String(s.nis || '') === String(nis || '').trim());
+      const assignedClasses = getTeacherAssignedClasses(teacher);
+      const classIsAssigned = assignedClasses.some(value => value.toLowerCase() === kelas.toLowerCase());
+      const studentIsInSelectedClass = sessionCat === 'pondok'
+        ? String(student?.pondokKelas || '').trim().toLowerCase() === kelas.toLowerCase()
+        : String(student?.jenjang || '').trim().toLowerCase() === kelas.toLowerCase() ||
+          String(student?.kelas || '').trim().toLowerCase() === kelas.toLowerCase();
+      const allowedStatuses = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
+
+      // Validate at the write entry point as well as in the rendered checklist.
+      // This also protects barcode/manual calls that do not pass through the checklist.
+      if (!teacher || !student || !classIsAssigned || !studentIsInSelectedClass ||
+          !['mapel', 'pondok'].includes(sessionCat) || !allowedStatuses.includes(status)) {
+        showToast('Absensi ditolak: santri atau kelas tidak termasuk ampuan Anda.', 'error');
+        return false;
+      }
 
       recordStudentAttendance(nis, sessionCat, 'guru', {
         customIsoDate: isoDate,
@@ -5713,11 +5729,12 @@
         mapel,
         kelas,
         topic,
-        teacherName: teacher?.name || '',
-        teacherCode: teacher?.code || '',
+        teacherName: teacher.name || '',
+        teacherCode: teacher.code || '',
         replaceSameSession: true,
         force: true
       });
+      return true;
     }
 
     function markAllGuruStudentsPresent() {
