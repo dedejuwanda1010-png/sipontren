@@ -409,3 +409,28 @@ Ran the Node built-in test runner locally against both test files (`node --test 
 - No browser integration, Firebase Emulator, Rules, production database, or deployment tests were performed.
 
 The cloud feature flag remains disabled. Production Firebase Rules/data and the `main` branch remain untouched.
+
+## Red-team negative tests for local role adapter (2026-12-06)
+
+Added `tests/security-boundary-negative.test.js` with synthetic-only misuse cases. The test names intentionally mark reproduced gaps as known security gaps; a passing test here means the exploit scenario was reproduced, not that the attempted access was securely blocked.
+
+### Results
+
+Ran the complete local Node test suite (`node --test tests/*.test.js`) in a temporary workspace using the branch module/test contents: **14 passed, 0 failed**. This includes the 10 projection/adapter behavior tests and 4 negative boundary tests.
+
+The negative tests confirmed:
+
+1. **Guardian NIS spoofing is possible in the local adapter.** A caller can pass another student's NIS string and receive that student's projected profile and payments. There is no authenticated UID-to-NIS verification in this module.
+2. **Teacher assignment spoofing is possible for legacy attendance rows without a `teacherCode`.** A caller can supply an expanded class list; rows without a teacher binding are included. A row explicitly bound to a different teacher was excluded in the test, but that does not solve the caller-supplied class assignment problem.
+3. **Anonymous access is not modeled.** The adapter has no authentication/session input and cannot distinguish an anonymous caller from a verified user.
+4. **No Bendahara/finance view is implemented in this adapter.** This is an API-scope observation only, not a test of finance authorization or production data protection.
+
+### Required follow-up before integration
+
+- Do not integrate this adapter as an authorization layer or use it with the full production dataset.
+- Replace caller-supplied guardian NIS and teacher class lists with server-verified identity/assignment context.
+- Remove legacy attendance rows without trusted teacher/class linkage from teacher-facing query results until reconciled, or expose them only through a separately authorized staff workflow.
+- Enforce unauthenticated, cross-student, cross-class, wrong-role, and finance access denial in Firebase Emulator Rules and trusted server endpoints.
+- Add explicit Bendahara and Pengasuh contracts only after the institution confirms the role matrix and field-level permissions.
+
+No production Firebase Rules, data, Authentication accounts, `index.html`, or deployment were changed. Cloud sync remains disabled; this red-team exercise used synthetic fixtures only.
