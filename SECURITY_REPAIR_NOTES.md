@@ -83,3 +83,10 @@ Remaining caveats:
 - This is still a partial XSS hardening pass. Other renderers and inline event-handler parameters need a full review.
 - Escaping HTML does not validate URL schemes or safely serialize arbitrary values into JavaScript event-handler contexts. Identifiers used by inline handlers should be constrained to their expected formats or moved to event listeners/data attributes in a future refactor.
 - Photo/document data remains stored in the monolithic client-side state. Restricting visibility in the UI does not prevent anyone with database read access from retrieving it.
+
+## Firebase empty-node bootstrap safeguard
+
+- Removed the automatic `dbRef.set(appState)` behavior when `sipontren_v45_data` is missing or empty.
+- The app now warns that cloud data is unavailable and does not silently seed the cloud from the browser's local state.
+- This avoids an uncontrolled initial overwrite/seed operation. It is not a complete Firebase security fix: the app still uses a monolithic root listener and full-state writes when connected, and the current client-side role model is not server-enforced.
+- Do not enable public read/write rules or use a blanket authenticated rule on this root. Before cloud sync is re-enabled for real users, implement Firebase Authentication, trusted UID-to-role mapping, role-scoped data paths, and server-enforced authorization; migrate data with a verified backup and a controlled one-time migration.
