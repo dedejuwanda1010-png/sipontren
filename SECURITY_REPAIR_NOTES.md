@@ -96,3 +96,13 @@ Remaining caveats:
 - Escaped dynamic student identity fields in the teacher attendance checklist and recap.
 - Escaped dynamic attendance fields and record identifiers in the teacher's own attendance history.
 - This remains defense-in-depth in client-rendered views, not authorization. Teacher access to attendance/student records must ultimately be filtered and enforced by trusted server/database rules.
+
+## Fail-closed Firebase pause (temporary safety mode)
+
+- Added `FIREBASE_CLOUD_WRITES_ENABLED = false` as an explicit fail-closed feature flag.
+- While the flag is false, `initFirebaseSync()` does not initialize Firebase or attach the monolithic root listener. The app operates from local browser storage and warns that cloud access is paused.
+- All persistence helpers retain local saves but do not write to Firebase. The manual "force push" path also refuses to upload while the flag is disabled.
+- This is an intentional temporary availability tradeoff to avoid downloading or modifying the entire student/finance dataset through a client that has no server-enforced user identity and role.
+- Do not change the flag to true until Firebase Authentication is integrated into the app, role/UID mappings are established, database rules are tested with the Firebase Emulator (including unauthenticated, wali, teacher, bendahara, and pengasuh cases), and a controlled migration/rollback plan is approved.
+- Existing data in Firebase is not deleted or modified by this change. Existing local browser data remains in local storage, subject to the user's browser/device storage lifecycle.
+- This does not by itself secure the Firebase project against direct external access. The deployed Realtime Database Rules must be inspected and set to deny unauthorized access independently.
