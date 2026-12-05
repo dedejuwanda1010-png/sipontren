@@ -4,7 +4,7 @@ const { getAuth } = require("firebase-admin/auth");
 const { getDatabase } = require("firebase-admin/database");
 const { defineSecret } = require("firebase-functions/params");
 const {
-  normalizeNis, validNis, validPin, safeEqualHex, derivePinHash,
+  normalizeNis, validNis, normalizeTeacherCode, validTeacherCode, validPin, safeEqualHex, derivePinHash,
   rateLimitKey, nextRateLimitState, isBlocked
 } = require("./auth-core");
 
@@ -95,9 +95,9 @@ exports.teacherSignIn = onCall(
     secrets: [RATE_LIMIT_KEY_SECRET]
   },
   async (request) => {
-    const code = String(request.data && request.data.code || "").trim().toUpperCase();
+    const code = normalizeTeacherCode(request.data && request.data.code);
     const pin = request.data && request.data.pin;
-    if (!/^[A-Z0-9-]{2,20}$/.test(code) || !validPin(pin)) {
+    if (!validTeacherCode(code) || !validPin(pin)) {
       throw new HttpsError("invalid-argument", "Kode guru atau PIN tidak valid.");
     }
 
