@@ -6048,7 +6048,7 @@
           .filter(p => {
             if (p.varKey !== v.key) return false;
             if (cycle === 'sekali') return true;
-            return (p.month || monthName) === monthName;
+            return p.month === monthName;
           })
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
         const remaining = Math.max(0, billed - paid);
@@ -6068,7 +6068,7 @@
           .filter(p => {
             if (p.varKey !== v.key) return false;
             if (cycle === 'sekali') return true;
-            return (p.month || monthName) === monthName;
+            return p.month === monthName;
           })
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
         return {
@@ -6108,7 +6108,7 @@
 
       const totalCollected = (appState.payments || []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
       const monthCollected = (appState.payments || [])
-        .filter(p => (p.month || currentMonth) === currentMonth)
+        .filter(p => p.month === currentMonth)
         .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
       if (monthLabelEl) monthLabelEl.textContent = `Kas Bulan ${currentMonth}`;
