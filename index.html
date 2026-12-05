@@ -7344,6 +7344,37 @@
       });
 
       const customOptNote = (document.getElementById('wq-custom-optional-note')?.value || '').trim();
+      if (selectedItems.some(item => !item.key || !Number.isFinite(item.amount) || item.amount <= 0)) {
+        showToast('Rincian pembayaran tidak valid. Periksa kembali pos dan nominalnya.', 'warning');
+        return;
+      }
+      if (selectedItems.length) {
+        const selectedTotal = selectedItems.reduce((sum, item) => sum + item.amount, 0);
+        if (Math.round(selectedTotal) !== Math.round(amount)) {
+          showToast('Total nominal QRIS harus sama dengan jumlah seluruh rincian pembayaran yang dipilih.', 'warning');
+          return;
+        }
+        const monthFinance = computeStudentMonthFinance(st.nis, monthName);
+        const seenKeys = new Set();
+        for (const selected of selectedItems) {
+          if (seenKeys.has(selected.key)) {
+            showToast('Pos pembayaran yang sama terpilih lebih dari sekali.', 'warning');
+            return;
+          }
+          seenKeys.add(selected.key);
+          const feeItem = monthFinance.items.find(item => item.key === selected.key);
+          if (!feeItem) {
+            showToast('Ada pos pembayaran yang tidak dikenal. Muat ulang halaman dan coba kembali.', 'warning');
+            return;
+          }
+          if (!feeItem.isOptional && selected.amount > Number(feeItem.remaining || 0)) {
+            showToast(`Nominal untuk ${feeItem.label} melebihi sisa tagihan. Periksa kembali rinciannya.`, 'warning');
+            return;
+          }
+          selected.label = feeItem.label;
+        }
+      }
+
       const selectedSummary = selectedItems.length
         ? selectedItems.map(x => `${x.label} (${formatRupiah(x.amount)})`).join(', ') + (customOptNote ? ` + ${customOptNote}` : '')
         : (customOptNote || 'Pembayaran Tagihan Pendidikan');
@@ -7448,6 +7479,30 @@
     function approvePendingQris(qrisId) {
       const req = (appState.pendingQrisPayments || []).find(q => q.id === qrisId);
       if (!req) return;
+      if (req.status !== 'pending') {
+        showToast('Konfirmasi ini sudah diproses. Muat ulang antrean sebelum melakukan tindakan lanjutan.', 'warning');
+        return;
+      }
+      if (!Number.isFinite(Number(req.amount)) || Number(req.amount) <= 0) {
+        showToast('Nominal konfirmasi tidak valid. Pembayaran tidak dapat disetujui.', 'error');
+        return;
+      }
+      if (Array.isArray(req.selectedItems) && req.selectedItems.length > 0) {
+        const selectedTotal = req.selectedItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        if (req.selectedItems.some(item => !item.key || !Number.isFinite(Number(item.amount)) || Number(item.amount) <= 0) ||
+            Math.round(selectedTotal) !== Math.round(Number(req.amount))) {
+          showToast('Rincian dan total nominal konfirmasi tidak cocok. Periksa manual sebelum menyetujui.', 'error');
+          return;
+        }
+        const monthFinance = computeStudentMonthFinance(req.nis, req.month);
+        for (const selected of req.selectedItems) {
+          const feeItem = monthFinance.items.find(item => item.key === selected.key);
+          if (!feeItem || (!feeItem.isOptional && Number(selected.amount) > Number(feeItem.remaining || 0))) {
+            showToast('Sisa tagihan sudah berubah atau rincian tidak valid. Periksa manual sebelum menyetujui.', 'error');
+            return;
+          }
+        }
+      }
 
       const dateStr = new Date().toLocaleDateString('id-ID');
       const noteText = `QRIS/Transfer (${req.senderNote})`;
