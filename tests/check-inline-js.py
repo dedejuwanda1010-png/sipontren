@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML_FILES = [ROOT / "index.html", ROOT / "wali-online.html"]
+HTML_FILES = [ROOT / "index.html", ROOT / "wali-online.html", ROOT / "guru-online.html"]
 
 
 class InlineScripts(HTMLParser):
