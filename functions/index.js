@@ -2,6 +2,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getDatabase } = require("firebase-admin/database");
+const { defineSecret } = require("firebase-functions/params");
 const crypto = require("node:crypto");
 
 initializeApp();
@@ -9,7 +10,7 @@ initializeApp();
 const REGION = "asia-southeast1";
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 8;
-const KEY_SECRET = process.env.RATE_LIMIT_KEY_SECRET;
+const RATE_LIMIT_KEY_SECRET = defineSecret("RATE_LIMIT_KEY_SECRET");
 
 function normalizeNis(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -37,8 +38,9 @@ function derivePinHash(pin, salt) {
 }
 
 function rateLimitKey(nis, ip) {
-  if (!KEY_SECRET) throw new Error("RATE_LIMIT_KEY_SECRET is not configured");
-  return crypto.createHmac("sha256", KEY_SECRET)
+  const secret = RATE_LIMIT_KEY_SECRET.value();
+  if (!secret) throw new Error("RATE_LIMIT_KEY_SECRET is not configured");
+  return crypto.createHmac("sha256", secret)
     .update(nis + "|" + (ip || "unknown"))
     .digest("hex");
 }
@@ -72,7 +74,7 @@ exports.guardianSignIn = onCall(
   {
     region: REGION,
     enforceAppCheck: true,
-    cors: true
+    secrets: [RATE_LIMIT_KEY_SECRET]
   },
   async (request) => {
     const nis = normalizeNis(request.data && request.data.nis);
