@@ -1,0 +1,128 @@
+'use strict';
+
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds
+} = require('@firebase/rules-unit-testing');
+const { get, ref, set } = require('firebase/database');
+
+const PROJECT_ID = 'demo-sipontren-emulator';
+let testEnv;
+
+test.before(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    database: {
+      rules: readFileSync(path.join(__dirname, '..', 'firebase-rtdb-rules.draft.json'), 'utf8')
+    }
+  });
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.database();
+    await set(ref(db), {
+      publicConfig: { schoolName: 'SIPONTREN Uji' },
+      authorization: {
+        guardians: {
+          'wali-a': { students: { 'NIS-A': true } }
+        }
+      },
+      students: {
+        'NIS-A': {
+          profile: { name: 'Santri A' },
+          finance: { balance: 100 },
+          permits: { 'PER-A': { status: 'pending' } }
+        },
+        'NIS-B': {
+          profile: { name: 'Santri B' },
+          finance: { balance: 200 },
+          permits: { 'PER-B': { status: 'approved' } }
+        }
+      },
+      teacherAssignments: {
+        'guru-a': {
+          classes: { 'VII-A': true },
+          subjects: { IPA: true }
+        }
+      },
+      attendance: {
+        '2026-12-01': {
+          'ATT-A': { kelas: 'VII-A', mapel: 'IPA', nis: 'NIS-A', status: 'Hadir' },
+          'ATT-B': { kelas: 'VII-B', mapel: 'IPS', nis: 'NIS-B', status: 'Hadir' }
+        }
+      },
+      finance: {
+        payments: { 'PAY-A': { amount: 100 } },
+        feeCatalog: { spp: { label: 'SPP' } },
+        qrisPending: { 'QR-A': { amount: 100 } }
+      },
+      operations: {
+        permits: { 'PER-A': { status: 'pending' } }
+      },
+      audit: { 'EV-A': { event: 'test' } }
+    });
+  });
+});
+
+test.after(async () => {
+  if (testEnv) await testEnv.cleanup();
+});
+
+test('anonymous users cannot read private data or write data', async () => {
+  const db = testEnv.unauthenticatedContext().database();
+  await assertFails(get(ref(db, 'students/NIS-A/profile')));
+  await assertFails(set(ref(db, 'students/NIS-A/profile/name'), 'Changed'));
+});
+
+test('guardian can read only linked student profile, finance, and permits', async () => {
+  const db = testEnv.authenticatedContext('wali-a', { role: 'guardian' }).database();
+  await assertSucceeds(get(ref(db, 'students/NIS-A/profile')));
+  await assertSucceeds(get(ref(db, 'students/NIS-A/finance')));
+  await assertSucceeds(get(ref(db, 'students/NIS-A/permits/PER-A')));
+  await assertFails(get(ref(db, 'students/NIS-B/profile')));
+  await assertFails(get(ref(db, 'students/NIS-B/finance')));
+  await assertFails(get(ref(db, 'students/NIS-B/permits/PER-B')));
+});
+
+test('teacher can read assigned class and subject attendance only', async () => {
+  const db = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
+  await assertSucceeds(get(ref(db, 'attendance/2026-12-01/ATT-A')));
+  await assertFails(get(ref(db, 'attendance/2026-12-01/ATT-B')));
+});
+
+test('bendahara can read finance paths but not operations permits', async () => {
+  const db = testEnv.authenticatedContext('bendahara-a', { role: 'bendahara' }).database();
+  await assertSucceeds(get(ref(db, 'finance/payments/PAY-A')));
+  await assertSucceeds(get(ref(db, 'finance/feeCatalog')));
+  await assertSucceeds(get(ref(db, 'finance/qrisPending/QR-A')));
+  await assertFails(get(ref(db, 'operations/permits/PER-A')));
+  await assertFails(get(ref(db, 'students/NIS-A/permits/PER-A')));
+});
+
+test('authorization mapping is not readable and client writes are denied', async () => {
+  const db = testEnv.authenticatedContext('wali-a', { role: 'guardian' }).database();
+  await assertFails(get(ref(db, 'authorization/guardians/wali-a')));
+  await assertFails(set(ref(db, 'authorization/guardians/wali-a/students/NIS-B'), true));
+  await assertFails(set(ref(db, 'finance/payments/PAY-NEW'), { amount: 50 }));
+});
+
+test('pengasuh and admin role claims grant only the drafted read paths', async () => {
+  const pengasuhDb = testEnv.authenticatedContext('pengasuh-a', { role: 'pengasuh' }).database();
+  await assertSucceeds(get(ref(pengasuhDb, 'students/NIS-A/profile')));
+  await assertSucceeds(get(ref(pengasuhDb, 'operations/permits/PER-A')));
+  await assertFails(get(ref(pengasuhDb, 'finance/payments/PAY-A')));
+
+  const adminDb = testEnv.authenticatedContext('admin-a', { role: 'admin' }).database();
+  await assertSucceeds(get(ref(adminDb, 'audit/EV-A')));
+  await assertSucceeds(get(ref(adminDb, 'finance/payments/PAY-A')));
+});
+
+test('public config is readable while unpublished announcement is denied', async () => {
+  const db = testEnv.unauthenticatedContext().database();
+  await assertSucceeds(get(ref(db, 'publicConfig')));
+  await assertFails(get(ref(db, 'announcements/DRAFT-1')));
+});
