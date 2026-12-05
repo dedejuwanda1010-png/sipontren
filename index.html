@@ -3016,6 +3016,13 @@
     }
 
     function initFirebaseSync() {
+      // Fail closed: do not read or write the monolithic student/finance node
+      // until authenticated, role-scoped access rules are deployed and verified.
+      if (!FIREBASE_CLOUD_WRITES_ENABLED) {
+        updateCloudBadge(false);
+        showToast('Mode lokal aktif. Akses cloud dijeda sementara sampai keamanan Firebase siap.', 'warning');
+        return;
+      }
       try {
         if (!window.firebase) return;
         if (!firebase.apps.length) {
