@@ -26,6 +26,9 @@
           "$permitId": {
             ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
           }
+        },
+        "attendance": {
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
         }
       }
     },
