@@ -3,7 +3,6 @@ const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getDatabase } = require("firebase-admin/database");
 const { defineSecret } = require("firebase-functions/params");
-const { defineSecret } = require("firebase-functions/params");
 const {
   normalizeNis, validNis, validPin, safeEqualHex, derivePinHash,
   rateLimitKey, nextRateLimitState, isBlocked
@@ -12,6 +11,7 @@ const {
 initializeApp();
 
 const REGION = "asia-southeast1";
+const WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_KEY_SECRET = defineSecret("RATE_LIMIT_KEY_SECRET");
 
 async function isRateLimited(ref, now) {
