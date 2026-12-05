@@ -32,7 +32,7 @@ jobs:
         run: python3 tests/check-inline-js.py
 
       - name: Run local unit and negative-boundary tests
-        run: node --test tests/role-data-contract.test.js tests/local-role-adapter.test.js tests/security-boundary-negative.test.js tests/guardian-auth-core.test.js
+        run: node --test tests/role-data-contract.test.js tests/local-role-adapter.test.js tests/security-boundary-negative.test.js tests/guardian-auth-core.test.js tests/attendance-core.test.js
 
       - name: Run Firebase RTDB Rules Emulator tests
         run: npm run test:rules
