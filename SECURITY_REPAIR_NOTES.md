@@ -434,3 +434,13 @@ The negative tests confirmed:
 - Add explicit Bendahara and Pengasuh contracts only after the institution confirms the role matrix and field-level permissions.
 
 No production Firebase Rules, data, Authentication accounts, `index.html`, or deployment were changed. Cloud sync remains disabled; this red-team exercise used synthetic fixtures only.
+
+## Class navigation and teacher roster fail-closed update
+
+- Added class navigation chips to the admin student panel, built from actual student data: formal grade, formal homeroom/rombel, and pondok class. Each selection filters the student table to the exact selected field/value; "Tampilkan Semua" clears the navigation filter.
+- The Bendahara role can use this navigation only within its existing allowed Santri panel. Other tabs and finance authorization boundaries were not broadened.
+- Teacher quick-class choices now render for every assigned class, including a single assigned class. Labels are HTML-escaped and inline handler values are URL-encoded.
+- Most importantly, teacher roster lookup now returns an empty list unless a selected class exactly matches one of that teacher's recorded assigned classes. It matches formal classes against the exact jenjang or rombel field, and pondok sessions against the exact pondokKelas field. It no longer falls back to the entire student list when a class has no matches.
+- The Wali portal remains scoped to the student record associated with the logged-in NIS; it does not expose a class directory or other students. This is intentional privacy behavior, not a missing class browser.
+- These are client-side navigation and filtering improvements. They do not create server-enforced authorization. The app still has the previously documented monolithic local-state and client-side credential limitations. Cloud sync remains disabled and Firebase production has not been changed.
+- Emulator tests and browser interaction tests have not been run in this environment. Verify the new class navigation and teacher class-scope behavior with synthetic/local data before any production release.
