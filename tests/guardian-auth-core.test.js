@@ -22,11 +22,11 @@ test('teacher code normalization and validation are strict', () => {
   assert.equal(auth.validTeacherCode('../GR01'), false);
 });
 
-test('PIN validation accepts legacy four-digit PINs and bounded numeric PINs', () => {
-  assert.equal(auth.validPin('1122'), true);
+test('PIN validation requires 6–12 numeric digits', () => {
+  assert.equal(auth.validPin('1122'), false);
   assert.equal(auth.validPin('123456'), true);
   assert.equal(auth.validPin('123456789012'), true);
-  assert.equal(auth.validPin('123'), false);
+  assert.equal(auth.validPin('12345'), false);
   assert.equal(auth.validPin('1234567890123'), false);
   assert.equal(auth.validPin('12ab'), false);
   assert.equal(auth.validPin(1122), false);
