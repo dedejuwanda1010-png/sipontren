@@ -41,6 +41,7 @@ Operasi tersebut membutuhkan Cloud Functions/API tepercaya, validasi payload, pe
 - Firebase Admin SDK melewati Rules; backend wajib memvalidasi setiap operasi secara eksplisit.
 - Aturan pembacaan pada child tidak otomatis memberi izin query/list pada parent. UI harus menggunakan query/path yang sesuai.
 - Penggunaan `data` pada aturan absensi hanya memeriksa record yang sudah ada; rancangan write absensi belum dibuat.
+- Penugasan Guru saat ini memeriksa izin kelas dan mapel secara terpisah. Ini secara efektif mengizinkan kombinasi silang dari kedua daftar; jika penugasan sebenarnya berupa pasangan kelas-mapel tertentu, skema otorisasi harus diubah menjadi relasi pasangan sebelum Rules dipakai.
 
 ## Rencana pengujian emulator sebelum persetujuan
 
@@ -51,43 +52,37 @@ Operasi tersebut membutuhkan Cloud Functions/API tepercaya, validasi payload, pe
 5. Pengasuh/admin hanya mendapat cakupan sesuai matriks akses yang telah disahkan.
 6. Semua client write ditolak sampai endpoint tepercaya tersedia.
 7. Klien tidak dapat membaca atau menulis node authorization.
-8. Uji query/list, bukan hanya pembacaan satu record.
+8. Uji query/list dan parent-path, bukan hanya pembacaan satu record.
 
 ## Status keamanan
 
 Draf ini belum dijalankan terhadap Firebase Emulator dan belum melalui review semantik Rules. Tidak ada perubahan pada Firebase Console, database produksi, Rules aktif, akun Authentication, aplikasi utama, atau deployment. Cloud sync tetap nonaktif.
 
-## Pemeriksaan kesiapan repo untuk emulator
-
-Pada branch ini tidak ditemukan `package.json`, `firebase.json`, atau `.firebaserc` di root repo saat pemeriksaan. Karena itu belum ada konfigurasi Firebase Emulator atau dependensi `@firebase/rules-unit-testing` yang dapat dipakai langsung dari repo. Jangan menganggap draf telah lolos parser atau emulator hanya karena file JSON tersimpan.
-
-Langkah berikutnya adalah menambahkan konfigurasi emulator yang terisolasi (tanpa project produksi), mengunci project ID emulator, menyiapkan dependensi test, lalu menjalankan test Rules positif/negatif. Sebelum itu, ekspresi Rules dan asumsi skema di draf harus ditinjau dan diperbaiki bila perlu.
-
 ## Isolated emulator harness added (2026-12-06)
 
-Added local emulator-only project configuration:
+Konfigurasi emulator lokal yang terisolasi telah ditambahkan:
 
-- `package.json` with a `test:rules` script and development dependencies for Firebase CLI, Firebase client SDK, and Rules Unit Testing.
-- `firebase.json` configured for the Realtime Database emulator on localhost port 9000 and the draft Rules file.
-- `.firebaserc` uses only the synthetic project ID `demo-sipontren-emulator`.
-- `.gitignore` excludes installed dependencies and emulator artifacts.
-- `tests/firebase-rules.emulator.test.js` contains seven emulator test cases covering anonymous denial, guardian own-vs-other student, teacher assigned-vs-unassigned class/subject, Bendahara finance boundaries, authorization mapping privacy, client write denial, Pengasuh/Admin paths, and public/published announcement reads.
+- `package.json` berisi script `test:rules` dan dependensi pengembangan Firebase CLI, Firebase client SDK, serta Rules Unit Testing.
+- `firebase.json` mengarahkan emulator Realtime Database ke localhost port 9000 dan menggunakan file Rules draf.
+- `.firebaserc` hanya menggunakan project ID sintetis `demo-sipontren-emulator`.
+- `.gitignore` mengecualikan dependensi terpasang dan artefak emulator.
+- `tests/firebase-rules.emulator.test.js` berisi delapan skenario emulator: anonymous, akses Wali sendiri/lain, Guru ditugaskan/tidak, batas Bendahara, privasi mapping authorization, penolakan client write, cakupan Pengasuh/Admin, pengumuman publik, serta pembatasan baca parent/koleksi.
 
-### How to run locally
+### Cara menjalankan secara lokal
 
-From the repository branch `perbaikan-keamanan` on a developer machine with Node.js/npm installed:
+Dari branch `perbaikan-keamanan` pada komputer pengembang dengan Node.js/npm:
 
 ```sh
 npm install
 npm run test:rules
 ```
 
-The Firebase CLI command uses `--only database` and the synthetic project ID `demo-sipontren-emulator`. It is intended to start the local emulator, run the test file, and stop the emulator. Do not replace the synthetic project ID with the production project ID.
+Perintah Firebase CLI memakai `--only database` dan project ID sintetis `demo-sipontren-emulator`. Jangan mengganti project ID tersebut dengan project produksi.
 
-### Validation status and limitations
+### Status validasi dan keterbatasan
 
-The harness and test source have been committed, but the emulator suite has **not yet been executed** in this environment because dependencies/emulator binaries have not been installed and run. Therefore there is no claim that the Rules parser or tests pass yet.
+Harness dan sumber test sudah disimpan di branch, tetapi suite emulator **belum dijalankan** di lingkungan ini. Karena itu belum ada klaim bahwa parser Rules atau test telah lulus.
 
-The tests simulate trusted custom claims by creating authenticated test contexts. They do not test production account provisioning or prove that a real client cannot mint custom claims; in production, only a trusted Firebase Admin environment may issue custom claims. The draft schema and role matrix also remain provisional.
+Test mensimulasikan custom claims tepercaya dengan membuat konteks autentikasi test. Test tidak memeriksa provisioning akun produksi dan tidak membuktikan bahwa klien nyata tidak dapat menerbitkan custom claims; di produksi, hanya lingkungan Firebase Admin tepercaya yang boleh menerbitkan custom claims. Skema dan matriks role juga masih sementara.
 
-No Firebase production project, active Rules, live database data, Authentication users, app integration, or deployment has been changed. Cloud sync remains disabled.
+Belum ada perubahan pada project Firebase produksi, Rules aktif, data database live, akun Authentication, integrasi aplikasi, atau deployment. Cloud sync tetap nonaktif.
