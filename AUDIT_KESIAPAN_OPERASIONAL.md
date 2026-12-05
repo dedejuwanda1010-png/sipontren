@@ -13,7 +13,7 @@ Status: evaluasi kode; bukan persetujuan rilis.
 - Cloud write flag aplikasi lama masih `false`; fungsi sinkronisasi monolitik keluar lebih awal dan tidak memasang listener root.
 - Rules yang baru masih berupa draft dan tidak dipublikasikan ke Firebase produksi.
 
-## Penghambat utama sebelum aplikasi dapat dipakai online
+## Perkembangan pratinjau backend absensi (belum dideploy)\n\n- Ditambahkan helper validasi absensi dan otorisasi guru di `functions/attendance-core.js`.\n- Ditambahkan callable `recordStudentAttendance` di `functions/index.js`, dengan syarat Firebase Auth custom claim `role=teacher`, App Check, mapping guru tepercaya di `authorization/teachers/{uid}`, profil santri di `students/{nis}/profile`, validasi kelas/mapel/role, dan penulisan idempotent ke `students/{nis}/attendance/{requestId}`.\n- Kontrak mapping guru staging: `{ active, code, name, roleType, classes[], subjects[] }`. Mapping harus diprovisikan server-side; tidak boleh diambil dari localStorage atau input browser.\n- Ditambahkan tes unit untuk payload, pembatasan kelas/mapel/role, kelas pondok, dan retry idempotent.\n- Endpoint ini belum dihubungkan ke UI guru lama, belum dideploy, dan belum diuji dengan Firebase Emulator untuk transaksi RTDB. Integrasi UI harus menunggu backend login guru tepercaya; login kode/PIN di browser saat ini belum layak menjadi identitas online.\n\n## Penghambat utama sebelum aplikasi dapat dipakai online
 
 ### 1. Skema absensi belum tersambung
 
