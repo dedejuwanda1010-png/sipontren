@@ -153,3 +153,41 @@ The current v4.5 normalizer also expects `ppdbApplicants` and `pendingQrisPaymen
 ### Security architecture prerequisite
 
 The existing application persists a monolithic state object and includes PIN fields in the client-side state model. Merely renaming the root to `sipontren_data`, enabling Firebase Auth, or allowing every authenticated user to read the monolithic root would still expose unrelated student, teacher, finance, and settings data. Production access must be redesigned around trusted identities and server-enforced role/record scopes before client cloud sync is restored.
+
+## Offline backup structure validation (2026-12-06)
+
+The user uploaded a Firebase JSON export for inspection. It was parsed locally for structure and consistency only. The export was not copied to the repository, published, or sent to any external service. No record-level personal values, PINs, bank details, or contact details are reproduced here.
+
+### Root and top-level structure
+
+- Export root contains only `sipontren_data`.
+- Top-level children and parsed types/counts:
+  - `announcements`: array, 1 record
+  - `attendanceLogs`: array, 23 records
+  - `customSubjects`: array, 5 string entries
+  - `feeVariables`: array, 7 records
+  - `lastUpdated`: integer timestamp
+  - `payments`: array, 280 records
+  - `permits`: array, 13 records
+  - `settings`: object, 21 fields
+  - `students`: array, 50 records
+  - `subjects`: array, 11 string entries
+  - `teachers`: array, 6 records
+- `ppdbApplicants` and `pendingQrisPayments` are absent from this export. This only establishes absence in this backup snapshot, not whether the app has pending workflow data elsewhere.
+- The export's record structures are not the same as a complete proof of live database state at the time of migration; the export is a snapshot.
+
+### Structural checks
+
+- No duplicate primary identifiers were detected in the inspected arrays for student NIS, teacher code, attendance ID, payment ID, permit ID, or announcement ID.
+- Required identity fields checked for students, teachers, attendance, payments, and permits were present in all inspected records, except 3 payment records have no `month` value.
+- Two payment records use the special `__CUSTOM_SELECTION__` fee key; one payment record refers to a fee key not present in the exported `feeVariables` list. Preserve these payment records; do not rewrite or discard them automatically.
+- Settings include sensitive fields (including role PINs and bank/contact-related fields). Treat the JSON export as highly confidential; do not commit it to GitHub or share it in public issue/PR attachments.
+- `customSubjects` contains 5 string entries and `subjects` contains 11 string entries. The v4.5 code currently reads/writes only `appState.subjects` for its custom-subject UI. A safe merge/deduplication policy is not yet approved; keep both lists intact until a human-approved reconciliation is performed.
+- The v4.5 normalizer filters fee entries whose key is `seragam` or whose label contains `seragam`. The export contains a fee record with that key/label pattern. This means the current normalizer would omit that fee entry in memory. Do not migrate by simply passing this export through `normalizeState()`; first decide how to preserve or intentionally retire that fee item and reconcile historical payments referencing it.
+
+### Migration recommendation
+
+- The export is parseable and has a usable high-level structure, but it is **not yet safe to migrate automatically**.
+- Before any transformer is written, resolve: the `customSubjects`/ `subjects` relationship; the legacy `seragam` fee handling; the orphan/special payment fee keys; and the 3 payments without a month.
+- Build a local-only dry-run transformer that preserves all source records by default, emits a separate exception report, and never writes to Firebase. Compare source/target record counts and monetary totals by month and fee key. Require explicit human review of exceptions.
+- Do not change `db.ref('sipontren_v45_data')`, Firebase Rules, production data, or `FIREBASE_CLOUD_WRITES_ENABLED` based on this backup inspection alone.
