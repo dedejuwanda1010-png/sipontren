@@ -20,7 +20,7 @@ function validTeacherCode(value) {
 }
 
 function validPin(value) {
-  return typeof value === "string" && /^\d{4,12}$/.test(value);
+  return typeof value === "string" && /^\d{6,12}$/.test(value);
 }
 
 function safeEqualHex(actualHex, expectedHex) {
