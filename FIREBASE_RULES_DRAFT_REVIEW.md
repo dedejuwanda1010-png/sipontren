@@ -66,7 +66,7 @@ Konfigurasi emulator lokal yang terisolasi telah ditambahkan:
 - `firebase.json` mengarahkan emulator Realtime Database ke localhost port 9000 dan menggunakan file Rules draf.
 - `.firebaserc` hanya menggunakan project ID sintetis `demo-sipontren-emulator`.
 - `.gitignore` mengecualikan dependensi terpasang dan artefak emulator.
-- `tests/firebase-rules.emulator.test.js` berisi delapan skenario emulator: anonymous, akses Wali sendiri/lain, Guru ditugaskan/tidak, batas Bendahara, privasi mapping authorization, penolakan client write, cakupan Pengasuh/Admin, pengumuman publik, serta pembatasan baca parent/koleksi.
+- `tests/firebase-rules.emulator.test.js` berisi sembilan skenario emulator: anonymous, akses Wali sendiri/lain, Guru ditugaskan/tidak, batas Bendahara, privasi mapping authorization, penolakan client write, privasi data penugasan Guru berdasarkan UID, cakupan Pengasuh/Admin, pengumuman publik, serta pembatasan baca parent/koleksi.
 
 ### Cara menjalankan secara lokal
 
