@@ -131,3 +131,19 @@ test('public config is readable while unpublished announcement is denied', async
   await assertSucceeds(get(ref(db, 'announcements/ANN-PUBLIC')));
   await assertFails(get(ref(db, 'announcements/ANN-DRAFT')));
 });
+
+test('child-level grants do not grant collection or parent reads', async () => {
+  const guardianDb = testEnv.authenticatedContext('wali-a', { role: 'guardian' }).database();
+  await assertSucceeds(get(ref(guardianDb, 'students/NIS-A/profile')));
+  await assertFails(get(ref(guardianDb, 'students')));
+  await assertFails(get(ref(guardianDb, 'students/NIS-A')));
+
+  const teacherDb = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
+  await assertSucceeds(get(ref(teacherDb, 'attendance/2026-12-01/ATT-A')));
+  await assertFails(get(ref(teacherDb, 'attendance/2026-12-01')));
+  await assertFails(get(ref(teacherDb, 'attendance')));
+
+  const anonymousDb = testEnv.unauthenticatedContext().database();
+  await assertSucceeds(get(ref(anonymousDb, 'announcements/ANN-PUBLIC')));
+  await assertFails(get(ref(anonymousDb, 'announcements')));
+});
