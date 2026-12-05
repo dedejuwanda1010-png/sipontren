@@ -47,7 +47,7 @@ exports.guardianSignIn = onCall(
     const ip = request.rawRequest && request.rawRequest.ip;
     let limitRef;
     try {
-      limitRef = db.ref("authRateLimits/guardianSignIn/" + rateLimitKey(nis, ip));
+      limitRef = db.ref("authRateLimits/guardianSignIn/" + rateLimitKey(nis, ip, RATE_LIMIT_KEY_SECRET.value()));
       if (await isRateLimited(limitRef, Date.now())) {
         throw new HttpsError("resource-exhausted", "Login sementara dibatasi. Coba lagi nanti.");
       }
