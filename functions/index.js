@@ -88,6 +88,86 @@ exports.guardianSignIn = onCall(
 );
 
 
+exports.teacherSignIn = onCall(
+  {
+    region: REGION,
+    enforceAppCheck: true,
+    secrets: [RATE_LIMIT_KEY_SECRET]
+  },
+  async (request) => {
+    const code = String(request.data && request.data.code || "").trim().toUpperCase();
+    const pin = request.data && request.data.pin;
+    if (!/^[A-Z0-9-]{2,20}$/.test(code) || !validPin(pin)) {
+      throw new HttpsError("invalid-argument", "Kode guru atau PIN tidak valid.");
+    }
+
+    const db = getDatabase();
+    const ip = request.rawRequest && request.rawRequest.ip;
+    let limitRef;
+    try {
+      limitRef = db.ref("authRateLimits/teacherSignIn/" + rateLimitKey(code, ip, RATE_LIMIT_KEY_SECRET.value()));
+      if (await isRateLimited(limitRef, Date.now())) {
+        throw new HttpsError("resource-exhausted", "Login sementara dibatasi. Coba lagi nanti.");
+      }
+
+      // Both credential and authorization mapping are provisioned server-side.
+      const credentialSnap = await db.ref("authPrivate/teacherCredentials/" + code).get();
+      const credential = credentialSnap.val();
+      let valid = Boolean(
+        credential &&
+        credential.active === true &&
+        credential.code === code &&
+        typeof credential.uid === "string" &&
+        typeof credential.pinSalt === "string" &&
+        typeof credential.pinHash === "string"
+      );
+
+      let teacher = null;
+      if (valid) {
+        const candidateHash = await derivePinHash(pin, credential.pinSalt);
+        valid = safeEqualHex(candidateHash, credential.pinHash);
+      }
+      if (valid) {
+        const teacherSnap = await db.ref("authorization/teachers/" + credential.uid).get();
+        teacher = teacherSnap.val();
+        valid = Boolean(
+          teacher &&
+          teacher.active === true &&
+          teacher.code === code &&
+          Array.isArray(teacher.classes) &&
+          typeof teacher.roleType === "string" &&
+          (teacher.roleType === "sekolah" || teacher.roleType === "pondok")
+        );
+      }
+
+      if (!valid) {
+        await recordFailure(limitRef, Date.now());
+        throw new HttpsError("unauthenticated", "Kode guru atau PIN salah.");
+      }
+
+      const customToken = await getAuth().createCustomToken(credential.uid, {
+        role: "teacher"
+      });
+      await limitRef.remove();
+      return {
+        token: customToken,
+        teacher: {
+          code: teacher.code,
+          name: teacher.name || "",
+          roleType: teacher.roleType,
+          classes: teacher.classes,
+          subjects: Array.isArray(teacher.subjects) ? teacher.subjects : []
+        }
+      };
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      console.error("teacherSignIn failed", error);
+      throw new HttpsError("internal", "Login guru belum dapat diproses. Coba lagi nanti.");
+    }
+  }
+);
+
+
 const {
   validateAttendanceInput,
   teacherCanRecord,
