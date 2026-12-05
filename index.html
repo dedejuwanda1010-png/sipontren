@@ -3036,7 +3036,11 @@
               renderAll();
             }
           } else {
-            dbRef.set(appState);
+            // Jangan bootstrap node cloud secara otomatis dari state browser.
+            // Node kosong harus ditinjau dan diinisialisasi melalui proses migrasi
+            // yang terkontrol agar data lokal tidak menimpa data cloud secara diam-diam.
+            updateCloudBadge(false);
+            showToast('Data cloud belum tersedia. Sinkronisasi otomatis dihentikan; periksa konfigurasi Firebase.', 'warning');
           }
         });
       } catch (e) {
