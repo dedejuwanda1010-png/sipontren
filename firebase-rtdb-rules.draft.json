@@ -1,0 +1,94 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "publicConfig": {
+      ".read": true
+    },
+
+    "announcements": {
+      "$announcementId": {
+        ".read": "data.child('published').val() === true"
+      }
+    },
+
+    "authorization": {
+      ".read": false,
+      ".write": false
+    },
+
+    "students": {
+      "$nis": {
+        "profile": {
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin' || auth.token.role === 'bendahara')"
+        },
+        "finance": {
+          ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'bendahara' || auth.token.role === 'admin')"
+        },
+        "permits": {
+          "$permitId": {
+            ".read": "auth != null && (root.child('authorization/guardians').child(auth.uid).child('students').child($nis).val() === true || auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
+          }
+        }
+      }
+    },
+
+    "staffDirectory": {
+      "$teacherId": {
+        ".read": "auth != null && (auth.token.role === 'pengasuh' || auth.token.role === 'admin' || auth.token.role === 'bendahara')"
+      }
+    },
+
+    "teacherAssignments": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "attendance": {
+      "$date": {
+        "$recordId": {
+          ".read": "auth != null && (auth.token.role === 'pengasuh' || auth.token.role === 'admin' || (auth.token.role === 'teacher' && root.child('teacherAssignments').child(auth.uid).child('classes').child(data.child('kelas').val()).val() === true && root.child('teacherAssignments').child(auth.uid).child('subjects').child(data.child('mapel').val()).val() === true))"
+        }
+      }
+    },
+
+    "finance": {
+      "payments": {
+        "$paymentId": {
+          ".read": "auth != null && (auth.token.role === 'bendahara' || auth.token.role === 'admin')"
+        }
+      },
+      "feeCatalog": {
+        ".read": "auth != null && (auth.token.role === 'bendahara' || auth.token.role === 'admin' || auth.token.role === 'pengasuh')"
+      },
+      "qrisPending": {
+        "$paymentId": {
+          ".read": "auth != null && (auth.token.role === 'bendahara' || auth.token.role === 'admin')"
+        }
+      }
+    },
+
+    "operations": {
+      "permits": {
+        "$permitId": {
+          ".read": "auth != null && (auth.token.role === 'pengasuh' || auth.token.role === 'admin')"
+        }
+      }
+    },
+
+    "admissions": {
+      "applicants": {
+        "$applicantId": {
+          ".read": "auth != null && (auth.token.role === 'admissions' || auth.token.role === 'admin')"
+        }
+      }
+    },
+
+    "audit": {
+      ".read": "auth != null && auth.token.role === 'admin'",
+      ".write": false
+    }
+  }
+}
