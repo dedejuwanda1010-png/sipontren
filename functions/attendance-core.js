@@ -8,7 +8,7 @@ function cleanText(value, max = 120) {
 }
 
 function validDate(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const d = new Date(value + 'T00:00:00.000Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
@@ -25,10 +25,10 @@ function validateAttendanceInput(data) {
   const time = cleanText(data.time, 5);
   const requestId = cleanText(data.requestId, 80);
 
-  if (!/^\\d{5,20}$/.test(nis)) return { ok: false, reason: 'invalid-nis' };
+  if (!/^\d{5,20}$/.test(nis)) return { ok: false, reason: 'invalid-nis' };
   if (!ALLOWED_MODES.has(mode)) return { ok: false, reason: 'invalid-mode' };
   if (!ALLOWED_STATUSES.has(status)) return { ok: false, reason: 'invalid-status' };
-  if (!kelas || !validDate(date) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) return { ok: false, reason: 'invalid-session' };
+  if (!kelas || !validDate(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { ok: false, reason: 'invalid-session' };
   if (mode === 'mapel' && !mapel) return { ok: false, reason: 'missing-subject' };
   if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) return { ok: false, reason: 'invalid-request-id' };
 
