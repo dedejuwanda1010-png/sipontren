@@ -49,18 +49,17 @@ test.before(async () => {
       },
       teacherAssignments: {
         'guru-a': {
-          classes: { 'VII-A': true },
-          subjects: { IPA: true }
+          classes: { 'VII-A': { subjects: { IPA: true } } }
         },
         'guru-b': {
-          classes: { 'VII-B': true },
-          subjects: { IPS: true }
+          classes: { 'VII-B': { subjects: { IPS: true } } }
         }
       },
       attendance: {
         '2026-12-01': {
           'ATT-A': { kelas: 'VII-A', mapel: 'IPA', nis: 'NIS-A', status: 'Hadir' },
-          'ATT-B': { kelas: 'VII-B', mapel: 'IPS', nis: 'NIS-B', status: 'Hadir' }
+          'ATT-B': { kelas: 'VII-B', mapel: 'IPS', nis: 'NIS-B', status: 'Hadir' },
+          'ATT-CROSS': { kelas: 'VII-A', mapel: 'IPS', nis: 'NIS-A', status: 'Hadir' }
         }
       },
       finance: {
@@ -96,10 +95,11 @@ test('guardian can read only linked student profile, finance, and permits', asyn
   await assertFails(get(ref(db, 'students/NIS-B/permits/PER-B')));
 });
 
-test('teacher can read assigned class and subject attendance only', async () => {
+test('teacher can read only the exact assigned class-subject pair', async () => {
   const db = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
   await assertSucceeds(get(ref(db, 'attendance/2026-12-01/ATT-A')));
   await assertFails(get(ref(db, 'attendance/2026-12-01/ATT-B')));
+  await assertFails(get(ref(db, 'attendance/2026-12-01/ATT-CROSS')));
 });
 
 test('teacher assignment records are readable only by their own UID', async () => {
