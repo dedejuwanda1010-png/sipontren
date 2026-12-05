@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portal Guru — SIPONTREN</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#10231d;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    main{max-width:760px;margin:32px auto;padding:0 16px}.hero{background:#065f46;color:white;padding:24px;border-radius:22px}
+    .panel{background:white;border:1px solid #dbe5df;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 5px 18px #0f172a0a}
+    label{display:block;font-weight:650;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:11px;font:inherit;background:white}
+    button{border:0;border-radius:11px;background:#d99a20;color:#18251e;font-weight:750;padding:13px 18px;cursor:pointer;margin-top:14px}
+    button.secondary{background:#e2e8f0}button:disabled{opacity:.55;cursor:wait}
+    .muted{color:#64748b}.hidden{display:none!important}.status{padding:12px;border-radius:12px;background:#fef3c7;color:#78350f;margin-top:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:560px){main{margin:16px auto}.hero{padding:19px}.panel{padding:16px}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div style="font-size:12px;letter-spacing:.08em;font-weight:800;color:#fcd34d">SIPONTREN • PORTAL GURU</div>
+    <h1 style="margin:8px 0 5px">Pencatatan Kehadiran Santri</h1>
+    <div style="color:#d1fae5">Masuk dengan kode guru dan PIN yang diberikan pengurus.</div>
+  </section>
+  <section class="panel" id="loginPanel">
+    <h2 style="margin:0">Login Guru</h2>
+    <form id="loginForm">
+      <label for="code">Kode Guru</label><input id="code" autocomplete="username" required maxlength="20">
+      <label for="pin">PIN Guru</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required minlength="6" maxlength="12">
+      <button id="loginButton" type="submit">Masuk</button>
+    </form>
+    <div id="loginStatus" class="status hidden" role="status"></div>
+    <p class="muted" style="font-size:12px;margin-bottom:0">PIN terdiri dari 6–12 angka. Hubungi pengurus jika akun belum aktif atau PIN terlupa.</p>
+  </section>
+  <section class="panel hidden" id="dashboard">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+      <div><div class="muted" style="font-size:12px">AKUN GURU</div><h2 id="teacherName" style="margin:4px 0"></h2><div id="teacherMeta" class="muted"></div></div>
+      <button class="secondary" id="logoutButton" style="margin:0">Keluar</button>
+    </div>
+    <form id="attendanceForm">
+      <div class="grid">
+        <div><label for="mode">Jenis Absensi</label><select id="mode"></select></div>
+        <div><label for="kelas">Kelas</label><select id="kelas" required></select></div>
+      </div>
+      <div class="grid" id="subjectRow">
+        <div><label for="mapel">Mata Pelajaran</label><select id="mapel"></select></div>
+        <div><label for="topic">Materi / Keterangan</label><input id="topic" maxlength="160" placeholder="Opsional"></div>
+      </div>
+      <label for="nis">NIS Santri</label><input id="nis" inputmode="numeric" required minlength="5" maxlength="20" placeholder="Masukkan NIS santri">
+      <div class="grid">
+        <div><label for="status">Status Kehadiran</label><select id="status"><option>Tepat Waktu</option><option>Terlambat</option><option>Sakit</option><option>Izin</option><option>Alpa</option></select></div>
+        <div><label for="isoDate">Tanggal</label><input id="isoDate" type="date" required></div>
+      </div>
+      <label for="time">Jam</label><input id="time" type="time" required>
+      <button id="saveButton" type="submit">Simpan Absensi Online</button>
+    </form>
+    <div id="saveStatus" class="status hidden" role="status"></div>
+    <p class="muted" style="font-size:12px;margin-bottom:0">Sistem hanya menerima absensi untuk kelas dan mapel yang ditugaskan kepada akun guru ini. Catatan yang sudah tersimpan tidak dapat ditimpa dari portal ini.</p>
+  </section>
+  <p class="muted" style="text-align:center;font-size:12px;margin:18px 0">Portal uji staging SIPONTREN. Jangan gunakan untuk data santri nyata sebelum persetujuan dan migrasi resmi.</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBMspyoEzpg98R3to1vd7uIb2BufsI5H0w",
+    authDomain: "sipontren-staging.firebaseapp.com",
+    databaseURL: "https://sipontren-staging-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "sipontren-staging",
+    storageBucket: "sipontren-staging.firebasestorage.app",
+    messagingSenderId: "753452585676",
+    appId: "1:753452585676:web:6b19421319175b309a6869"
+  };
+  const $ = id => document.getElementById(id);
+  const app = firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  let assignment = null;
+  let activeUser = null;
+
+  function loginEmail(code) {
+    const encoded = btoa(unescape(encodeURIComponent(code))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    return 'guru-' + encoded + '@sipontren-staging.firebaseapp.com';
+  }
+  function showStatus(id, message) { $(id).textContent = message; $(id).classList.remove('hidden'); }
+  function localDateTime() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date()).reduce((acc, part) => (acc[part.type] = part.value, acc), {});
+    return { date: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute };
+  }
+  function fillOptions(select, values) {
+    select.replaceChildren();
+    values.forEach(value => { const option = document.createElement('option'); option.value = value; option.textContent = value; select.append(option); });
+  }
+  function updateSubjects() {
+    if (!assignment) return;
+    const kelas = $('kelas').value;
+    const classAssignment = assignment.classes && assignment.classes[kelas] || {};
+    const subjects = Object.keys(classAssignment.subjects || {}).filter(subject => classAssignment.subjects[subject] === true);
+    fillOptions($('mapel'), subjects);
+    $('subjectRow').classList.toggle('hidden', $('mode').value !== 'mapel');
+  }
+  function setupDashboard(data) {
+    assignment = data;
+    activeUser = auth.currentUser;
+    $('teacherName').textContent = data.name || data.code || 'Guru';
+    $('teacherMeta').textContent = (data.code || '') + ' • ' + (data.roleType || '');
+    const classes = Object.keys(data.classes || {}).filter(k => data.classes[k] && typeof data.classes[k] === 'object');
+    if (!classes.length) throw new Error('Penugasan kelas belum tersedia.');
+    fillOptions($('kelas'), classes);
+    if (data.roleType === 'pondok') fillOptions($('mode'), ['pondok']);
+    else fillOptions($('mode'), ['mapel', 'sekolah']);
+    const now = localDateTime();
+    $('isoDate').value = now.date;
+    $('time').value = now.time;
+    updateSubjects();
+    $('loginPanel').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+  }
+
+  $('kelas').addEventListener('change', updateSubjects);
+  $('mode').addEventListener('change', updateSubjects);
+  $('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    $('loginButton').disabled = true;
+    $('loginStatus').classList.add('hidden');
+    try {
+      const code = $('code').value.trim().toUpperCase();
+      const pin = $('pin').value;
+      if (!/^\d{6,12}$/.test(pin)) throw new Error('PIN harus terdiri dari 6–12 angka.');
+      await auth.signInWithEmailAndPassword(loginEmail(code), pin);
+      const snap = await db.ref('teacherAssignments/' + auth.currentUser.uid).get();
+      const data = snap.val();
+      if (!data || data.active !== true || data.code !== code) throw new Error('Akun guru belum aktif atau penugasannya belum tersedia.');
+      $('pin').value = '';
+      setupDashboard(data);
+    } catch (error) {
+      await auth.signOut().catch(() => {});
+      showStatus('loginStatus', 'Login gagal. Periksa kode guru dan PIN, atau hubungi pengurus.');
+    } finally {
+      $('loginButton').disabled = false;
+    }
+  });
+
+  $('attendanceForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!activeUser || !assignment) return;
+    $('saveButton').disabled = true;
+    $('saveStatus').classList.add('hidden');
+    try {
+      const nis = $('nis').value.trim();
+      const kelas = $('kelas').value;
+      const mode = $('mode').value;
+      const mapel = mode === 'mapel' ? $('mapel').value : '';
+      const isoDate = $('isoDate').value;
+      const time = $('time').value;
+      if (!/^\d{5,20}$/.test(nis)) throw new Error('NIS harus berupa 5–20 angka.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('Tanggal atau jam tidak valid.');
+      if (mode === 'mapel' && !mapel) throw new Error('Mapel belum dipilih.');
+      const requestId = crypto.randomUUID().replace(/-/g, '');
+      const date = new Date(isoDate + 'T00:00:00').toLocaleDateString('id-ID');
+      const record = {
+        id: requestId, requestId, nis, teacherUid: activeUser.uid,
+        teacherCode: assignment.code, mode, kelas, mapel,
+        topic: $('topic').value.trim(), teacherName: assignment.name || '',
+        isoDate, date, time, status: $('status').value, createdAt: Date.now()
+      };
+      await db.ref('students/' + nis + '/attendance/' + requestId).set(record);
+      showStatus('saveStatus', 'Absensi berhasil dikirim dan tersimpan.');
+      $('nis').value = '';
+      $('topic').value = '';
+    } catch (error) {
+      showStatus('saveStatus', 'Absensi belum tersimpan. Periksa NIS, kelas, mapel, dan penugasan guru.');
+    } finally {
+      $('saveButton').disabled = false;
+    }
+  });
+
+  $('logoutButton').addEventListener('click', async () => {
+    await auth.signOut();
+    assignment = null; activeUser = null;
+    $('dashboard').classList.add('hidden');
+    $('loginPanel').classList.remove('hidden');
+    $('pin').value = ''; $('nis').value = '';
+  });
+})();
+</script>
+</body>
+</html>
