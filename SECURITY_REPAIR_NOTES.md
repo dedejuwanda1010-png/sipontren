@@ -324,3 +324,47 @@ This matrix is a discussion baseline, not authorization approval. In particular,
 ### Current boundary
 
 No paths, Rules, Authentication users, Cloud Functions, or production data were created or changed by this design note. The application remains in local-only fail-closed mode. This proposal requires further field-level analysis and institutional approval before implementation.
+
+
+## Collection read/write call-site inventory (2026-12-06)
+
+A source-level inventory of `index.html` was performed on branch `perbaikan-keamanan`. This is a static search of the current file, not a complete dynamic call graph. The application continues to use one shared in-memory `appState`; the inventory below identifies the main persisted collections and workflows that must be separated before role-scoped cloud access can be implemented.
+
+### Persisted collections and observed workflows
+
+| Current collection | Observed workflows in the client | Access design implications |
+| --- | --- | --- |
+| `students` | Add/edit/delete, bulk import, class promotion, guardian portal/photo, finance category and custom fee | Split private profile, guardian-safe profile, and finance fields; enforce per-student guardian scope |
+| `teachers` | Add/edit/delete teacher accounts and teacher login lookup | Remove PIN from client-readable directory; bind teacher UID to assignments server-side |
+| `attendanceLogs` | Create attendance from scanner/kiosk and teacher workflow; delete logs | Scope writes to assigned class/subject and define who may correct/delete records |
+| `payments` | POS payment creation, finance history and deletion, guardian finance display | Restrict ledger to finance staff; expose a filtered read-only statement for the linked guardian |
+| `permits` | Guardian/staff submission, status updates, deletion, guardian history | Scope guardian access to own student's requests; restrict status transitions and deletion to authorized staff |
+| `settings` | Institution profile, PIN settings, bank/contact details, branding, QRIS and other configuration | Split public branding/configuration from private financial details and authorization secrets |
+| `feeVariables` | Fee catalog editing, optional/required configuration, finance calculations | Separate safe display catalog from privileged fee maintenance; preserve historical keys |
+| `subjects` | Add/remove custom subjects and populate teacher/attendance options | Academic editor scope; confirm relation to the separate legacy `customSubjects` field |
+| `announcements` | Publish/delete information for guardian and teacher portals | Public/published read model; restrict publishing and deletion |
+| `ppdbApplicants` | Public application submission, review/status update, enrollment into student list, deletion | Public writes need validation/rate limiting; applicant status lookup must remain narrowly scoped |
+| `pendingQrisPayments` | Guardian submission and finance approval/rejection | Guardian may submit/read own request status only; finance roles review and decide |
+| `customSubjects` | Preserved by normalization; no active UI read/write found in the inspected current source | Keep separate pending business-owner decision; do not silently merge or drop |
+
+### Cross-cutting findings
+
+- Static search found 35 `persistNode(...)` call sites, 2 collection-level `persistNodes(...)` call sites, and one operational `persistState(true)` call in addition to the function definition. The writes are currently collection-level or whole-state, not record-scoped.
+- There are many direct reads from the shared state in renderers and business logic. A role-scoped cloud design therefore needs a data adapter/view-model refactor, not only a Rules change.
+- The guardian portal computes finance from shared student/payment data and shows permits and profile details. The teacher workflow reads teacher identity and attendance state. These workflows need purpose-built minimal data views.
+- Deletion operations exist for students, teachers, attendance logs, payments, permits, announcements, PPDB applicants, subjects, and fee variables. Each requires explicit role checks, business constraints, and preferably audit history before cloud rollout.
+- PPDB enrollment writes both `students` and `ppdbApplicants`; QRIS approval affects both `payments` and `pendingQrisPayments`. These multi-collection operations need atomic trusted-server handling or a carefully validated transaction design.
+- The current client-side code is not yet suitable for safe multi-user concurrent editing. Last-updated timestamp comparison and whole-state replacement are not a substitute for record-level conflict handling.
+
+### Refactor sequence recommended from this inventory
+
+1. Define explicit record DTOs for public, guardian, teacher, operations, and finance views. Never send PINs or unrelated fields in a view model.
+2. Replace direct `appState` reads in each portal with role-specific repositories/adapters, initially backed by local fixtures so existing offline behavior can be regression-tested.
+3. Move sensitive transitions (PPDB enrollment, payment approval, QRIS approval, permit status changes, role assignment) behind trusted server functions or equivalent server-validated transactions.
+4. Add audit events and immutable identifiers for sensitive changes; define deletion/retention policy before enabling remote deletes.
+5. Implement emulator Rules and synthetic role accounts only after the data paths and operations are stable.
+6. Keep the existing local-only mode and source backup intact until offline regression tests and migration reconciliation pass.
+
+### Validation limits
+
+This inventory was produced by static source inspection of the current `index.html`. No browser automation, live user-flow test, Firebase Emulator test, Rules deployment, data migration, or production operation was performed in this step.
