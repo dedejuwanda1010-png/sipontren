@@ -26,6 +26,10 @@ test.before(async () => {
     const db = context.database();
     await set(ref(db), {
       publicConfig: { schoolName: 'SIPONTREN Uji' },
+      announcements: {
+        'ANN-PUBLIC': { title: 'Pengumuman', published: true },
+        'ANN-DRAFT': { title: 'Draf', published: false }
+      },
       authorization: {
         guardians: {
           'wali-a': { students: { 'NIS-A': true } }
@@ -124,5 +128,6 @@ test('pengasuh and admin role claims grant only the drafted read paths', async (
 test('public config is readable while unpublished announcement is denied', async () => {
   const db = testEnv.unauthenticatedContext().database();
   await assertSucceeds(get(ref(db, 'publicConfig')));
-  await assertFails(get(ref(db, 'announcements/DRAFT-1')));
+  await assertSucceeds(get(ref(db, 'announcements/ANN-PUBLIC')));
+  await assertFails(get(ref(db, 'announcements/ANN-DRAFT')));
 });
