@@ -56,3 +56,9 @@ Operasi tersebut membutuhkan Cloud Functions/API tepercaya, validasi payload, pe
 ## Status keamanan
 
 Draf ini belum dijalankan terhadap Firebase Emulator dan belum melalui review semantik Rules. Tidak ada perubahan pada Firebase Console, database produksi, Rules aktif, akun Authentication, aplikasi utama, atau deployment. Cloud sync tetap nonaktif.
+
+## Pemeriksaan kesiapan repo untuk emulator
+
+Pada branch ini tidak ditemukan `package.json`, `firebase.json`, atau `.firebaserc` di root repo saat pemeriksaan. Karena itu belum ada konfigurasi Firebase Emulator atau dependensi `@firebase/rules-unit-testing` yang dapat dipakai langsung dari repo. Jangan menganggap draf telah lolos parser atau emulator hanya karena file JSON tersimpan.
+
+Langkah berikutnya adalah menambahkan konfigurasi emulator yang terisolasi (tanpa project produksi), mengunci project ID emulator, menyiapkan dependensi test, lalu menjalankan test Rules positif/negatif. Sebelum itu, ekspresi Rules dan asumsi skema di draf harus ditinjau dan diperbaiki bila perlu.
