@@ -21,13 +21,13 @@ Email sintetis bukan sarana otorisasi. Otorisasi sebenarnya berasal dari Firebas
 
 ## Status implementasi
 
-- `wali-online.html` menggunakan Firebase Auth Email/Password langsung; tidak lagi memanggil callable Function untuk login wali.
+- `wali-online.html` menggunakan Firebase Auth Email/Password langsung; tidak lagi memanggil callable Function untuk login wali.\n- `guru-online.html` menyediakan login kode guru + PIN dan formulir pencatatan absensi ke jalur per-santri, memakai Firebase Auth + RTDB langsung.
 - PIN pada form wali dibatasi 6–12 digit.
 - Draft RTDB Rules menggunakan UID mapping untuk pembacaan data wali.
 - Test emulator memiliki kasus penolakan UID yang tidak dipetakan.
 - Rules tetap berstatus draft; belum dipublikasikan ke project staging atau produksi.
 - Akun staging, data uji, App Check, dan Hosting belum dikonfigurasi atau dideploy.
-- Portal guru dan provisioning akun belum dinyatakan selesai.
+- Portal guru dan alat provisioning guru sudah ditambahkan ke source; alur tetap berstatus draft sampai CI, uji emulator, dan uji staging aktual lulus.
 - Aplikasi utama tetap offline/local; cloud writes tetap nonaktif.
 
 ## Provisioning akun wali staging (alat lokal)
