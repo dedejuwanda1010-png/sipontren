@@ -52,3 +52,13 @@ This file documents the verified starting point and safe migration sequence. It 
 - PPDB enrollment approval now refuses to process an applicant whose status is no longer `Menunggu Verifikasi`, reducing accidental repeat enrollment from stale/repeated actions.
 
 These are client-side privacy and workflow improvements, not a replacement for server-side authorization. Because the app still downloads and stores the full shared data object in the browser, production access remains dependent on correctly restrictive Firebase Rules and a future role-scoped data migration. Do not treat this branch as production-secure yet.
+
+## Additional finance safeguards applied on the branch
+
+- QRIS submission now checks that selected item amounts are positive, item keys are valid, duplicate fee items are not selected, and the entered total equals the sum of selected item amounts.
+- Selected fee labels are resolved from the current fee configuration rather than trusting the browser-submitted label.
+- Mandatory fee item amounts are checked against the remaining balance at submission.
+- QRIS approval now requires the request to still be pending, checks for a positive amount, verifies selected-item totals again, and rechecks current remaining balances before creating payment records.
+- Monthly finance calculations and the monthly collection KPI no longer assign payment records with a missing month to whichever month happens to be selected/current. Undated historical transactions are left out of monthly totals until reconciled.
+
+Important: these checks improve client-side workflow integrity but are not server-enforced. A malicious or modified browser can bypass client checks while database writes remain broadly authorized. Do not use this branch as a substitute for the planned Firebase Rules/backend migration. Historical payments missing a month must be reconciled manually before assigning them to a month; no transaction was changed or deleted by this patch.
