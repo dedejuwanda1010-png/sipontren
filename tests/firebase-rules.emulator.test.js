@@ -38,11 +38,13 @@ test.before(async () => {
       students: {
         'NIS-A': {
           profile: { name: 'Santri A' },
+          attendance: { '2026-12-01': { 'ATT-A': { status: 'Hadir', date: '2026-12-01' } } },
           finance: { balance: 100 },
           permits: { 'PER-A': { status: 'pending' } }
         },
         'NIS-B': {
           profile: { name: 'Santri B' },
+          attendance: { '2026-12-01': { 'ATT-B': { status: 'Izin', date: '2026-12-01' } } },
           finance: { balance: 200 },
           permits: { 'PER-B': { status: 'approved' } }
         }
@@ -89,9 +91,11 @@ test('guardian can read only linked student profile, finance, and permits', asyn
   const db = testEnv.authenticatedContext('wali-a', { role: 'guardian' }).database();
   await assertSucceeds(get(ref(db, 'students/NIS-A/profile')));
   await assertSucceeds(get(ref(db, 'students/NIS-A/finance')));
+  await assertSucceeds(get(ref(db, 'students/NIS-A/attendance')));
   await assertSucceeds(get(ref(db, 'students/NIS-A/permits/PER-A')));
   await assertFails(get(ref(db, 'students/NIS-B/profile')));
   await assertFails(get(ref(db, 'students/NIS-B/finance')));
+  await assertFails(get(ref(db, 'students/NIS-B/attendance')));
   await assertFails(get(ref(db, 'students/NIS-B/permits/PER-B')));
 });
 
@@ -152,6 +156,7 @@ test('child-level grants do not grant collection or parent reads', async () => {
   await assertSucceeds(get(ref(guardianDb, 'students/NIS-A/profile')));
   await assertFails(get(ref(guardianDb, 'students')));
   await assertFails(get(ref(guardianDb, 'students/NIS-A')));
+  await assertSucceeds(get(ref(guardianDb, 'students/NIS-A/attendance')));
 
   const teacherDb = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
   await assertSucceeds(get(ref(teacherDb, 'attendance/2026-12-01/ATT-A')));
