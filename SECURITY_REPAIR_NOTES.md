@@ -117,3 +117,39 @@ Remaining caveats:
 - The user reports that they completed a manual JSON export and saved it outside the chat. This backup has not been opened or independently verified by maintainers; treat it as user-reported, not verified.
 - No Firebase data or Rules were changed during this inspection. Cloud sync remains disabled by `FIREBASE_CLOUD_WRITES_ENABLED = false`.
 - Next safe work: inspect the full application data model and every Firebase read/write path; produce a field-by-field migration mapping and a dry-run/validation checklist. Any migration or production Rules change requires separate explicit approval after backup verification.
+
+## Preliminary legacy-to-v4.5 data mapping (2026-12-06)
+
+This mapping is based on the current branch's `createInitialState()` / `normalizeState()` implementation and the user's screenshots of production root child names. It is a key-name comparison only, not a record-level schema validation.
+
+| Production child under `sipontren_data` | v4.5 appState property | Preliminary status |
+| --- | --- | --- |
+| `settings` | `settings` | Same key; nested fields and credential handling still require review |
+| `feeVariables` | `feeVariables` | Same key; validate each fee object's fields and amounts |
+| `subjects` | `subjects` | Same key; validate element type and values |
+| `customSubjects` | No separate property in current `normalizeState()` | Unresolved; do not merge into `subjects` without confirming semantics and duplicate handling |
+| `students` | `students` | Same key; validate every student record and sensitive fields |
+| `teachers` | `teachers` | Same key; validate every teacher record and sensitive fields |
+| `attendanceLogs` | `attendanceLogs` | Same key; screenshot shows fields such as date/teacher/code, but full record schema is not verified |
+| `payments` | `payments` | Same key; validate transaction IDs, amounts, months, and historical records |
+| `permits` | `permits` | Same key; validate record schema |
+| `announcements` | `announcements` | Same key; screenshot shows indexed announcement records; validate array/object representation |
+| `lastUpdated` | `lastUpdated` | Same key; verify numeric timestamp semantics |
+
+The current v4.5 normalizer also expects `ppdbApplicants` and `pendingQrisPayments`, defaulting each to an empty array if absent. These keys were not present in the user's screenshots of the complete top-level node list. Their absence must be verified from a private export or a trusted read-only inspection before concluding there is no historical data for either feature.
+
+### Migration design — not yet authorized or implemented
+
+1. Keep `sipontren_data` unchanged as the source of truth during discovery.
+2. Inspect the user-held JSON backup offline. Never paste or upload its sensitive contents into chat or a public repository.
+3. Validate root type, child types (array/object), record counts, duplicate IDs/NIS, missing required fields, and numeric/date formats.
+4. Resolve `customSubjects` semantics with the app's read/write call sites before deciding whether it is a legacy alias, a separate list, or obsolete data.
+5. Decide explicitly whether `ppdbApplicants` and `pendingQrisPayments` should be migrated, initialized empty, or recovered from another source.
+6. Build a deterministic dry-run transformer that writes only a local output file and reports counts, rejects, and checksums; it must not connect to Firebase.
+7. Validate transformed output against `normalizeState()` and domain invariants, then review a before/after report.
+8. Only after separate approval, schedule a controlled migration with verified backup, maintenance window, rollback instructions, and post-migration reconciliation. Do not overwrite the existing source node as part of the first migration.
+9. Cloud sync remains disabled. This mapping does not implement authentication, authorization, or Firebase Rules.
+
+### Security architecture prerequisite
+
+The existing application persists a monolithic state object and includes PIN fields in the client-side state model. Merely renaming the root to `sipontren_data`, enabling Firebase Auth, or allowing every authenticated user to read the monolithic root would still expose unrelated student, teacher, finance, and settings data. Production access must be redesigned around trusted identities and server-enforced role/record scopes before client cloud sync is restored.
