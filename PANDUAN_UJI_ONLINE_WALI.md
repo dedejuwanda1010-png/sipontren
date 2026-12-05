@@ -43,6 +43,18 @@ Alat `functions/provision-staging-guardians.js` membuat akun Firebase Auth Email
 
 Alat ini menolak service-account key yang project_id-nya bukan `sipontren-staging`. Ia tidak mengubah project produksi.
 
+
+## Provisioning akun guru staging (alat lokal)
+
+Alat `functions/provision-staging-teachers.js` membuat akun Email/Password guru, menetapkan custom claim `role=teacher` melalui Admin SDK, dan menulis mapping penugasan ke `teacherAssignments/{uid}`. Contoh input dummy tersedia di `functions/teacher-provisioning.example.json`.
+
+- Gunakan service-account JSON khusus project `sipontren-staging` dan simpan di luar repository.
+- Input berisi kode guru, PIN 6–12 angka, roleType, daftar kelas, dan daftar mapel. Pastikan daftar kelas/mapel sudah disahkan pengelola; jangan mengarang penugasan.
+- Jalankan dry-run terlebih dahulu: `node functions/provision-staging-teachers.js path/input-guru-lokal.json`.
+- Hanya gunakan `--apply` setelah memeriksa seluruh penugasan. Skrip menolak service account dari project selain staging.
+- File input mengandung PIN mentah sementara; jangan commit atau membagikannya. Hapus secara aman setelah provisioning.
+- Akun guru yang dibuat belum berarti portal guru dan penulisan absensi online sudah aktif. Rules write dan portal guru masih harus dibuat serta diuji terpisah.
+
 ## Tahapan uji aman berikutnya
 
 1. Selesaikan provisioning akun guru dan mapping penugasan tepercaya.
