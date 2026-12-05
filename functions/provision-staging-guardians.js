@@ -33,7 +33,7 @@ function validateRows(rows) {
 
 async function main() {
   const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  const inputPath = process.argv.find(arg => !arg.startsWith('--'));
+  const inputPath = process.argv.slice(2).find(arg => !arg.startsWith('--'));
   const apply = process.argv.includes('--apply');
   if (!keyPath || !inputPath) {
     throw new Error('Gunakan GOOGLE_APPLICATION_CREDENTIALS=/lokasi/key.json node functions/provision-staging-guardians.js input.json [--apply]');
