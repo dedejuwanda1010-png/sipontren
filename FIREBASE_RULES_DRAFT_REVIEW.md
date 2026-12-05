@@ -18,7 +18,7 @@ File `firebase-rtdb-rules.draft.json` adalah rancangan awal untuk skema role-sco
 
 1. Custom claim role: `teacher`, `bendahara`, `pengasuh`, `admin`, `admissions`.
 2. Pemetaan Wali: `authorization/guardians/{uid}/students/{nis} = true`.
-3. Penugasan Guru: `teacherAssignments/{uid}/classes/{kelas} = true` dan `subjects/{mapel} = true`.
+3. Penugasan Guru: `teacherAssignments/{uid}/classes/{kelas}/subjects/{mapel} = true` (pasangan kelas–mapel yang ditugaskan).
 4. Dokumen absensi memiliki field `kelas` dan `mapel`.
 5. Pengumuman memiliki field `published`.
 6. Jalur data target mengikuti rancangan arsitektur yang masih perlu persetujuan pemilik proses.
@@ -41,7 +41,7 @@ Operasi tersebut membutuhkan Cloud Functions/API tepercaya, validasi payload, pe
 - Firebase Admin SDK melewati Rules; backend wajib memvalidasi setiap operasi secara eksplisit.
 - Aturan pembacaan pada child tidak otomatis memberi izin query/list pada parent. UI harus menggunakan query/path yang sesuai.
 - Penggunaan `data` pada aturan absensi hanya memeriksa record yang sudah ada; rancangan write absensi belum dibuat.
-- Penugasan Guru saat ini memeriksa izin kelas dan mapel secara terpisah. Ini secara efektif mengizinkan kombinasi silang dari kedua daftar; jika penugasan sebenarnya berupa pasangan kelas-mapel tertentu, skema otorisasi harus diubah menjadi relasi pasangan sebelum Rules dipakai.
+- Penugasan Guru pada draf yang diperbarui memeriksa pasangan kelas–mapel secara bersarang: `classes/{kelas}/subjects/{mapel}`. Ini mencegah kombinasi silang kelas dan mapel yang masing-masing ada dalam daftar tetapi tidak ditugaskan sebagai pasangan. Struktur ini tetap asumsi desain dan wajib dicocokkan dengan sumber penugasan resmi sebelum digunakan.
 
 ## Rencana pengujian emulator sebelum persetujuan
 
@@ -86,3 +86,11 @@ Harness dan sumber test sudah disimpan di branch, tetapi suite emulator **belum 
 Test mensimulasikan custom claims tepercaya dengan membuat konteks autentikasi test. Test tidak memeriksa provisioning akun produksi dan tidak membuktikan bahwa klien nyata tidak dapat menerbitkan custom claims; di produksi, hanya lingkungan Firebase Admin tepercaya yang boleh menerbitkan custom claims. Skema dan matriks role juga masih sementara.
 
 Belum ada perubahan pada project Firebase produksi, Rules aktif, data database live, akun Authentication, integrasi aplikasi, atau deployment. Cloud sync tetap nonaktif.
+
+
+## Exact teacher class-subject authorization (2026-12-06)
+
+- Updated the draft attendance read rule to require the exact nested assignment `teacherAssignments/{uid}/classes/{kelas}/subjects/{mapel} === true`.
+- Updated synthetic emulator fixtures to model explicit class-subject pairs.
+- Added a negative cross-pair case: a teacher assigned `VII-A/IPA` cannot read `VII-A/IPS`, even if that subject might be assigned in another class.
+- This is still a draft schema assumption. Do not populate production authorization mappings or deploy these Rules until the institution confirms the authoritative assignment model. No production Firebase data or Rules were changed.
