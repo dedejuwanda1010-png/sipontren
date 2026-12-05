@@ -191,3 +191,20 @@ The user uploaded a Firebase JSON export for inspection. It was parsed locally f
 - Before any transformer is written, resolve: the `customSubjects`/ `subjects` relationship; the legacy `seragam` fee handling; the orphan/special payment fee keys; and the 3 payments without a month.
 - Build a local-only dry-run transformer that preserves all source records by default, emits a separate exception report, and never writes to Firebase. Compare source/target record counts and monetary totals by month and fee key. Require explicit human review of exceptions.
 - Do not change `db.ref('sipontren_v45_data')`, Firebase Rules, production data, or `FIREBASE_CLOUD_WRITES_ENABLED` based on this backup inspection alone.
+
+## Backup JSON dry-run inspection (2026-12-06)
+
+The user supplied a local Firebase JSON export for inspection. A read-only local parse confirmed:
+- Root key: `sipontren_data`.
+- Top-level arrays: `students` 50, `teachers` 6, `attendanceLogs` 23, `payments` 280, `permits` 13, `announcements` 1, `feeVariables` 7, `subjects` 11, and `customSubjects` 5.
+- `settings` is an object; `lastUpdated` is numeric.
+- No missing/duplicate primary identifiers were found in the checked arrays (students/nis, teachers/code, attendanceLogs/id, payments/id, permits/id, announcements/id).
+- Three payment records have no `month`; preserve them unchanged for finance reconciliation.
+- Three payment records have a `varKey` not found in `feeVariables`: two use `__CUSTOM_SELECTION__` and one uses `infak_kelas_9_9768`. These require semantic review; do not classify them as corrupt or rewrite automatically.
+- `subjects` and `customSubjects` both contain data and must remain separate until call-site semantics are approved.
+- Fee variable key `seragam` exists in the export, while current v4.5 normalization filters it out. This is a material data-loss risk if the backup is passed directly through the current normalizer. Do not normalize or migrate this field until the business meaning and UI references are reconciled.
+- The export contains only the observed top-level keys; `ppdbApplicants` and `pendingQrisPayments` are not present in this backup snapshot.
+
+A local read-only dry-run utility and sanitized report were created in the working session. The utility reads a supplied JSON file, reports structural counts and anomalies, and writes only a sanitized Markdown report. It makes no network/Firebase calls and does not write a migrated JSON or modify the source. The user should run it locally against their own backup if they want to reproduce the report.
+
+No production database, Firebase Rules, or application data were changed. Cloud sync remains disabled.
