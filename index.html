@@ -7473,7 +7473,7 @@
             wBox.classList.remove('hidden');
             wList.innerHTML = waliPending.map(q => `
               <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200">
-                <span>Bulan <strong>${escapeHtml(q.month)}</strong> (${q.selectedSummary || q.senderNote}) • ${escapeHtml(q.submittedAt)}</span>
+                <span>Bulan <strong>${escapeHtml(q.month)}</strong> (${escapeHtml(q.selectedSummary || q.senderNote)}) • ${escapeHtml(q.submittedAt)}</span>
                 <strong class="text-emerald-800">${formatRupiah(q.amount)} (Menunggu ACC)</strong>
               </div>
             `).join('');
