@@ -2968,11 +2968,22 @@
       } catch (e) {}
     }
 
+    let localStorageWarningShown = false;
+
     function saveLocalStateOnly() {
       appState.lastUpdated = Date.now();
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {}
+        localStorageWarningShown = false;
+        return true;
+      } catch (error) {
+        console.error('SIPONTREN gagal menyimpan data lokal:', error);
+        if (!localStorageWarningShown) {
+          showToast('Penyimpanan perangkat penuh atau tidak tersedia. Segera unduh backup dan kosongkan ruang sebelum melanjutkan perubahan.', 'error');
+          localStorageWarningShown = true;
+        }
+        return false;
+      }
     }
 
     function persistNode(nodeKey, notify = false) {
@@ -7019,12 +7030,39 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(String(ev.target.result || '{}'));
-          appState = normalizeState(parsed);
-          persistState(true);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+              !Array.isArray(parsed.students) || !Array.isArray(parsed.teachers) ||
+              !Array.isArray(parsed.payments)) {
+            throw new Error('Struktur backup tidak sesuai SIPONTREN.');
+          }
+
+          if (!confirm('Impor backup akan mengganti data lokal saat ini. Backup data sekarang akan diunduh terlebih dahulu. Lanjutkan?')) {
+            e.target.value = '';
+            return;
+          }
+
+          // Keep a downloadable copy of the current state before attempting replacement.
+          exportJsonBackup();
+
+          const candidate = normalizeState(parsed);
+          candidate.lastUpdated = Date.now();
+          // Persist the candidate before swapping in-memory state, so a quota/error
+          // leaves the currently loaded data untouched.
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(candidate));
+          appState = candidate;
+          localStorageWarningShown = false;
           renderAll();
+          showToast('Backup berhasil dipulihkan ke perangkat ini.', 'success');
         } catch (err) {
-          showToast('File JSON tidak valid!', 'error');
+          console.error('SIPONTREN gagal mengimpor backup:', err);
+          showToast('Impor dibatalkan. File tidak sesuai atau penyimpanan perangkat gagal; data yang sedang terbuka tetap dipertahankan.', 'error');
+        } finally {
+          e.target.value = '';
         }
+      };
+      reader.onerror = () => {
+        showToast('File backup tidak dapat dibaca. Data lokal tidak diubah.', 'error');
+        e.target.value = '';
       };
       reader.readAsText(file);
     }
