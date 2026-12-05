@@ -1,64 +1,59 @@
 # Panduan Aman Uji Online Portal Wali SIPONTREN
 
-## Rekomendasi alamat aplikasi
+## Prinsip dan batas biaya
 
-Untuk aplikasi ini, pilihan utama adalah **Firebase Hosting** pada project Firebase yang sama dengan Cloud Functions dan Realtime Database. Alasannya:
-- Hosting, callable Functions, App Check, dan RTDB berada dalam satu ekosistem.
-- Domain hosting stabil dan dapat didaftarkan sebagai domain yang diizinkan untuk Authentication/App Check.
-- Tidak perlu membuka akses database atau fungsi ke domain hosting pihak ketiga.
+- Project uji: Firebase `sipontren-staging` pada paket Spark.
+- Target biaya: **Rp0**. Jangan menautkan akun penagihan, kartu pembayaran, atau mengaktifkan Blaze.
+- Firebase Authentication Email/Password, Realtime Database dalam kuota Spark, App Check, dan Firebase Hosting dengan kuota gratis dapat digunakan tanpa Cloud Functions.
+- Cloud Functions tidak tersedia untuk deploy pada Spark. Source Functions lama adalah artefak rancangan/tes dan **bukan bagian dari arsitektur staging gratis**.
+- Jika kuota layanan berbayar Spark terlampaui, layanan terkait dapat berhenti sampai periode berikutnya. Pantau pemakaian RTDB dan Hosting.
 
-GitHub Pages dapat dipakai untuk pratinjau statis, tetapi bukan pilihan utama untuk portal produksi yang memakai Firebase callable Functions dan App Check. Jika pesantren sudah memiliki domain sendiri, domain tersebut dapat diarahkan ke Firebase Hosting setelah konfigurasi DNS dan verifikasi.
+## Arsitektur staging yang dituju
 
-## Status saat dokumen ini dibuat
+1. Wali tetap masuk menggunakan NIS + PIN 6–12 digit.
+2. Browser mengubah NIS menjadi email login sintetis deterministik, lalu memanggil Firebase Authentication Email/Password langsung. PIN tidak dikirim ke RTDB dan tidak disimpan dalam kode browser.
+3. UID akun Firebase Auth dipetakan ke NIS pada node privat `authorization/guardians/{uid}/students/{nis} = true`.
+4. RTDB Rules mengizinkan wali membaca hanya path profil dan absensi untuk NIS yang dipetakan ke UID yang sedang login.
+5. Akun dan mapping dibuat oleh alat provisioning tepercaya yang dijalankan lokal oleh pengelola menggunakan Firebase Admin SDK. File service-account dan file input kredensial tetap di komputer pengelola, tidak boleh masuk Git, browser, atau chat.
+6. Akun guru dan penugasan kelas/mapel harus diprovisikan dengan proses tepercaya. Penulisan absensi guru langsung ke RTDB hanya boleh diaktifkan setelah aturan validasi write dan test emulator khusus guru lulus.
 
-- Portal: `wali-online.html` tersedia pada branch `perbaikan-keamanan`.
-- Cloud Function: `guardianSignIn` tersedia di source, belum dideploy.
-- App Check: kode portal masih menunggu reCAPTCHA v3 site key yang terdaftar untuk domain final.
-- RTDB Rules: `firebase-rtdb-rules.draft.json` adalah draft; belum dipublikasikan.
-- Cloud writes aplikasi lama: tetap nonaktif.
-- Tidak ada migrasi atau perubahan data produksi yang dilakukan.
+Email sintetis bukan sarana otorisasi. Otorisasi sebenarnya berasal dari Firebase Auth UID dan mapping yang hanya dapat ditulis oleh Admin SDK. Error login pada UI dibuat generik untuk mengurangi kebocoran apakah NIS terdaftar.
 
-## Urutan aktivasi yang aman
+## Status implementasi
 
-1. Buat project Firebase staging terpisah terlebih dahulu. Jangan memakai database produksi untuk uji coba.
-2. Siapkan Firebase Hosting dan domain uji. Jika belum ada domain pesantren, gunakan domain default Firebase Hosting untuk staging.
-3. Daftarkan domain uji pada daftar domain Authentication dan App Check.
-4. Buat reCAPTCHA v3 site key untuk domain yang tepat. Site key boleh berada di frontend; secret key tidak boleh masuk Git.
-5. Simpan `RATE_LIMIT_KEY_SECRET` sebagai secret Cloud Functions melalui Firebase/Google Cloud secret manager, bukan di file repository.
-6. Deploy Cloud Functions ke staging saja.
-7. Siapkan akun Auth uji dan node server-owned `authPrivate/guardianCredentials/{nis}`. PIN disimpan sebagai hash scrypt + salt; jangan simpan PIN mentah.
-8. Siapkan pemetaan `authorization/guardians/{uid}/students/{nis} = true` pada staging.
-9. Terapkan RTDB Rules pada staging, lalu uji wali A tidak dapat membaca profil/absensi wali B.
-10. Isi data profil dan absensi contoh di jalur `students/{nis}/profile` dan `students/{nis}/attendance`.
-11. Uji login, logout, pembatasan percobaan, App Check, dan listener absensi real-time.
-12. Baru rencanakan migrasi produksi setelah backup lengkap, dry-run, dan rekonsiliasi jumlah data (termasuk catatan pembayaran). Migrasi produksi harus menjadi langkah persetujuan terpisah.
+- `wali-online.html` menggunakan Firebase Auth Email/Password langsung; tidak lagi memanggil callable Function untuk login wali.
+- PIN pada form wali dibatasi 6–12 digit.
+- Draft RTDB Rules menggunakan UID mapping untuk pembacaan data wali.
+- Test emulator memiliki kasus penolakan UID yang tidak dipetakan.
+- Rules tetap berstatus draft; belum dipublikasikan ke project staging atau produksi.
+- Akun staging, data uji, App Check, dan Hosting belum dikonfigurasi atau dideploy.
+- Portal guru dan provisioning akun belum dinyatakan selesai.
+- Aplikasi utama tetap offline/local; cloud writes tetap nonaktif.
 
-## Struktur data minimum untuk akun wali uji
+## Tahapan uji aman berikutnya
 
-Contoh konseptual (bukan data produksi):
+1. Selesaikan alat provisioning lokal untuk akun wali/guru dan mapping tepercaya.
+2. Selesaikan portal guru tanpa Cloud Functions dan aturan write absensi yang membatasi guru ke kelas/mapel yang benar.
+3. Jalankan seluruh unit test dan Firebase Rules Emulator; pastikan wali A tidak dapat membaca NIS B dan guru tidak dapat menulis absensi di luar penugasannya.
+4. Aktifkan provider Email/Password pada Authentication project staging saja.
+5. Daftarkan domain staging pada Authentication dan App Check; App Check dapat diaktifkan setelah konfigurasi web siap.
+6. Siapkan satu akun uji dan satu santri dummy (bukan data nyata), lalu uji login, logout, akses profil, listener absensi, serta akses lintas akun yang harus ditolak.
+7. Baru setelah hasil uji lulus dan ada persetujuan eksplisit, lakukan deploy ke staging. Tidak ada deploy produksi sebagai bagian dari tahap ini.
 
-- `authPrivate/guardianCredentials/TEST001/uid`: UID Firebase Auth akun wali
-- `authPrivate/guardianCredentials/TEST001/active`: `true`
-- `authPrivate/guardianCredentials/TEST001/pinSalt`: salt acak
-- `authPrivate/guardianCredentials/TEST001/pinHash`: hasil scrypt PIN + salt
-- `authorization/guardians/{uid}/students/TEST001`: `true`
-- `students/TEST001/profile`: profil santri uji
-- `students/TEST001/attendance`: riwayat absensi contoh
-
-Jangan pernah membuka `authPrivate` untuk pembacaan klien. Pastikan Rules default-deny tetap berlaku.
-
-## Catatan sebelum produksi
-
-Draft Rules saat ini hanya mengatur pembacaan jalur terstruktur tertentu. Aplikasi lama masih menggunakan skema monolitik dan belum seluruh alur absensi guru ditulis ke jalur per-santri. Karena itu, Portal Wali tidak boleh dianggap siap produksi hanya karena halaman login dapat dibuka. Perlu migrasi terencana dan pengujian isolasi lintas akun terlebih dahulu.
-
-
-## Firebase staging yang sudah dibuat
+## Project staging
 
 - Project ID: `sipontren-staging`
 - Realtime Database: `https://sipontren-staging-default-rtdb.asia-southeast1.firebasedatabase.app`
 - Region: `asia-southeast1`
 - RTDB dibuat dalam locked mode.
-- Web app staging terdaftar; konfigurasi Web SDK staging dipasang pada `wali-online.html`.
-- Alias CLI `staging` ditambahkan pada `.firebaserc`; alias `default` tetap menunjuk emulator `demo-sipontren-emulator`.
+- Web app staging terdaftar.
+- Alias CLI `staging` ditambahkan; alias `default` tetap menunjuk emulator `demo-sipontren-emulator`.
 
-**Batas aman:** perubahan ini hanya konfigurasi source code pada branch `perbaikan-keamanan`. Belum ada deploy Hosting/Functions/Rules, belum ada pembuatan akun Auth, belum ada secret, dan belum ada data uji yang ditulis ke Firebase. Jangan jalankan perintah deploy tanpa memilih project `staging` secara eksplisit. Project produksi `sipontren-46475` tidak ditambahkan sebagai alias CLI.
+## Larangan keselamatan
+
+- Jangan pernah mengubah project produksi `sipontren-46475`, data, Rules, atau konfigurasi Firebase produksi.
+- Jangan mengaktifkan Cloud Functions, Cloud Run, atau layanan yang meminta penautan billing.
+- Jangan menjalankan deploy sebelum ada persetujuan eksplisit dan pastikan project target `sipontren-staging`.
+- Jangan menyimpan PIN mentah, file service-account, private key, atau secret di repository.
+- Jangan mengaktifkan cloud writes pada `index.html` atau skema monolitik lama.
+- Jangan menganggap portal siap produksi hanya karena halaman login terbuka. Migrasi data, backup, rekonsiliasi pembayaran, audit, dan uji isolasi lintas akun adalah pekerjaan terpisah yang memerlukan persetujuan baru.
