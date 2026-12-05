@@ -22,11 +22,13 @@ Email sintetis bukan sarana otorisasi. Otorisasi sebenarnya berasal dari Firebas
 ## Status implementasi
 
 - `wali-online.html` menggunakan Firebase Auth Email/Password langsung; tidak lagi memanggil callable Function untuk login wali.\n- `guru-online.html` menyediakan login kode guru + PIN dan formulir pencatatan absensi ke jalur per-santri, memakai Firebase Auth + RTDB langsung.
+- Konfigurasi Firebase Hosting diarahkan ke folder `hosting/` yang hanya berisi halaman portal staging; salinan portal diperiksa CI agar sama dengan sumber HTML yang ditinjau.
 - PIN pada form wali dibatasi 6–12 digit.
 - Draft RTDB Rules menggunakan UID mapping untuk pembacaan data wali.
 - Test emulator memiliki kasus penolakan UID yang tidak dipetakan.
 - Rules tetap berstatus draft; belum dipublikasikan ke project staging atau produksi.
-- Akun staging, data uji, App Check, dan Hosting belum dikonfigurasi atau dideploy.
+- Konfigurasi Hosting dan halaman portal staging sudah disiapkan di branch; belum ada deploy Hosting.
+- Akun staging, data uji, dan App Check belum dikonfigurasi atau dideploy.
 - Portal guru dan alat provisioning guru sudah ditambahkan ke source; alur tetap berstatus draft sampai CI, uji emulator, dan uji staging aktual lulus.
 - Aplikasi utama tetap offline/local; cloud writes tetap nonaktif.
 
@@ -63,7 +65,7 @@ Alat `functions/provision-staging-teachers.js` membuat akun Email/Password guru,
 4. Aktifkan provider Email/Password pada Authentication project staging saja.
 5. Daftarkan domain staging pada Authentication dan App Check; App Check dapat diaktifkan setelah konfigurasi web siap.
 6. Siapkan satu akun uji dan satu santri dummy (bukan data nyata), lalu uji login, logout, akses profil, listener absensi, serta akses lintas akun yang harus ditolak.
-7. Baru setelah hasil uji lulus dan ada persetujuan eksplisit, lakukan deploy ke staging. Tidak ada deploy produksi sebagai bagian dari tahap ini.
+7. Setelah hasil uji lulus dan ada persetujuan eksplisit, deploy Hosting dan RTDB Rules ke project staging saja. Pastikan perintah deploy menyebut project staging secara eksplisit. Tidak ada deploy produksi sebagai bagian dari tahap ini.
 
 ## Project staging
 
