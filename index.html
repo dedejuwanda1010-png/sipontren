@@ -3565,7 +3565,7 @@
            type === 'rombel' ? String(st.kelas || '').trim() :
            String(st.pondokKelas || '').trim()) === value
         ).length;
-        return `<button type="button" onclick="selectAdminClass('${type}', ${JSON.stringify(value)})"
+        return `<button type="button" onclick="selectAdminClass('${type}', decodeURIComponent('${encodeURIComponent(value)}'))"
           class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-[11px] font-extrabold cursor-pointer">
           ${escapeHtml(prefix)} ${escapeHtml(value)} <span class="ml-1 opacity-70">(${count})</span>
         </button>`;
@@ -5600,7 +5600,7 @@
         if (assignedClasses.length > 0) {
           quickBar.innerHTML = `<span class="w-full text-[11px] font-bold text-slate-500 mr-1">Pilih kelas ampuan:</span>` +
             assignedClasses.map(cls => `
-              <button type="button" onclick="selectGuruQuickClass(${JSON.stringify(cls)})"
+              <button type="button" onclick="selectGuruQuickClass(decodeURIComponent('${encodeURIComponent(cls)}'))"
                 class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold cursor-pointer">
                 ${escapeHtml(cls)}
               </button>
