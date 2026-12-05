@@ -4340,20 +4340,31 @@
     }
 
     function openPpdbStatusCheckModal() {
-      const regOrWa = prompt('Masukkan Nomor Registrasi PPDB (contoh: PPDB-2026-001) atau Nama Calon Santri:');
-      if (!regOrWa) return;
-      const q = regOrWa.trim().toLowerCase();
-      const found = (appState.ppdbApplicants || []).find(
-        a => a.regNo.toLowerCase() === q || a.name.toLowerCase().includes(q)
+      const regInput = prompt('Masukkan Nomor Registrasi PPDB (contoh: PPDB-2026-001):');
+      if (!regInput) return;
+      const phoneInput = prompt('Masukkan nomor WhatsApp orang tua/wali yang digunakan saat mendaftar:');
+      if (!phoneInput) return;
+
+      const normalizePhone = value => String(value || '').replace(/\\D/g, '').replace(/^0+/, '');
+      const regNo = String(regInput).trim().toUpperCase();
+      const phone = normalizePhone(phoneInput);
+      const found = (appState.ppdbApplicants || []).find(a =>
+        String(a.regNo || '').trim().toUpperCase() === regNo &&
+        phone.length >= 8 &&
+        normalizePhone(a.waliWa) === phone
       );
+
       if (!found) {
-        showToast('Data pendaftar tidak ditemukan. Periksa kembali Nomor Registrasi Anda.', 'warning');
+        showToast('Data tidak ditemukan. Periksa nomor registrasi dan WhatsApp yang digunakan saat mendaftar.', 'warning');
         return;
       }
-      if (found.status === 'Diterima / Santri Aktif' && found.assignedNis) {
-        showToast(`SELAMAT! ${found.name} DITERIMA. NIS: ${found.assignedNis} | PIN Wali: ${found.assignedPin}`);
+
+      // Never disclose NIS, PIN wali, or internal admin notes in the public status lookup.
+      const status = String(found.status || 'Menunggu Verifikasi');
+      if (status === 'Diterima / Santri Aktif') {
+        showToast('Alhamdulillah, pendaftaran dinyatakan DITERIMA. Silakan hubungi panitia melalui kanal resmi untuk informasi selanjutnya.');
       } else {
-        showToast(`Status ${found.name} (${found.regNo}): ${found.status}${found.adminNote ? ' — ' + found.adminNote : ''}`, 'warning');
+        showToast(`Status pendaftaran ${found.regNo}: ${status}. Untuk informasi lebih lanjut, silakan hubungi panitia PPDB.`, 'warning');
       }
     }
 
