@@ -43,3 +43,24 @@ The backend issues only the `guardian` custom claim. The client cannot choose UI
 ## Safety boundary
 
 This scaffold does not modify Firebase production data, Authentication accounts, active Rules, or deployment. Do not turn on the existing monolithic cloud sync: it reads the entire `/sipontren_v45_data` root and is incompatible with role-scoped access. The current cloud-write flag must remain disabled until the new schema and client integration are complete.
+
+## Standalone guardian portal preview
+
+The branch now contains `wali-online.html`, a separate, minimal guardian portal. It signs in through the callable `guardianSignIn`, then reads only:
+
+- `/students/{nis}/profile`
+- `/students/{nis}/attendance`
+
+The Rules draft grants the linked guardian read access to the attendance child path. The portal renders records using DOM text nodes rather than interpolating database values into HTML.
+
+### Required before this page can log in
+
+- Deploy the Functions code to an approved staging/production Firebase project.
+- Configure the Functions secret `RATE_LIMIT_KEY_SECRET`.
+- Register the portal domain in Firebase App Check and replace `REPLACE_WITH_RECAPTCHA_V3_SITE_KEY` with its reCAPTCHA v3 site key.
+- Enable Firebase Authentication custom-token sign-in.
+- Provision Auth UID, salted PIN hash and guardian-to-NIS mapping in server-only records.
+- Populate the scoped profile and attendance nodes. Existing monolithic `sipontren_v45_data` records are not automatically visible at these paths.
+- Deploy reviewed Rules that include the per-student attendance read rule.
+
+The standalone page is intentionally not linked from the live app and cannot authenticate until these prerequisites are completed. It is a preview implementation, not a live service. Do not deploy it against production until the owner approves the Firebase changes and the migration has been rehearsed on a backup.
