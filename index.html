@@ -919,6 +919,18 @@
           </button>
         </div>
       </div>
+      <div id="admin-class-browser" class="px-5 py-4 border-b border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800">Telusuri Kelas</h3>
+            <p class="text-[11px] text-slate-500">Pilih jenjang atau kelas pondok untuk menampilkan santri pada kelompok tersebut.</p>
+          </div>
+          <button type="button" onclick="clearAdminClassBrowser()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer">Tampilkan Semua</button>
+        </div>
+        <div id="admin-class-browser-formal" class="flex flex-wrap gap-2"></div>
+        <div id="admin-class-browser-pondok" class="flex flex-wrap gap-2"></div>
+        <p id="admin-class-browser-status" class="text-[11px] font-bold text-emerald-800" aria-live="polite">Semua kelas ditampilkan.</p>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
@@ -3385,6 +3397,7 @@
       if (statSantriEl) statSantriEl.textContent = appState.students.length;
       if (statSekolahEl) statSekolahEl.textContent = appState.attendanceLogs.filter(a => a.mode === 'sekolah').length;
       if (statPondokEl) statPondokEl.textContent = appState.attendanceLogs.filter(a => a.mode === 'pondok' || a.mode === 'mapel').length;
+      renderAdminClassBrowser();
       updateFinanceKpiCards();
 
       const lblSekolah = document.getElementById('lbl-deadline-sekolah');
@@ -3515,16 +3528,22 @@
     function getFilteredStudentsForAdmin() {
       const query = (document.getElementById('search-santri-input')?.value || '').toLowerCase().trim();
       const kelasFilter = (document.getElementById('filter-santri-kelas')?.value || 'all').toLowerCase().trim();
+      const browser = document.getElementById('admin-class-browser');
+      const browserType = browser?.dataset.filterType || '';
+      const browserValue = browser?.dataset.filterValue || '';
       return appState.students.filter(s => {
         const matchQuery = !query ||
-          s.nis.toLowerCase().includes(query) ||
-          s.name.toLowerCase().includes(query) ||
+          String(s.nis || '').toLowerCase().includes(query) ||
+          String(s.name || '').toLowerCase().includes(query) ||
           String(s.kelas || '').toLowerCase().includes(query) ||
           String(s.jenjang || '').toLowerCase().includes(query) ||
           String(s.pondokKelas || '').toLowerCase().includes(query) ||
           String(s.kamar || '').toLowerCase().includes(query);
 
         if (!matchQuery) return false;
+        if (browserType === 'jenjang') return String(s.jenjang || '').trim() === browserValue;
+        if (browserType === 'rombel') return String(s.kelas || '').trim() === browserValue;
+        if (browserType === 'pondok') return String(s.pondokKelas || '').trim() === browserValue;
         if (kelasFilter === 'all') return true;
 
         if (kelasFilter.includes('pondok') || kelasFilter.includes('non-mukim')) {
@@ -3534,6 +3553,57 @@
         const formalStr = String(s.jenjang || '').toLowerCase().trim();
         return formalStr === kelasFilter || formalStr.startsWith(kelasFilter + ' ');
       });
+    }
+
+    function renderAdminClassBrowser() {
+      const formalEl = document.getElementById('admin-class-browser-formal');
+      const pondokEl = document.getElementById('admin-class-browser-pondok');
+      if (!formalEl || !pondokEl) return;
+      const makeButtons = (values, type, prefix) => values.map(value => {
+        const count = appState.students.filter(st =>
+          (type === 'jenjang' ? String(st.jenjang || '').trim() :
+           type === 'rombel' ? String(st.kelas || '').trim() :
+           String(st.pondokKelas || '').trim()) === value
+        ).length;
+        return `<button type="button" onclick="selectAdminClass('${type}', ${JSON.stringify(value)})"
+          class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-[11px] font-extrabold cursor-pointer">
+          ${escapeHtml(prefix)} ${escapeHtml(value)} <span class="ml-1 opacity-70">(${count})</span>
+        </button>`;
+      }).join('');
+      const jenjang = [...new Set(appState.students.map(st => String(st.jenjang || '').trim()).filter(Boolean))].sort();
+      const rombel = [...new Set(appState.students.map(st => String(st.kelas || '').trim()).filter(Boolean))].sort();
+      const pondok = [...new Set(appState.students.map(st => String(st.pondokKelas || '').trim()).filter(Boolean))].sort();
+      formalEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">Jenjang formal</span>` +
+        makeButtons(jenjang, 'jenjang', 'Jenjang') +
+        `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500 mt-1">Rombongan belajar</span>` +
+        makeButtons(rombel, 'rombel', 'Rombel');
+      pondokEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">Kelas pondok</span>` +
+        makeButtons(pondok, 'pondok', 'Pondok');
+    }
+
+    function selectAdminClass(type, value) {
+      const browser = document.getElementById('admin-class-browser');
+      if (!browser || !['jenjang', 'rombel', 'pondok'].includes(type)) return;
+      browser.dataset.filterType = type;
+      browser.dataset.filterValue = value;
+      const status = document.getElementById('admin-class-browser-status');
+      if (status) status.textContent = `Filter aktif: ${type === 'jenjang' ? 'Jenjang' : type === 'rombel' ? 'Rombel' : 'Kelas pondok'} — ${value}`;
+      const select = document.getElementById('filter-santri-kelas');
+      if (select) select.value = 'all';
+      renderStudentsTable();
+    }
+
+    function clearAdminClassBrowser() {
+      const browser = document.getElementById('admin-class-browser');
+      if (browser) {
+        delete browser.dataset.filterType;
+        delete browser.dataset.filterValue;
+      }
+      const status = document.getElementById('admin-class-browser-status');
+      if (status) status.textContent = 'Semua kelas ditampilkan.';
+      const select = document.getElementById('filter-santri-kelas');
+      if (select) select.value = 'all';
+      renderStudentsTable();
     }
 
     function renderStudentsTable() {
@@ -5527,16 +5597,16 @@
       const assignedClasses = getTeacherAssignedClasses(teacher);
       const quickBar = document.getElementById('guru-quick-classes-bar');
       if (quickBar) {
-        if (assignedClasses.length > 1) {
-          quickBar.innerHTML = `<span class="text-[11px] font-bold text-slate-500 mr-1">Pilih Cepat Kelas Ampuan:</span>` +
+        if (assignedClasses.length > 0) {
+          quickBar.innerHTML = `<span class="w-full text-[11px] font-bold text-slate-500 mr-1">Pilih kelas ampuan:</span>` +
             assignedClasses.map(cls => `
-              <button type="button" onclick="selectGuruQuickClass('${cls.replace(/'/g, "\\'")}')"
+              <button type="button" onclick="selectGuruQuickClass(${JSON.stringify(cls)})"
                 class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold cursor-pointer">
-                ${cls}
+                ${escapeHtml(cls)}
               </button>
             `).join('');
         } else {
-          quickBar.innerHTML = '';
+          quickBar.innerHTML = '<span class="text-[11px] text-rose-700 font-bold">Belum ada kelas ampuan yang terdaftar.</span>';
         }
       }
 
@@ -5565,19 +5635,17 @@
       const searchQ = (document.getElementById('guru-search-student')?.value || '').toLowerCase().trim();
       const sessionCat = document.getElementById('guru-session-category')?.value || 'mapel';
 
-      let list = appState.students;
-      if (kelasFilter) {
-        const matched = list.filter(s => {
-          const pondokMatch = String(s.pondokKelas || '').toLowerCase().includes(kelasFilter);
-          const formalMatch = String(s.jenjang || '').toLowerCase().includes(kelasFilter) ||
-                              String(s.kelas || '').toLowerCase().includes(kelasFilter);
-          if (sessionCat === 'pondok' || kelasFilter.includes('pondok')) {
-            return pondokMatch || formalMatch;
-          }
-          return formalMatch || pondokMatch;
-        });
-        if (matched.length > 0) list = matched;
-      }
+      const teacher = appState.teachers.find(t => t.code === loggedGuruCode);
+      const assignedClasses = getTeacherAssignedClasses(teacher);
+      const isAssignedClass = assignedClasses.some(value => value.toLowerCase() === kelasFilter);
+      if (!kelasFilter || !isAssignedClass) return [];
+      let list = appState.students.filter(s => {
+        if (sessionCat === 'pondok' || kelasFilter.includes('pondok')) {
+          return String(s.pondokKelas || '').trim().toLowerCase() === kelasFilter;
+        }
+        return String(s.jenjang || '').trim().toLowerCase() === kelasFilter ||
+               String(s.kelas || '').trim().toLowerCase() === kelasFilter;
+      });
       if (searchQ) {
         list = list.filter(s => s.name.toLowerCase().includes(searchQ) || s.nis.toLowerCase().includes(searchQ));
       }
