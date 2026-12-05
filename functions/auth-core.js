@@ -11,6 +11,14 @@ function validNis(value) {
   return /^[-A-Za-z0-9]{3,32}$/.test(normalizeNis(value));
 }
 
+function normalizeTeacherCode(value) {
+  return typeof value === "string" ? value.trim().toUpperCase() : "";
+}
+
+function validTeacherCode(value) {
+  return /^[A-Z0-9-]{2,20}$/.test(normalizeTeacherCode(value));
+}
+
 function validPin(value) {
   return typeof value === "string" && /^\d{4,12}$/.test(value);
 }
@@ -62,6 +70,8 @@ module.exports = {
   MAX_FAILURES,
   normalizeNis,
   validNis,
+  normalizeTeacherCode,
+  validTeacherCode,
   validPin,
   safeEqualHex,
   derivePinHash,
