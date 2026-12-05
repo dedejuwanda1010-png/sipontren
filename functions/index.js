@@ -78,7 +78,7 @@ exports.guardianSignIn = onCall(
         role: "guardian"
       });
       await limitRef.remove();
-      return { token: customToken };
+      return { token: customToken, nis };
     } catch (error) {
       if (error instanceof HttpsError) throw error;
       console.error("guardianSignIn failed", error);
