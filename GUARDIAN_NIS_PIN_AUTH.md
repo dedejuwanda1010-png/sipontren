@@ -32,7 +32,7 @@ The backend issues only the `guardian` custom claim. The client cannot choose UI
 
 ## Required integration before launch
 
-1. Enable Firebase Authentication in the approved project and add the web App Check provider to the app.
+1. Configure the managed secret `RATE_LIMIT_KEY_SECRET` for the Functions runtime (use a long random value), then enable Firebase Authentication in the approved project and add the web App Check provider to the app.
 2. Provision guardian Auth UIDs, salted scrypt hashes, and UID-to-NIS authorization mappings from a trusted admin-only process. Do not import existing plaintext PINs directly.
 3. Add Firebase Auth compat SDK to the browser and call the function, then `signInWithCustomToken(token)`.
 4. Replace client-side `appState.students` NIS/PIN lookup and whole-root sync with the authenticated scoped portal.
