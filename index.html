@@ -3532,53 +3532,50 @@
       tbody.innerHTML = filtered.map(st => {
         const meta = getCategoryMeta(st.category, st.customMonthlyFee);
         const photoAvatar = st.photoData
-          ? `<img src="${st.photoData}" alt="${st.name}" class="w-9 h-11 rounded-lg object-cover border border-emerald-300 shrink-0" />`
+          ? `<img src="${escapeHtml(st.photoData)}" alt="${escapeHtml(st.name)}" class="w-9 h-11 rounded-lg object-cover border border-emerald-300 shrink-0" />`
           : `<div class="w-9 h-11 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center font-extrabold text-[10px] shrink-0">3x4</div>`;
         return `
         <tr class="hover:bg-slate-50 transition">
-          <td class="py-3 px-4 font-mono font-bold text-emerald-900">${st.nis}</td>
+          <td class="py-3 px-4 font-mono font-bold text-emerald-900">${escapeHtml(st.nis)}</td>
           <td class="py-3 px-4 font-bold text-slate-900">
             <div class="flex items-center gap-2.5">
               ${photoAvatar}
-              <span>${st.name}</span>
+              <span>${escapeHtml(st.name)}</span>
             </div>
           </td>
           <td class="py-3 px-4 space-y-1">
             <div>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">🏫 ${st.jenjang}</span>
-              <span class="text-slate-600 ml-1">${st.kelas || ''}</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">🏫 ${escapeHtml(st.jenjang)}</span>
+              <span class="text-slate-600 ml-1">${escapeHtml(st.kelas || '')}</span>
             </div>
             <div>
-              <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-950 border border-amber-200 font-bold text-[11px]">🕌 ${st.pondokKelas || 'Kelas 1 Pondok'}</span>
-              ${st.kamar ? `<span class="text-slate-500 ml-1 text-[11px]">(${st.kamar})</span>` : ''}
+              <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-950 border border-amber-200 font-bold text-[11px]">🕌 ${escapeHtml(st.pondokKelas || 'Kelas 1 Pondok')}</span>
+              ${st.kamar ? `<span class="text-slate-500 ml-1 text-[11px]">(${escapeHtml(st.kamar)})</span>` : ''}
             </div>
           </td>
           <td class="py-3 px-4">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${meta.badgeClass}">${meta.shortLabel}</span>
           </td>
           <td class="py-3 px-4">
-            <div class="font-semibold text-slate-800">${st.waliName}</div>
-            <div class="text-[11px] text-slate-500">${st.waliWa}</div>
-          </td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-mono font-bold">${st.pin}</span>
+            <div class="font-semibold text-slate-800">${escapeHtml(st.waliName)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(st.waliWa)}</div>
           </td>
           <td class="py-3 px-4 text-right">
             <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-              <button type="button" onclick="openQrCardModal('${st.nis}')"
+              <button type="button" onclick="openQrCardModal('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
                 Kartu QR
               </button>
-              <button type="button" onclick="sendParentPortalWa('${st.nis}')"
+              <button type="button" onclick="sendParentPortalWa('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
                 WA Portal Wali
               </button>
-              <button type="button" onclick="openStudentModal('${st.nis}')"
+              <button type="button" onclick="openStudentModal('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold inline-flex items-center gap-1 cursor-pointer" title="Edit Data Santri">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 <span>Edit</span>
               </button>
-              <button type="button" onclick="requestDeleteStudent('${st.nis}')"
+              <button type="button" onclick="requestDeleteStudent('${escapeHtml(st.nis)}')"
                 class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-extrabold inline-flex items-center gap-1 cursor-pointer" title="Hapus Data Santri">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 <span>Hapus</span>
@@ -4863,18 +4860,18 @@
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 text-slate-600">${log.date} • <strong class="text-slate-900">${log.time}</strong></td>
-            <td class="py-2.5 px-4 font-bold text-slate-900">${log.studentName} <span class="text-slate-400 font-normal">(${log.nis})</span></td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(log.date)} • <strong class="text-slate-900">${escapeHtml(log.time)}</strong></td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(log.studentName)} <span class="text-slate-400 font-normal">(${escapeHtml(log.nis)})</span></td>
             <td class="py-2.5 px-4">
-              <div class="font-bold text-slate-800">${modeLabel}</div>
-              ${log.teacherName ? `<div class="text-[11px] text-teal-800 font-semibold">Pengajar: ${log.teacherName}</div>` : ''}
-              ${log.topic ? `<div class="text-[11px] text-slate-500">Materi: ${log.topic}</div>` : ''}
+              <div class="font-bold text-slate-800">${escapeHtml(modeLabel)}</div>
+              ${log.teacherName ? `<div class="text-[11px] text-teal-800 font-semibold">Pengajar: ${escapeHtml(log.teacherName)}</div>` : ''}
+              ${log.topic ? `<div class="text-[11px] text-slate-500">Materi: ${escapeHtml(log.topic)}</div>` : ''}
             </td>
             <td class="py-2.5 px-4">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}">${log.status}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}">${escapeHtml(log.status)}</span>
             </td>
             <td class="py-2.5 px-4 text-right">
-              <button type="button" onclick="deleteAttendanceLog('${log.id}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
+              <button type="button" onclick="deleteAttendanceLog('${escapeHtml(log.id)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>
             </td>
           </tr>
         `;
@@ -7445,17 +7442,17 @@
           listEl.innerHTML = pendingList.map(q => `
             <div class="p-3 rounded-2xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="font-extrabold text-slate-900">${q.studentName} <span class="font-mono text-slate-400 font-normal">(${q.nis})</span></div>
-                <div class="text-slate-600">Bulan: <strong>${q.month}</strong> • Nominal: <strong class="text-emerald-700">${formatRupiah(q.amount)}</strong></div>
-                ${q.selectedSummary ? `<div class="text-[11px] text-amber-900 font-semibold">Rincian: ${q.selectedSummary}</div>` : ''}
-                <div class="text-[11px] text-slate-500">Pengirim: ${q.senderNote} • Waktu: ${q.submittedAt}</div>
+                <div class="font-extrabold text-slate-900">${escapeHtml(q.studentName)} <span class="font-mono text-slate-400 font-normal">(${escapeHtml(q.nis)})</span></div>
+                <div class="text-slate-600">Bulan: <strong>${escapeHtml(q.month)}</strong> • Nominal: <strong class="text-emerald-700">${formatRupiah(q.amount)}</strong></div>
+                ${q.selectedSummary ? `<div class="text-[11px] text-amber-900 font-semibold">Rincian: ${escapeHtml(q.selectedSummary)}</div>` : ''}
+                <div class="text-[11px] text-slate-500">Pengirim: ${escapeHtml(q.senderNote)} • Waktu: ${escapeHtml(q.submittedAt)}</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="approvePendingQris('${q.id}')"
+                <button type="button" onclick="approvePendingQris('${escapeHtml(q.id)}')"
                   class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
                   ✓ Setujui & Lunaskan
                 </button>
-                <button type="button" onclick="rejectPendingQris('${q.id}')"
+                <button type="button" onclick="rejectPendingQris('${escapeHtml(q.id)}')"
                   class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">
                   Tolak
                 </button>
@@ -7476,7 +7473,7 @@
             wBox.classList.remove('hidden');
             wList.innerHTML = waliPending.map(q => `
               <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200">
-                <span>Bulan <strong>${q.month}</strong> (${q.selectedSummary || q.senderNote}) • ${q.submittedAt}</span>
+                <span>Bulan <strong>${escapeHtml(q.month)}</strong> (${q.selectedSummary || q.senderNote}) • ${escapeHtml(q.submittedAt)}</span>
                 <strong class="text-emerald-800">${formatRupiah(q.amount)} (Menunggu ACC)</strong>
               </div>
             `).join('');
