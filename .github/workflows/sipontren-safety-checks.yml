@@ -31,7 +31,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           python3 tests/check-inline-js.py
-          node --check functions/provision-staging-guardians.js\n          node --check functions/provision-staging-teachers.js
+          node --check functions/provision-staging-guardians.js
+          node --check functions/provision-staging-teachers.js
 
       - name: Run local unit and negative-boundary tests
         run: node --test tests/role-data-contract.test.js tests/local-role-adapter.test.js tests/security-boundary-negative.test.js tests/guardian-auth-core.test.js tests/attendance-core.test.js
