@@ -1,0 +1,14 @@
+{
+  "name": "sipontren-security-emulator-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated Firebase Realtime Database Rules emulator tests for SIPONTREN",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only database --project demo-sipontren-emulator \"node --test tests/firebase-rules.emulator.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
