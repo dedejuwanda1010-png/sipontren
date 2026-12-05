@@ -30,9 +30,22 @@ Email sintetis bukan sarana otorisasi. Otorisasi sebenarnya berasal dari Firebas
 - Portal guru dan provisioning akun belum dinyatakan selesai.
 - Aplikasi utama tetap offline/local; cloud writes tetap nonaktif.
 
+## Provisioning akun wali staging (alat lokal)
+
+Alat `functions/provision-staging-guardians.js` membuat akun Firebase Auth Email/Password dan mapping UID wali ke NIS. Contoh format input dummy tersedia di `functions/guardian-provisioning.example.json`.
+
+- Jalankan dari komputer pengelola dengan Node.js dan dependensi Admin SDK pada `functions/package.json` telah terpasang.
+- Simpan service-account JSON project staging di luar repository, lalu atur `GOOGLE_APPLICATION_CREDENTIALS` ke lokasi file tersebut.
+- Buat file input lokal berisi NIS dan PIN dummy 6–12 angka. Jangan gunakan PIN nyata saat pengujian awal.
+- Jalankan dry-run terlebih dahulu: `node functions/provision-staging-guardians.js path/input-lokal.json`.
+- Periksa project ID, NIS, dan status akun. Hanya setelah pemeriksaan manual, tambahkan `--apply` untuk menulis ke project staging.
+- File input berisi PIN mentah sementara; simpan lokal dengan akses terbatas dan hapus secara aman setelah provisioning. Jangan unggah file input atau service-account key ke Git/chat.
+
+Alat ini menolak service-account key yang project_id-nya bukan `sipontren-staging`. Ia tidak mengubah project produksi.
+
 ## Tahapan uji aman berikutnya
 
-1. Selesaikan alat provisioning lokal untuk akun wali/guru dan mapping tepercaya.
+1. Selesaikan provisioning akun guru dan mapping penugasan tepercaya.
 2. Selesaikan portal guru tanpa Cloud Functions dan aturan write absensi yang membatasi guru ke kelas/mapel yang benar.
 3. Jalankan seluruh unit test dan Firebase Rules Emulator; pastikan wali A tidak dapat membaca NIS B dan guru tidak dapat menulis absensi di luar penugasannya.
 4. Aktifkan provider Email/Password pada Authentication project staging saja.
