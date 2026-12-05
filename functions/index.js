@@ -212,6 +212,7 @@ exports.recordStudentAttendance = onCall(
         id: attendance.requestId,
         requestId: attendance.requestId,
         nis: attendance.nis,
+        teacherUid: uid,
         studentName: typeof student.name === "string" ? student.name : "",
         mode: attendance.mode,
         kelas: attendance.kelas,
