@@ -4,3 +4,4 @@ node_modules/
 firestore-debug.log
 database-debug.log
 *.log
+\n# Local-only credentials and provisioning inputs\n*service-account*.json\n*firebase-adminsdk*.json\nfunctions/*provisioning.local*.json\nfunctions/*credentials*.local*.json\n
