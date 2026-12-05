@@ -3558,25 +3558,35 @@
     function renderAdminClassBrowser() {
       const formalEl = document.getElementById('admin-class-browser-formal');
       const pondokEl = document.getElementById('admin-class-browser-pondok');
-      if (!formalEl || !pondokEl) return;
+      const browser = document.getElementById('admin-class-browser');
+      if (!formalEl || !pondokEl || !browser) return;
       const makeButtons = (values, type, prefix) => values.map(value => {
         const count = appState.students.filter(st =>
           (type === 'jenjang' ? String(st.jenjang || '').trim() :
            type === 'rombel' ? String(st.kelas || '').trim() :
-           String(st.pondokKelas || '').trim()) === value
+           String(st.pondokKelas || '').trim()) === value &&
+          (type !== 'rombel' || !browser.dataset.selectedJenjang ||
+           String(st.jenjang || '').trim() === browser.dataset.selectedJenjang)
         ).length;
         return `<button type="button" onclick="selectAdminClass('${type}', decodeURIComponent('${encodeURIComponent(value).replace(/'/g, '%27')}'))"
           class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-[11px] font-extrabold cursor-pointer">
           ${escapeHtml(prefix)} ${escapeHtml(value)} <span class="ml-1 opacity-70">(${count})</span>
         </button>`;
       }).join('');
-      const jenjang = [...new Set(appState.students.map(st => String(st.jenjang || '').trim()).filter(Boolean))].sort();
-      const rombel = [...new Set(appState.students.map(st => String(st.kelas || '').trim()).filter(Boolean))].sort();
+      const selectedJenjang = browser.dataset.selectedJenjang || '';
+      if (selectedJenjang) {
+        const rombel = [...new Set(appState.students
+          .filter(st => String(st.jenjang || '').trim() === selectedJenjang)
+          .map(st => String(st.kelas || '').trim()).filter(Boolean))].sort();
+        formalEl.innerHTML = `<button type="button" onclick="backAdminClassBrowser()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer">← Kembali ke jenjang</button>
+          <span class="w-full text-[11px] font-extrabold text-emerald-900">Jenjang dipilih: ${escapeHtml(selectedJenjang)} — pilih rombel</span>` +
+          makeButtons(rombel, 'rombel', 'Rombel');
+      } else {
+        const jenjang = [...new Set(appState.students.map(st => String(st.jenjang || '').trim()).filter(Boolean))].sort();
+        formalEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">1. Pilih jenjang formal</span>` +
+          makeButtons(jenjang, 'jenjang', 'Jenjang');
+      }
       const pondok = [...new Set(appState.students.map(st => String(st.pondokKelas || '').trim()).filter(Boolean))].sort();
-      formalEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">Jenjang formal</span>` +
-        makeButtons(jenjang, 'jenjang', 'Jenjang') +
-        `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500 mt-1">Rombongan belajar</span>` +
-        makeButtons(rombel, 'rombel', 'Rombel');
       pondokEl.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase text-slate-500">Kelas pondok</span>` +
         makeButtons(pondok, 'pondok', 'Pondok');
     }
@@ -3584,12 +3594,26 @@
     function selectAdminClass(type, value) {
       const browser = document.getElementById('admin-class-browser');
       if (!browser || !['jenjang', 'rombel', 'pondok'].includes(type)) return;
+      if (type === 'jenjang') browser.dataset.selectedJenjang = value;
       browser.dataset.filterType = type;
       browser.dataset.filterValue = value;
       const status = document.getElementById('admin-class-browser-status');
       if (status) status.textContent = `Filter aktif: ${type === 'jenjang' ? 'Jenjang' : type === 'rombel' ? 'Rombel' : 'Kelas pondok'} — ${value}`;
       const select = document.getElementById('filter-santri-kelas');
       if (select) select.value = 'all';
+      renderAdminClassBrowser();
+      renderStudentsTable();
+    }
+
+    function backAdminClassBrowser() {
+      const browser = document.getElementById('admin-class-browser');
+      if (!browser) return;
+      delete browser.dataset.selectedJenjang;
+      browser.dataset.filterType = '';
+      browser.dataset.filterValue = '';
+      const status = document.getElementById('admin-class-browser-status');
+      if (status) status.textContent = 'Pilih jenjang formal atau kelas pondok.';
+      renderAdminClassBrowser();
       renderStudentsTable();
     }
 
@@ -3598,11 +3622,13 @@
       if (browser) {
         delete browser.dataset.filterType;
         delete browser.dataset.filterValue;
+        delete browser.dataset.selectedJenjang;
       }
       const status = document.getElementById('admin-class-browser-status');
       if (status) status.textContent = 'Semua kelas ditampilkan.';
       const select = document.getElementById('filter-santri-kelas');
       if (select) select.value = 'all';
+      renderAdminClassBrowser();
       renderStudentsTable();
     }
 
