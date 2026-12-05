@@ -71,3 +71,15 @@ Important: these checks improve client-side workflow integrity but are not serve
 - The review modal now rejects applicant IDs that do not match the app-generated `ppdb-<digits>` format before rendering its inline actions.
 
 Scope limitation: this hardens the PPDB rendering paths reviewed here; it is not a complete XSS audit of every template in this large single-file application. Other dynamic `innerHTML` renderers still require review and safe encoding. Client-side encoding also does not replace Firebase authorization.
+
+## Additional santri, attendance and QRIS output hardening
+
+- Escaped dynamic text values in the admin student list, attendance log table, and pending QRIS queue.
+- Removed the student/guardian PIN column from the general student list. Staff should use a controlled credential-reset or delivery flow rather than exposing PINs in a broad table.
+- Escaped the guardian-facing QRIS pending summary as well.
+- The Wali dashboard's student identity fields are assigned with `textContent` rather than interpolated into HTML.
+
+Remaining caveats:
+- This is still a partial XSS hardening pass. Other renderers and inline event-handler parameters need a full review.
+- Escaping HTML does not validate URL schemes or safely serialize arbitrary values into JavaScript event-handler contexts. Identifiers used by inline handlers should be constrained to their expected formats or moved to event listeners/data attributes in a future refactor.
+- Photo/document data remains stored in the monolithic client-side state. Restricting visibility in the UI does not prevent anyone with database read access from retrieving it.
