@@ -156,11 +156,6 @@
     $('pin').value = '';
   });
 
-  auth.onAuthStateChanged(async user => {
-    if (!user) return;
-    // A refreshed session has no client-supplied NIS; ask the guardian to sign in again.
-    if (!activeNis) await auth.signOut();
-  });
 })();
 </script>
 </body>
