@@ -368,3 +368,23 @@ A source-level inventory of `index.html` was performed on branch `perbaikan-keam
 ### Validation limits
 
 This inventory was produced by static source inspection of the current `index.html`. No browser automation, live user-flow test, Firebase Emulator test, Rules deployment, data migration, or production operation was performed in this step.
+
+
+## Isolated role data projection contract (2026-12-06)
+
+Added two standalone files on `perbaikan-keamanan`:
+
+- `role-data-contract.js`: pure allowlist projection helpers for guardian student profile, teacher profile, guardian permits, guardian payments, published announcements, and public PPDB status.
+- `tests/role-data-contract.test.js`: Node built-in test coverage for field minimization, exclusion of PIN/contact/photo/document fields, invalid input handling, and non-mutation of source objects.
+
+### Safety boundary
+
+These helpers are a data-minimization layer only. They do not authenticate a user, determine whether a UID owns a student record, enforce teacher assignments, authorize reads/writes, or replace Firebase Rules / trusted server endpoints. They must only be called after data has already been retrieved from a server-enforced role-scoped source. Do not treat a client-side projection as an access-control mechanism.
+
+The module is intentionally not imported by `index.html` yet. Integrating it into the current monolithic app before the server-side data scope exists could create a false sense of security while the browser still receives the full dataset. It is isolated for unit testing and review first.
+
+### Validation performed
+
+Ran `node --test` against the module and its test file in a local temporary workspace. Result: 5 tests passed, 0 failed. The first test run exposed that teacher class assignments may be primitive arrays; the projection helper was updated to preserve arrays containing only primitive values, and the full test suite passed on rerun.
+
+This is a unit test of the isolated projection contract only. It is not a browser integration test, Firebase Emulator test, authorization test, or proof that the production app no longer exposes sensitive fields. No `index.html` behavior, Firebase configuration, Rules, production data, or deployment was changed in this step.
