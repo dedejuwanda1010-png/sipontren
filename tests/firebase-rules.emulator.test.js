@@ -182,7 +182,7 @@ test('assigned teacher can create a new attendance record only for matching stud
   const db = testEnv.authenticatedContext('guru-a', { role: 'teacher' }).database();
   const record = {
     id: 'ATT-WRITE-001', requestId: 'ATT-WRITE-001', nis: 'NIS-A',
-    teacherUid: 'guru-a', teacherCode: 'GR01', studentName: 'Santri A',
+    teacherUid: 'guru-a', teacherCode: 'GR01',
     mode: 'mapel', kelas: 'VII-A', mapel: 'IPA', topic: 'Bab 1',
     teacherName: 'Guru A', isoDate: '2026-12-06', date: '06/12/2026',
     time: '07:10', status: 'Tepat Waktu', createdAt: 1796554200000
@@ -200,7 +200,7 @@ test('teacher cannot write attendance for another class, subject, UID, or modify
     time: '07:10', status: 'Tepat Waktu', createdAt: 1796554200000
   };
   await assertFails(set(ref(db, 'students/NIS-A/attendance/ATT-CROSS-SUBJECT'), { ...base, id: 'ATT-CROSS-SUBJECT', requestId: 'ATT-CROSS-SUBJECT', mapel: 'IPS' }));
-  await assertFails(set(ref(db, 'students/NIS-B/attendance/ATT-CROSS-CLASS'), { ...base, id: 'ATT-CROSS-CLASS', requestId: 'ATT-CROSS-CLASS', nis: 'NIS-B', studentName: 'Santri B', kelas: 'VII-B' }));
+  await assertFails(set(ref(db, 'students/NIS-B/attendance/ATT-CROSS-CLASS'), { ...base, id: 'ATT-CROSS-CLASS', requestId: 'ATT-CROSS-CLASS', nis: 'NIS-B', kelas: 'VII-B' }));
   await assertFails(set(ref(db, 'students/NIS-A/attendance/ATT-FORGED-UID'), { ...base, id: 'ATT-FORGED-UID', requestId: 'ATT-FORGED-UID', teacherUid: 'guru-b' }));
   await assertFails(set(ref(db, 'students/NIS-A/attendance/ATT-EXTRA'), { ...base, id: 'ATT-EXTRA', requestId: 'ATT-EXTRA', injected: true }));
 });
