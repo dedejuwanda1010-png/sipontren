@@ -44,6 +44,8 @@
         const value = record[field];
         if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) {
           result[field] = value;
+        } else if (Array.isArray(value) && value.every(item => item === null || ['string', 'number', 'boolean'].includes(typeof item))) {
+          result[field] = value.slice();
         }
       }
     }
