@@ -1,0 +1,58 @@
+# Draf Firebase Realtime Database Rules — SIPONTREN
+
+**STATUS: DRAF DESAIN SAJA. JANGAN DIPUBLIKASIKAN KE PROJECT PRODUKSI.**
+
+File `firebase-rtdb-rules.draft.json` adalah rancangan awal untuk skema role-scoped baru. Ini bukan pengganti Rules produksi saat ini dan belum siap dipasang.
+
+## Prinsip yang diterapkan
+
+- Default deny pada root.
+- Tidak ada akses baca/tulis pada node otorisasi.
+- Role menggunakan custom claims `auth.token.role` yang hanya boleh diterbitkan oleh backend tepercaya.
+- Relasi Wali-ke-santri dibaca dari `/authorization/guardians/{uid}/students/{nis}`; klien tidak boleh menulis pemetaan ini.
+- Penugasan Guru dibaca dari `/teacherAssignments/{uid}`; klien hanya dapat membaca node miliknya.
+- Tidak ada izin tulis klien pada rancangan ini. Operasi sensitif harus melewati backend tepercaya setelah validasi dan audit.
+- Akses data dibatasi pada path anak, bukan memberikan izin baca ke root koleksi.
+
+## Asumsi skema yang belum dikonfirmasi
+
+1. Custom claim role: `teacher`, `bendahara`, `pengasuh`, `admin`, `admissions`.
+2. Pemetaan Wali: `authorization/guardians/{uid}/students/{nis} = true`.
+3. Penugasan Guru: `teacherAssignments/{uid}/classes/{kelas} = true` dan `subjects/{mapel} = true`.
+4. Dokumen absensi memiliki field `kelas` dan `mapel`.
+5. Pengumuman memiliki field `published`.
+6. Jalur data target mengikuti rancangan arsitektur yang masih perlu persetujuan pemilik proses.
+
+Asumsi-asumsi ini harus dicocokkan dengan model data final dan seluruh workflow aplikasi sebelum aturan dapat diuji atau dipakai.
+
+## Hal yang sengaja belum diizinkan
+
+- Seluruh operasi write dari klien.
+- Pengajuan izin Wali, unggah foto, pencatatan absensi, pembayaran, persetujuan QRIS, PPDB submit/status publik, dan perubahan pengaturan.
+- Endpoint publik PPDB dan akses status milik pendaftar.
+- Semua operasi lintas koleksi seperti enrolment PPDB dan persetujuan QRIS.
+
+Operasi tersebut membutuhkan Cloud Functions/API tepercaya, validasi payload, pemeriksaan transisi status, transaksi atomik, rate limiting bila relevan, dan audit.
+
+## Catatan penting tentang Firebase Rules
+
+- Rules bersifat cascading. Jangan menambahkan `.read: true` atau `.write: true` pada parent karena dapat membuka seluruh child.
+- Rules ini mengandalkan custom claims dan data authorization yang dibuat backend. Jangan pernah menerima role, UID mapping, NIS wali, atau daftar kelas dari input klien sebagai sumber kebenaran.
+- Firebase Admin SDK melewati Rules; backend wajib memvalidasi setiap operasi secara eksplisit.
+- Aturan pembacaan pada child tidak otomatis memberi izin query/list pada parent. UI harus menggunakan query/path yang sesuai.
+- Penggunaan `data` pada aturan absensi hanya memeriksa record yang sudah ada; rancangan write absensi belum dibuat.
+
+## Rencana pengujian emulator sebelum persetujuan
+
+1. Anonymous read/write ditolak pada semua data privat.
+2. Wali A dapat membaca profil/izin/keuangan santri A yang dipetakan; Wali A ditolak untuk santri B.
+3. Guru hanya dapat membaca absensi untuk kelas dan mapel yang ditugaskan; guru lain dan kelas lain ditolak.
+4. Bendahara dapat membaca jalur keuangan yang disetujui tetapi ditolak untuk data izin dan absensi jika tidak diberi peran terkait.
+5. Pengasuh/admin hanya mendapat cakupan sesuai matriks akses yang telah disahkan.
+6. Semua client write ditolak sampai endpoint tepercaya tersedia.
+7. Klien tidak dapat membaca atau menulis node authorization.
+8. Uji query/list, bukan hanya pembacaan satu record.
+
+## Status keamanan
+
+Draf ini belum dijalankan terhadap Firebase Emulator dan belum melalui review semantik Rules. Tidak ada perubahan pada Firebase Console, database produksi, Rules aktif, akun Authentication, aplikasi utama, atau deployment. Cloud sync tetap nonaktif.
