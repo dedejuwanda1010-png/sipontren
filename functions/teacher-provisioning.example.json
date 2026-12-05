@@ -1,0 +1,17 @@
+{
+  "teachers": [
+    {
+      "code": "GURU-DUMMY",
+      "pin": "638251",
+      "roleType": "sekolah",
+      "name": "Guru Uji",
+      "classes": [
+        "Kelas Dummy"
+      ],
+      "subjects": [
+        "Mapel Dummy"
+      ],
+      "active": true
+    }
+  ]
+}
