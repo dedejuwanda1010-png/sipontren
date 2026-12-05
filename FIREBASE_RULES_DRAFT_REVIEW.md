@@ -62,3 +62,32 @@ Draf ini belum dijalankan terhadap Firebase Emulator dan belum melalui review se
 Pada branch ini tidak ditemukan `package.json`, `firebase.json`, atau `.firebaserc` di root repo saat pemeriksaan. Karena itu belum ada konfigurasi Firebase Emulator atau dependensi `@firebase/rules-unit-testing` yang dapat dipakai langsung dari repo. Jangan menganggap draf telah lolos parser atau emulator hanya karena file JSON tersimpan.
 
 Langkah berikutnya adalah menambahkan konfigurasi emulator yang terisolasi (tanpa project produksi), mengunci project ID emulator, menyiapkan dependensi test, lalu menjalankan test Rules positif/negatif. Sebelum itu, ekspresi Rules dan asumsi skema di draf harus ditinjau dan diperbaiki bila perlu.
+
+## Isolated emulator harness added (2026-12-06)
+
+Added local emulator-only project configuration:
+
+- `package.json` with a `test:rules` script and development dependencies for Firebase CLI, Firebase client SDK, and Rules Unit Testing.
+- `firebase.json` configured for the Realtime Database emulator on localhost port 9000 and the draft Rules file.
+- `.firebaserc` uses only the synthetic project ID `demo-sipontren-emulator`.
+- `.gitignore` excludes installed dependencies and emulator artifacts.
+- `tests/firebase-rules.emulator.test.js` contains seven emulator test cases covering anonymous denial, guardian own-vs-other student, teacher assigned-vs-unassigned class/subject, Bendahara finance boundaries, authorization mapping privacy, client write denial, Pengasuh/Admin paths, and public/published announcement reads.
+
+### How to run locally
+
+From the repository branch `perbaikan-keamanan` on a developer machine with Node.js/npm installed:
+
+```sh
+npm install
+npm run test:rules
+```
+
+The Firebase CLI command uses `--only database` and the synthetic project ID `demo-sipontren-emulator`. It is intended to start the local emulator, run the test file, and stop the emulator. Do not replace the synthetic project ID with the production project ID.
+
+### Validation status and limitations
+
+The harness and test source have been committed, but the emulator suite has **not yet been executed** in this environment because dependencies/emulator binaries have not been installed and run. Therefore there is no claim that the Rules parser or tests pass yet.
+
+The tests simulate trusted custom claims by creating authenticated test contexts. They do not test production account provisioning or prove that a real client cannot mint custom claims; in production, only a trusted Firebase Admin environment may issue custom claims. The draft schema and role matrix also remain provisional.
+
+No Firebase production project, active Rules, live database data, Authentication users, app integration, or deployment has been changed. Cloud sync remains disabled.
