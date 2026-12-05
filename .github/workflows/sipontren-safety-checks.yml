@@ -1,0 +1,38 @@
+name: SIPONTREN safety checks
+
+on:
+  push:
+    branches:
+      - perbaikan-keamanan
+  pull_request:
+    branches:
+      - perbaikan-keamanan
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-and-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install isolated test dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check inline JavaScript syntax
+        run: python3 tests/check-inline-js.py
+
+      - name: Run local unit and negative-boundary tests
+        run: node --test tests/role-data-contract.test.js tests/local-role-adapter.test.js tests/security-boundary-negative.test.js
+
+      - name: Run Firebase RTDB Rules Emulator tests
+        run: npm run test:rules
