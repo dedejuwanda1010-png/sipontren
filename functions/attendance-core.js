@@ -56,10 +56,13 @@ function sameRequest(existing, incoming) {
   return Boolean(existing &&
     existing.requestId === incoming.requestId &&
     existing.nis === incoming.nis &&
+    existing.teacherUid === incoming.teacherUid &&
     existing.mode === incoming.mode &&
     existing.kelas === incoming.kelas &&
     existing.mapel === incoming.mapel &&
+    existing.topic === incoming.topic &&
     existing.isoDate === incoming.isoDate &&
+    existing.time === incoming.time &&
     existing.status === incoming.status);
 }
 
