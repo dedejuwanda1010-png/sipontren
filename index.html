@@ -3595,6 +3595,7 @@
       const browser = document.getElementById('admin-class-browser');
       if (!browser || !['jenjang', 'rombel', 'pondok'].includes(type)) return;
       if (type === 'jenjang') browser.dataset.selectedJenjang = value;
+      if (type === 'pondok') delete browser.dataset.selectedJenjang;
       browser.dataset.filterType = type;
       browser.dataset.filterValue = value;
       const status = document.getElementById('admin-class-browser-status');
