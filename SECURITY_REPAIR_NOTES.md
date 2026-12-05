@@ -216,3 +216,35 @@ No production database, Firebase Rules, or application data were changed. Cloud 
 - This change is limited to the repository branch `perbaikan-keamanan`; no Firebase data, Rules, or production deployment was changed.
 - The cloud feature flag remains disabled.
 - Validation performed in this step: source-level inspection of the updated normalization blocks and comparison against the uploaded backup's observed key structure. Browser/runtime integration tests and a production migration have not been performed.
+
+
+## Client authentication and role-scope audit (2026-12-06)
+
+A source-level review of the current login flows found the following. These are observations about the client code, not a claim that production Firebase access was tested.
+
+### Current behavior observed
+
+- Pengasuh/Bendahara login compares the entered PIN directly with `appState.settings.adminPin` / `bendaharaPin`. The defaults in `createInitialState()` are still present as fallbacks.
+- The selected admin role is stored in `sessionStorage`. The UI hides tabs according to that role, but this is client-side presentation logic, not a server-enforced authorization boundary.
+- Wali login searches the full client-side `appState.students` array for a matching NIS and PIN, then stores the selected NIS in an in-memory variable. The portal derives student, permit, and finance information from the shared app state.
+- Guru login searches the client-side `appState.teachers` array for matching code and PIN. The teacher code is stored in both `sessionStorage` and `localStorage`; the latter persists across browser sessions. This stored code is not a verified identity token.
+- The existing state model includes student/teacher PINs and sensitive finance/settings data in the same monolithic client-side state.
+- The cloud feature flag remains false, so the current cloud initialization returns before attaching the Realtime Database listener. The login fallback paths that attempt a one-time Firebase read are therefore not active in the current fail-closed configuration.
+
+### Security conclusion
+
+The present PIN flows may continue to serve as a local/offline workflow, but they must not be treated as production cloud authentication. Hiding tabs, retaining a role string, or retaining a teacher code in browser storage cannot enforce data access against a modified client. Enabling Firebase Auth alone, or granting `.read` to every authenticated account on the monolithic node, would not provide the required least-privilege isolation.
+
+### Required target design before cloud reactivation
+
+1. Establish individual Firebase Authentication identities for staff and guardians; do not use a shared role PIN as the cloud identity.
+2. Maintain a trusted UID-to-role and UID-to-record mapping in a server-controlled location. Clients must not be able to assign their own role, guardian NIS, teacher code, or class assignment.
+3. Enforce authorization in Realtime Database Rules and/or trusted server functions. A guardian must be restricted to their linked student record; a teacher to assigned classes/subjects and necessary attendance workflows; finance access to authorized finance staff; pengasuh/admin access according to an explicitly approved duty matrix.
+4. Split or reshape the monolithic state into role-scoped data paths before granting client reads. Avoid exposing PINs and unrelated settings/finance fields in shared read models. Prefer server-side verification for sensitive writes and approvals.
+5. Design account provisioning, recovery, revocation, audit logging, and migration/rollback before production rollout.
+6. Test positive and negative access cases with the Firebase Emulator Suite (including unauthenticated access, wrong UID, wrong role, cross-student reads, cross-class reads, finance reads/writes, and attempted role escalation).
+7. Obtain explicit approval before changing production Rules, creating/provisioning production accounts, migrating production records, or enabling cloud sync.
+
+### Safe status
+
+No login code, Firebase Rules, production database, or deployment was changed as part of this audit. The only change in this step is this documentation entry on `perbaikan-keamanan`. Browser/runtime and Firebase Emulator tests remain outstanding.
