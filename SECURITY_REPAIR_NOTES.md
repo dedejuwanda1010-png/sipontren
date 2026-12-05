@@ -62,3 +62,12 @@ These are client-side privacy and workflow improvements, not a replacement for s
 - Monthly finance calculations and the monthly collection KPI no longer assign payment records with a missing month to whichever month happens to be selected/current. Undated historical transactions are left out of monthly totals until reconciled.
 
 Important: these checks improve client-side workflow integrity but are not server-enforced. A malicious or modified browser can bypass client checks while database writes remain broadly authorized. Do not use this branch as a substitute for the planned Firebase Rules/backend migration. Historical payments missing a month must be reconciled manually before assigning them to a month; no transaction was changed or deleted by this patch.
+
+## PPDB output encoding safeguards applied
+
+- Added a small HTML-escaping helper and applied it to dynamic applicant text rendered in the PPDB review list.
+- Removed the guardian PIN from the PPDB applicant table display.
+- Applied HTML escaping to applicant text, uploaded image data URLs, and form values rendered in the PPDB review modal.
+- The review modal now rejects applicant IDs that do not match the app-generated `ppdb-<digits>` format before rendering its inline actions.
+
+Scope limitation: this hardens the PPDB rendering paths reviewed here; it is not a complete XSS audit of every template in this large single-file application. Other dynamic `innerHTML` renderers still require review and safe encoding. Client-side encoding also does not replace Firebase authorization.
