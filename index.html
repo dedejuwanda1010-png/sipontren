@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIPONTREN v4.5 — Sistem Informasi Manajemen Pesantren & Sekolah Terpadu</title>
+  <title>SIPONTREN v4.7 — Sistem Informasi Manajemen Pesantren & Sekolah Terpadu</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,9 +23,8 @@
   <!-- Html5Qrcode Camera Scanner -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-  <!-- Firebase JS SDK v10.12.2 (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     tailwind.config = {
@@ -124,7 +123,7 @@
             </span>
           </div>
           <p id="hdr-school-name" class="text-xs text-emerald-100/90 mt-0.5">
-            SMP / MTs Terpadu Al-Qowam • SIPONTREN v4.5
+            SMP / MTs Terpadu Al-Qowam • SIPONTREN v4.7
           </p>
         </div>
       </div>
@@ -1606,7 +1605,7 @@
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="forcePushToCloud()"
                 class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
-                ☁️ Sinkronkan ke Firebase Cloud
+                ☁️ Sinkronkan ke Supabase Cloud
               </button>
               <button type="button" onclick="exportJsonBackup()"
                 class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
@@ -1687,7 +1686,7 @@
       </div>
     </div>
 
-    <p class="text-center text-xs text-slate-400">SIPONTREN v4.5 • Sistem Informasi Pesantren & Sekolah Terpadu</p>
+    <p class="text-center text-xs text-slate-400">SIPONTREN v4.7 • Sistem Informasi Pesantren & Sekolah Terpadu</p>
   </div>
 
   <!-- Modal: Ajukan / Buat Surat Izin Kepulangan Santri -->
@@ -2544,7 +2543,7 @@
               </div>
               <div>
                 <p id="rcp-bendahara-name" class="font-extrabold text-slate-900 underline">Bagian Keuangan & Tata Usaha</p>
-                <p class="text-[10px] text-slate-500">Sah dicetak melalui SIPONTREN v4.5</p>
+                <p class="text-[10px] text-slate-500">Sah dicetak melalui SIPONTREN v4.7</p>
               </div>
             </div>
           </div>
@@ -2616,16 +2615,14 @@
       return DEFAULT_PUBLIC_APP_URL;
     }
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDShHBg4CRxISXdCVkw5Kk7ONEbwwlWi38",
-      authDomain: "sipontren-46475.firebaseapp.com",
-      databaseURL: "https://sipontren-46475-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "sipontren-46475",
-      storageBucket: "sipontren-46475.firebasestorage.app",
-      messagingSenderId: "267836910751",
-      appId: "1:267836910751:web:7e09ce8269e15a4ce206aa",
-      measurementId: "G-GLBEYPHESX"
-    };
+    const SUPABASE_URL = "https://dzbnhjsdwfxbutusutsm.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6Ym5oanNkd2Z4YnV0dXN1dHNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDM1OTksImV4cCI6MjExMjMxOTU5OX0.diRGiSYEgmM97uRI7hq5y8922fvnG9FJyHPrgH9Mpig";
+    const SUPABASE_TABLE = "sipontren_store";
+    const STATE_NODE_KEYS = [
+      'settings', 'feeVariables', 'subjects', 'students',
+      'teachers', 'attendanceLogs', 'payments', 'permits',
+      'ppdbApplicants', 'pendingQrisPayments', 'announcements'
+    ];
 
     const DEFAULT_FEE_VARIABLES = [
       { key: 'spp_pondok', label: '1. SPP Pondok', amount: 250000, cycle: 'bulanan', isOptional: false },
@@ -2866,8 +2863,9 @@
     }
 
     let appState = loadLocalState();
-    let dbRef = null;
-    let isFirebaseConnected = false;
+    let supabaseClient = null;
+    let isCloudConnected = false;
+    let isInitialCloudSyncDone = false;
 
     let isAdminLoggedIn = false;
     let adminRole = 'superadmin';
@@ -2943,93 +2941,157 @@
       } catch (e) {}
     }
 
+    async function upsertSupabaseNodes(nodeKeys) {
+      if (!supabaseClient || !Array.isArray(nodeKeys) || !nodeKeys.length) return false;
+      try {
+        const nowIso = new Date().toISOString();
+        const rows = nodeKeys.map(k => ({
+          node_key: k,
+          payload: appState[k] !== undefined ? appState[k] : null,
+          updated_at: nowIso
+        }));
+        const { error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .upsert(rows, { onConflict: 'node_key' });
+        if (error) {
+          console.error('Supabase upsert error:', error);
+          updateCloudBadge(false);
+          return false;
+        }
+        updateCloudBadge(true);
+        return true;
+      } catch (e) {
+        console.error('Supabase network error:', e);
+        updateCloudBadge(false);
+        return false;
+      }
+    }
+
     function persistNode(nodeKey, notify = false) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected) {
-        try {
-          dbRef.child(nodeKey).set(appState[nodeKey]);
-          dbRef.child('lastUpdated').set(appState.lastUpdated);
-        } catch (e) {}
-      }
-      if (notify) {
-        showToast('Pengaturan berhasil disimpan.');
-      }
+      upsertSupabaseNodes([nodeKey]).then((ok) => {
+        if (notify) {
+          showToast(
+            ok ? 'Pengaturan berhasil disimpan ke Supabase Cloud.' : 'Tersimpan lokal (gagal terhubung ke Supabase).',
+            ok ? 'success' : 'warning'
+          );
+        }
+      });
     }
 
     function persistNodes(nodeKeys) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected && Array.isArray(nodeKeys)) {
-        try {
-          const updates = { lastUpdated: appState.lastUpdated };
-          nodeKeys.forEach(k => {
-            updates[k] = appState[k];
-          });
-          dbRef.update(updates);
-        } catch (e) {}
+      if (Array.isArray(nodeKeys) && nodeKeys.length) {
+        upsertSupabaseNodes(nodeKeys);
       }
     }
 
-    function persistState(notify = false) {
+    async function persistState(notify = false) {
       saveLocalStateOnly();
-      if (dbRef && isFirebaseConnected) {
-        try {
-          dbRef.set(appState);
-        } catch (e) {}
-      }
+      const ok = await upsertSupabaseNodes(STATE_NODE_KEYS);
       if (notify) {
-        showToast('Seluruh data berhasil disinkronkan.');
+        showToast(
+          ok ? 'Seluruh data berhasil disinkronkan ke Supabase Cloud.' : 'Gagal sinkron ke Supabase. Periksa koneksi / SQL tabel.',
+          ok ? 'success' : 'error'
+        );
       }
+      return ok;
     }
 
     function forcePushToCloud() {
-      if (!dbRef) {
-        showToast('Firebase tidak tersedia di browser ini.', 'warning');
+      if (!supabaseClient) {
+        showToast('Klien Supabase belum siap di browser ini.', 'warning');
         return;
       }
       persistState(true);
     }
 
     function updateCloudBadge(connected) {
-      isFirebaseConnected = connected;
+      isCloudConnected = connected;
       const badge = document.getElementById('cloud-status-badge');
       if (!badge) return;
       if (connected) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/40';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span><span>Cloud Realtime Aktif</span>`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span><span>Supabase Cloud Aktif</span>`;
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40';
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Mode Offline / Lokal</span>`;
       }
     }
 
-    function initFirebaseSync() {
+    async function fetchAllFromSupabase(seedIfEmpty = false) {
+      if (!supabaseClient) return false;
       try {
-        if (!window.firebase) return;
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('node_key, payload, updated_at');
+        if (error) {
+          console.error('Supabase fetch error:', error);
+          updateCloudBadge(false);
+          return false;
         }
-        const db = firebase.database();
-        dbRef = db.ref('sipontren_v45_data');
-
-        db.ref('.info/connected').on('value', (snap) => {
-          updateCloudBadge(Boolean(snap.val()));
-        });
-
-        dbRef.on('value', (snap) => {
-          const remote = snap.val();
-          if (remote && typeof remote === 'object') {
-            if (Number(remote.lastUpdated || 0) >= Number(appState.lastUpdated || 0)) {
-              appState = normalizeState(remote);
-              try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-              } catch (e) {}
-              renderAll();
+        updateCloudBadge(true);
+        if (Array.isArray(data) && data.length > 0) {
+          const merged = { ...appState };
+          data.forEach(row => {
+            if (row && row.node_key && STATE_NODE_KEYS.includes(row.node_key)) {
+              merged[row.node_key] = row.payload;
             }
-          } else {
-            dbRef.set(appState);
-          }
-        });
+          });
+          appState = normalizeState(merged);
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+          } catch (e) {}
+          renderAll();
+        } else if (seedIfEmpty) {
+          // Hanya isi awal jika tabel Supabase benar-benar kosong (0 baris)
+          await upsertSupabaseNodes(STATE_NODE_KEYS);
+        }
+        isInitialCloudSyncDone = true;
+        return true;
       } catch (e) {
+        console.error('Supabase fetch exception:', e);
+        updateCloudBadge(false);
+        return false;
+      }
+    }
+
+    function initSupabaseSync() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) {
+          updateCloudBadge(false);
+          return;
+        }
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // 1. Selalu tarik data dari Supabase lebih dulu (tidak pernah menimpa cloud saat baru buka)
+        fetchAllFromSupabase(true);
+
+        // 2. Dengarkan perubahan Realtime per modul tabel
+        supabaseClient
+          .channel('sipontren-realtime-channel')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: SUPABASE_TABLE },
+            (payload) => {
+              const row = payload.new;
+              if (row && row.node_key && STATE_NODE_KEYS.includes(row.node_key)) {
+                const updated = { ...appState, [row.node_key]: row.payload };
+                appState = normalizeState(updated);
+                try {
+                  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+                } catch (e) {}
+                renderAll();
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              updateCloudBadge(true);
+            }
+          });
+      } catch (e) {
+        console.error('Init Supabase error:', e);
         updateCloudBadge(false);
       }
     }
@@ -3182,18 +3244,8 @@
       document.getElementById('view-wali').classList.remove('hidden');
     }
 
-    async function syncLatestFromFirebaseOnce() {
-      if (!dbRef) return;
-      try {
-        const snap = await dbRef.once('value');
-        const remote = snap.val();
-        if (remote && typeof remote === 'object') {
-          appState = normalizeState(remote);
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-          } catch (e) {}
-        }
-      } catch (e) {}
+    async function syncLatestFromCloudOnce() {
+      await fetchAllFromSupabase(false);
     }
 
     async function handleGuruLogin(e) {
@@ -3207,12 +3259,12 @@
         t => String(t.code || '').replace(/\s+/g, '').toUpperCase() === code && String(t.pin || '').replace(/\s+/g, '') === pin
       );
 
-      if (!teacher && dbRef) {
+      if (!teacher && supabaseClient) {
         if (btn) {
           btn.disabled = true;
           btn.textContent = 'Menghubungkan ke Cloud...';
         }
-        await syncLatestFromFirebaseOnce();
+        await syncLatestFromCloudOnce();
         if (btn) {
           btn.disabled = false;
           btn.textContent = 'Masuk & Mulai Absen Mapel';
@@ -3345,7 +3397,7 @@
       const hdrSch = document.getElementById('hdr-school-name');
       const kioskTitleEl = document.getElementById('kiosk-title');
       if (hdrPes) hdrPes.textContent = s.pesantrenName;
-      if (hdrSch) hdrSch.textContent = `${s.schoolName} • SIPONTREN v4.5`;
+      if (hdrSch) hdrSch.textContent = `${s.schoolName} • SIPONTREN v4.7`;
       if (kioskTitleEl) kioskTitleEl.textContent = s.pesantrenName;
 
       const statSantriEl = document.getElementById('stat-santri');
@@ -4894,7 +4946,7 @@
         `⚠️ Tidak Hadir (S/I/A): *${absentLogs.length} siswa*`,
         absentLines,
         ``,
-        `Dikirim melalui SIPONTREN v4.5`
+        `Dikirim melalui SIPONTREN v4.7`
       ].filter(Boolean).join('\n');
 
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
@@ -6561,12 +6613,16 @@
     // =========================================================================
     // PORTAL WALI SANTRI (PARENT AUTH, QRIS PAYMENT & VIEW)
     // =========================================================================
-    function handleWaliLogin(e) {
+    async function handleWaliLogin(e) {
       e.preventDefault();
       const nis = document.getElementById('wali-login-nis').value.trim();
       const pin = document.getElementById('wali-login-pin').value.trim();
 
-      const student = appState.students.find(s => s.nis === nis && s.pin === pin);
+      let student = appState.students.find(s => s.nis === nis && s.pin === pin);
+      if (!student && supabaseClient) {
+        await syncLatestFromCloudOnce();
+        student = appState.students.find(s => s.nis === nis && s.pin === pin);
+      }
       if (!student) {
         showToast('NIS atau PIN Wali tidak sesuai! Periksa kembali data Ananda.', 'error');
         return;
@@ -7599,7 +7655,7 @@
     }, 1000);
 
     window.addEventListener('DOMContentLoaded', () => {
-      initFirebaseSync();
+      initSupabaseSync();
       initRoleRouting();
       renderAll();
     });
