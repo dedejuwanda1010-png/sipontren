@@ -1,0 +1,20 @@
+{
+  "name": "sipontren-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for SIPONTREN using Capacitor",
+  "scripts": {
+    "stage:web": "node scripts/stage-web.mjs",
+    "android:sync": "npm run stage:web && cap sync android",
+    "android:add": "npm run stage:web && cap add android",
+    "android:open": "cap open android",
+    "android:build:debug": "npm run stage:web && cap sync android && cd android && gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
