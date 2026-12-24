@@ -78,14 +78,24 @@
         visibility: visible;
       }
       .printable-receipt {
-        position: fixed;
-        left: 50%;
-        top: 20px;
-        transform: translateX(-50%);
-        width: 92%;
-        max-width: 680px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
         box-shadow: none !important;
         border: 2px solid #065f46 !important;
+      }
+      .printable-receipt table {
+        page-break-inside: auto;
+      }
+      .printable-receipt tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .printable-receipt thead {
+        display: table-header-group;
       }
       .printable-bulk-cards, .printable-bulk-cards * {
         visibility: visible;
@@ -100,6 +110,9 @@
       }
     }
   </style>
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#065f46" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2422,7 +2435,7 @@
         </button>
       </div>
       <div class="p-5 space-y-4">
-        <div class="printable-receipt border-2 border-emerald-800 rounded-2xl p-6 bg-white text-slate-900 space-y-4 text-xs">
+        <div id="permit-summary-print-box" class="printable-receipt border-2 border-emerald-800 rounded-2xl p-6 bg-white text-slate-900 space-y-4 text-xs">
           <div class="border-b-2 border-double border-emerald-800 pb-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <div id="psp-logo-wrap" class="hidden w-12 h-12 rounded-xl border border-emerald-200 bg-white p-1 flex items-center justify-center shrink-0">
@@ -2457,9 +2470,9 @@
           </div>
         </div>
 
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Cetak Daftar</button>
-          <button type="button" onclick="closeModal('modal-permit-summary-print')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Tutup</button>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="printPermitSummary()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">🖨️ Cetak / Simpan PDF</button>
+          <button type="button" onclick="closeModal('modal-permit-summary-print')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">Tutup</button>
         </div>
       </div>
     </div>
@@ -4188,6 +4201,13 @@
 <body>
   <div style="max-width:680px;margin:0 auto;">${box.outerHTML}</div>
   <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  </script>
 </body>
 </html>`);
           printWin.document.close();
@@ -4244,6 +4264,43 @@
       }
 
       openModal('modal-permit-summary-print');
+    }
+
+    function printPermitSummary() {
+      const box = document.getElementById('permit-summary-print-box');
+      if (!box) {
+        window.print();
+        return;
+      }
+      try {
+        const printWin = window.open('', '_blank', 'width=900,height=950');
+        if (printWin) {
+          printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daftar Penjemputan Kepulangan Santri</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: sans-serif; background: #fff; color: #0f172a; margin: 0; padding: 0; }
+    .print-wrap { border: 2px solid #065f46; border-radius: 12px; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    td, th { vertical-align: top; }
+  </style>
+</head>
+<body>
+  <div class="print-wrap">${box.innerHTML}</div>
+  <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+</body>
+</html>`);
+          printWin.document.close();
+          return;
+        }
+      } catch (e) {}
+      window.print();
     }
 
     function renderAdminPermitsTable() {
