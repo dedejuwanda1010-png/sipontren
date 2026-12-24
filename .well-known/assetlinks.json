@@ -1,0 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.sipontren.aljailanifirdaus",
+        "sha256_cert_fingerprints": ["77:11:93:27:B0:75:2A:67:EC:56:2A:82:9B:27:65:70:94:CA:ED:6A:46:DB:4F:7D:7A:AA:59:DE:8A:3B:66:B5"]
+      }
+    }]
+```[cite: 11]
