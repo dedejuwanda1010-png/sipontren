@@ -1,4 +1,5 @@
 {
+  "id": "id.sipontren.aljailanifirdaus",
   "name": "SIPONTREN — Sistem Informasi Pesantren & Sekolah Terpadu",
   "short_name": "SIPONTREN",
   "description": "Portal Wali Santri, Guru Mapel, PPDB Online, Absensi QR & Keuangan SPP Terpadu.",
@@ -9,6 +10,8 @@
   "background_color": "#f3f6f4",
   "theme_color": "#065f46",
   "lang": "id",
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",
