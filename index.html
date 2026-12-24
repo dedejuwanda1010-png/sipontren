@@ -245,11 +245,12 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Jenjang Formal Tujuan *</label>
-            <select id="ppdb-jenjang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+            <select id="ppdb-jenjang" onchange="if(this.value==='Pindahan'){document.getElementById('ppdb-entry-type').value='Pindahan'; togglePpdbTransferFields();}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
               <option value="Kelas 1">Kelas 1 (SD / MI)</option>
               <option value="Kelas 7" selected>Kelas 7 (SMP / MTs)</option>
               <option value="Kelas 10 SMK">Kelas 10 SMK / SMA / MA</option>
               <option value="Santri Pondok Murni">Santri Pondok / Takhassus Saja</option>
+              <option value="Pindahan">Pindahan (Mutasi Masuk)</option>
             </select>
           </div>
           <div>
@@ -258,6 +259,26 @@
               <option value="Mukim / Asrama">Mukim / Mondok di Asrama</option>
               <option value="Non-Mukim (Sekolah Saja)">Non-Mukim (Pulang-Pergi)</option>
             </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Jenis Pendaftaran *</label>
+            <select id="ppdb-entry-type" onchange="togglePpdbTransferFields()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-sky-300 bg-sky-50/70 font-bold">
+              <option value="Baru">Santri / Siswa Baru</option>
+              <option value="Pindahan">Pindahan (Mutasi Masuk)</option>
+            </select>
+          </div>
+          <div id="ppdb-transfer-wrap" class="hidden sm:col-span-2 p-3 rounded-xl bg-sky-50 border border-sky-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-sky-950 mb-1">Pindahan dari Kelas / Sekolah *</label>
+              <input type="text" id="ppdb-transfer-from" placeholder="Cth: Kelas 8 SMPN 1 / Kelas 10 SMK Lain"
+                class="w-full px-3.5 py-2 rounded-xl border border-sky-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-sky-950 mb-1">Alasan Pindah (Opsional)</label>
+              <input type="text" id="ppdb-transfer-reason" placeholder="Cth: Mengikuti tugas orang tua / ingin mondok"
+                class="w-full px-3.5 py-2 rounded-xl border border-sky-300 bg-white" />
+            </div>
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Jalur Klasifikasi Biaya *</label>
@@ -388,6 +409,18 @@
               Khusus Jalur Dhuafa/SKTM
             </div>
             <input type="file" accept="image/*" onchange="handlePpdbFileUpload(event, 'sktm')" class="w-full text-[11px]" />
+          </div>
+
+          <!-- Surat Pindah / Mutasi (Khusus Pindahan) -->
+          <div id="ppdb-card-pindah" class="hidden p-3 rounded-xl bg-sky-50 border-2 border-sky-400 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sky-950">📋 Surat Pindah / Mutasi</span>
+              <span id="ppdb-status-pindah" class="text-[10px] font-bold text-sky-700">Khusus Pindahan</span>
+            </div>
+            <div id="ppdb-prev-pindah" class="h-28 rounded-lg bg-white flex items-center justify-center text-slate-400 text-[11px] overflow-hidden">
+              Pratinjau Surat Pindah
+            </div>
+            <input type="file" accept="image/*" onchange="handlePpdbFileUpload(event, 'pindah')" class="w-full text-[11px]" />
           </div>
         </div>
       </div>
@@ -667,6 +700,19 @@
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4 text-xs">
+        <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+          <span class="text-[11px] font-extrabold text-slate-600">Pilih Jenjang:</span>
+          <select id="guru-filter-jenjang" onchange="onGuruJenjangFilterChange()"
+            class="px-3 py-1.5 font-extrabold rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs">
+            <option value="all">Semua Jenjang</option>
+            <option value="SD">SD</option>
+            <option value="SMP">SMP</option>
+            <option value="SMK">SMK</option>
+            <option value="SMA">SMA</option>
+            <option value="Pondok">Pondok</option>
+            <option value="Non-Mukim">Non-Mukim</option>
+          </select>
+        </div>
         <div id="guru-quick-classes-bar" class="flex flex-wrap items-center gap-1.5"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -679,9 +725,32 @@
             </select>
           </div>
           <div>
-            <label id="lbl-guru-session-kelas" class="block font-bold text-slate-700 mb-1">Kelas Sekolah (1 - 12 SMK)</label>
-            <input type="text" id="guru-session-kelas" list="datalist-kelas" oninput="renderGuruStudentChecklist(); renderGuruRecapTable();"
-              class="w-full px-3 py-2 font-bold rounded-xl border border-slate-300" />
+            <label id="lbl-guru-session-kelas" class="block font-bold text-slate-700 mb-1">Kelas</label>
+            <select id="guru-session-kelas" onchange="onGuruKelasSelectChange()"
+              class="w-full px-3 py-2 font-bold rounded-xl border border-slate-300 bg-white">
+              <option value="">-- Pilih Kelas --</option>
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option>
+              <option value="Kelas 5">Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+              <option value="Kelas 7">Kelas 7</option>
+              <option value="Kelas 8">Kelas 8</option>
+              <option value="Kelas 9">Kelas 9</option>
+              <option value="Kelas 10 SMK">Kelas 10 SMK</option>
+              <option value="Kelas 11 SMK">Kelas 11 SMK</option>
+              <option value="Kelas 12 SMK">Kelas 12 SMK</option>
+              <option value="Kelas 10 SMA">Kelas 10 SMA</option>
+              <option value="Kelas 11 SMA">Kelas 11 SMA</option>
+              <option value="Kelas 12 SMA">Kelas 12 SMA</option>
+              <option value="Kelas 1 Pondok">Kelas 1 Pondok</option>
+              <option value="Kelas 2 Pondok">Kelas 2 Pondok</option>
+              <option value="Kelas 3 Pondok">Kelas 3 Pondok</option>
+              <option value="Kelas 4 Pondok">Kelas 4 Pondok</option>
+              <option value="Kelas 5 Pondok">Kelas 5 Pondok</option>
+              <option value="Kelas 6 Pondok">Kelas 6 Pondok</option>
+            </select>
           </div>
           <div>
             <label id="lbl-guru-session-mapel" class="block font-bold text-slate-700 mb-1">Mata Pelajaran</label>
@@ -877,21 +946,34 @@
           <p class="text-xs text-slate-500">Kelola NIS, kelas sekolah formal (1–12 SMK), kelas pondok (1–6), klasifikasi biaya, kartu QR & PIN wali.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-santri-jenjang" onchange="onSantriJenjangChange()"
+            class="px-3 py-2 text-xs font-bold rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950">
+            <option value="all">Semua Jenjang</option>
+            <option value="SD">SD</option>
+            <option value="SMP">SMP</option>
+            <option value="SMK">SMK</option>
+            <option value="SMA">SMA</option>
+            <option value="Pondok">Pondok</option>
+            <option value="Non-Mukim">Non-Mukim</option>
+          </select>
           <select id="filter-santri-kelas" onchange="renderStudentsTable()"
             class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white">
             <option value="all">Semua Kelas (1 – 12 & Pondok)</option>
-            <option value="Kelas 1">Kelas 1 (SD/MI)</option>
-            <option value="Kelas 2">Kelas 2 (SD/MI)</option>
-            <option value="Kelas 3">Kelas 3 (SD/MI)</option>
-            <option value="Kelas 4">Kelas 4 (SD/MI)</option>
-            <option value="Kelas 5">Kelas 5 (SD/MI)</option>
-            <option value="Kelas 6">Kelas 6 (SD/MI)</option>
-            <option value="Kelas 7">Kelas 7 (SMP/MTs)</option>
-            <option value="Kelas 8">Kelas 8 (SMP/MTs)</option>
-            <option value="Kelas 9">Kelas 9 (SMP/MTs)</option>
-            <option value="Kelas 10 SMK">Kelas 10 SMK / SMA / MA</option>
-            <option value="Kelas 11 SMK">Kelas 11 SMK / SMA / MA</option>
-            <option value="Kelas 12 SMK">Kelas 12 SMK / SMA / MA</option>
+            <option value="Kelas 1">Kelas 1</option>
+            <option value="Kelas 2">Kelas 2</option>
+            <option value="Kelas 3">Kelas 3</option>
+            <option value="Kelas 4">Kelas 4</option>
+            <option value="Kelas 5">Kelas 5</option>
+            <option value="Kelas 6">Kelas 6</option>
+            <option value="Kelas 7">Kelas 7</option>
+            <option value="Kelas 8">Kelas 8</option>
+            <option value="Kelas 9">Kelas 9</option>
+            <option value="Kelas 10 SMK">Kelas 10 SMK</option>
+            <option value="Kelas 11 SMK">Kelas 11 SMK</option>
+            <option value="Kelas 12 SMK">Kelas 12 SMK</option>
+            <option value="Kelas 10 SMA">Kelas 10 SMA</option>
+            <option value="Kelas 11 SMA">Kelas 11 SMA</option>
+            <option value="Kelas 12 SMA">Kelas 12 SMA</option>
             <option value="Kelas 1 Pondok">Kelas 1 Pondok</option>
             <option value="Kelas 2 Pondok">Kelas 2 Pondok</option>
             <option value="Kelas 3 Pondok">Kelas 3 Pondok</option>
@@ -1880,16 +1962,31 @@
           <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Santri / Siswa *</label>
           <input type="text" id="st-name" required placeholder="Nama lengkap santri..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Kelas Sekolah Formal *</label>
-            <input type="text" id="st-jenjang" list="datalist-kelas" required placeholder="Cth: Kelas 7 / Kelas 10 SMK"
-              class="w-full px-3 py-2 font-bold rounded-xl border border-slate-300 bg-white" />
+            <label class="block font-bold text-slate-700 mb-1">Jenjang *</label>
+            <select id="st-jenjang-unit" onchange="onStudentModalJenjangChange()"
+              class="w-full px-2.5 py-2 font-bold rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950">
+              <option value="SD">SD</option>
+              <option value="SMP">SMP</option>
+              <option value="SMK">SMK</option>
+              <option value="SMA">SMA</option>
+              <option value="Pondok">Pondok</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kelas Formal *</label>
+            <select id="st-jenjang" required
+              class="w-full px-2.5 py-2 font-bold rounded-xl border border-slate-300 bg-white">
+              <option value="Kelas 7">Kelas 7</option>
+              <option value="Kelas 8">Kelas 8</option>
+              <option value="Kelas 9">Kelas 9</option>
+            </select>
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Rombel / Jurusan</label>
             <input type="text" id="st-kelas" required placeholder="Cth: VII-A / X TKJ-1"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
@@ -2898,7 +2995,7 @@
     let loggedGuruCode = null;
     let adminScanMode = 'sekolah';
     let kioskScanMode = 'sekolah';
-    let currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '' };
+    let currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '', pindah: '' };
     let currentStudentModalPhoto = '';
     let activeQrScanner = null;
     let activeQrTarget = null;
@@ -3614,12 +3711,157 @@
       window.open(waUrl, '_blank', 'noopener');
     }
 
+
+    // Pembantu mencocokkan siswa dengan pilihan jenjang (SD / SMP / SMA / Pondok)
+    function matchStudentJenjang(student, jenjangFilter) {
+      if (!jenjangFilter || jenjangFilter === 'all') return true;
+      const f = String(student.jenjang || '').toLowerCase();
+      const p = String(student.pondokKelas || '').toLowerCase();
+
+      if (jenjangFilter === 'SD') {
+        return ['kelas 1', 'kelas 2', 'kelas 3', 'kelas 4', 'kelas 5', 'kelas 6'].some(k => f === k || f.startsWith(k + ' '));
+      }
+      if (jenjangFilter === 'SMP') {
+        return ['kelas 7', 'kelas 8', 'kelas 9'].some(k => f === k || f.startsWith(k + ' '));
+      }
+      if (jenjangFilter === 'SMK') {
+        return f.includes('smk') || (['kelas 10', 'kelas 11', 'kelas 12'].some(k => f === k || f.startsWith(k + ' ')) && !f.includes('sma'));
+      }
+      if (jenjangFilter === 'SMA') {
+        return f.includes('sma');
+      }
+      if (jenjangFilter === 'Pondok') {
+        return p.includes('pondok');
+      }
+      if (jenjangFilter === 'Non-Mukim') {
+        return p.includes('non-mukim');
+      }
+      return true;
+    }
+
+    function onSantriJenjangChange() {
+      const jVal = document.getElementById('filter-santri-jenjang')?.value || 'all';
+      const kSel = document.getElementById('filter-santri-kelas');
+      if (kSel) {
+        const optionsMap = {
+          all: [
+            ['all', 'Semua Kelas (1 – 12 & Pondok)'],
+            ['Kelas 1', 'Kelas 1'], ['Kelas 2', 'Kelas 2'], ['Kelas 3', 'Kelas 3'],
+            ['Kelas 4', 'Kelas 4'], ['Kelas 5', 'Kelas 5'], ['Kelas 6', 'Kelas 6'],
+            ['Kelas 7', 'Kelas 7'], ['Kelas 8', 'Kelas 8'], ['Kelas 9', 'Kelas 9'],
+            ['Kelas 10 SMK', 'Kelas 10 SMK'], ['Kelas 11 SMK', 'Kelas 11 SMK'], ['Kelas 12 SMK', 'Kelas 12 SMK'],
+            ['Kelas 10 SMA', 'Kelas 10 SMA'], ['Kelas 11 SMA', 'Kelas 11 SMA'], ['Kelas 12 SMA', 'Kelas 12 SMA'],
+            ['Kelas 1 Pondok', 'Kelas 1 Pondok'], ['Kelas 2 Pondok', 'Kelas 2 Pondok'], ['Kelas 3 Pondok', 'Kelas 3 Pondok'],
+            ['Kelas 4 Pondok', 'Kelas 4 Pondok'], ['Kelas 5 Pondok', 'Kelas 5 Pondok'], ['Kelas 6 Pondok', 'Kelas 6 Pondok'],
+            ['Non-Mukim', 'Non-Mukim (Sekolah Saja)']
+          ],
+          SD: [
+            ['all', 'Semua Kelas SD'],
+            ['Kelas 1', 'Kelas 1'], ['Kelas 2', 'Kelas 2'], ['Kelas 3', 'Kelas 3'],
+            ['Kelas 4', 'Kelas 4'], ['Kelas 5', 'Kelas 5'], ['Kelas 6', 'Kelas 6']
+          ],
+          SMP: [
+            ['all', 'Semua Kelas SMP'],
+            ['Kelas 7', 'Kelas 7'], ['Kelas 8', 'Kelas 8'], ['Kelas 9', 'Kelas 9']
+          ],
+          SMK: [
+            ['all', 'Semua Kelas SMK'],
+            ['Kelas 10 SMK', 'Kelas 10'], ['Kelas 11 SMK', 'Kelas 11'], ['Kelas 12 SMK', 'Kelas 12']
+          ],
+          SMA: [
+            ['all', 'Semua Kelas SMA'],
+            ['Kelas 10 SMA', 'Kelas 10'], ['Kelas 11 SMA', 'Kelas 11'], ['Kelas 12 SMA', 'Kelas 12']
+          ],
+          Pondok: [
+            ['all', 'Semua Kelas Pondok'],
+            ['Kelas 1 Pondok', 'Kelas 1 Pondok'], ['Kelas 2 Pondok', 'Kelas 2 Pondok'], ['Kelas 3 Pondok', 'Kelas 3 Pondok'],
+            ['Kelas 4 Pondok', 'Kelas 4 Pondok'], ['Kelas 5 Pondok', 'Kelas 5 Pondok'], ['Kelas 6 Pondok', 'Kelas 6 Pondok']
+          ],
+          'Non-Mukim': [['Non-Mukim', 'Non-Mukim (Sekolah Saja)']]
+        };
+        const list = optionsMap[jVal] || optionsMap.all;
+        kSel.innerHTML = list.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+      }
+      renderStudentsTable();
+    }
+
+    function populateGuruKelasDropdown(jVal, selectedVal = '') {
+      const kSel = document.getElementById('guru-session-kelas');
+      if (!kSel) return;
+      const optionsMap = {
+        all: [
+          ['', 'Semua Kelas (Pilih Jenjang Dulu)'],
+          ['Kelas 1', 'Kelas 1'], ['Kelas 2', 'Kelas 2'], ['Kelas 3', 'Kelas 3'],
+          ['Kelas 4', 'Kelas 4'], ['Kelas 5', 'Kelas 5'], ['Kelas 6', 'Kelas 6'],
+          ['Kelas 7', 'Kelas 7'], ['Kelas 8', 'Kelas 8'], ['Kelas 9', 'Kelas 9'],
+          ['Kelas 10 SMK', 'Kelas 10 SMK'], ['Kelas 11 SMK', 'Kelas 11 SMK'], ['Kelas 12 SMK', 'Kelas 12 SMK'],
+          ['Kelas 10 SMA', 'Kelas 10 SMA'], ['Kelas 11 SMA', 'Kelas 11 SMA'], ['Kelas 12 SMA', 'Kelas 12 SMA'],
+          ['Kelas 1 Pondok', 'Kelas 1 Pondok'], ['Kelas 2 Pondok', 'Kelas 2 Pondok'], ['Kelas 3 Pondok', 'Kelas 3 Pondok'],
+          ['Kelas 4 Pondok', 'Kelas 4 Pondok'], ['Kelas 5 Pondok', 'Kelas 5 Pondok'], ['Kelas 6 Pondok', 'Kelas 6 Pondok']
+        ],
+        SD: [
+          ['', 'Semua Kelas SD'],
+          ['Kelas 1', 'Kelas 1'], ['Kelas 2', 'Kelas 2'], ['Kelas 3', 'Kelas 3'],
+          ['Kelas 4', 'Kelas 4'], ['Kelas 5', 'Kelas 5'], ['Kelas 6', 'Kelas 6']
+        ],
+        SMP: [
+          ['', 'Semua Kelas SMP'],
+          ['Kelas 7', 'Kelas 7'], ['Kelas 8', 'Kelas 8'], ['Kelas 9', 'Kelas 9']
+        ],
+        SMK: [
+          ['', 'Semua Kelas SMK'],
+          ['Kelas 10 SMK', 'Kelas 10'], ['Kelas 11 SMK', 'Kelas 11'], ['Kelas 12 SMK', 'Kelas 12']
+        ],
+        SMA: [
+          ['', 'Semua Kelas SMA'],
+          ['Kelas 10 SMA', 'Kelas 10'], ['Kelas 11 SMA', 'Kelas 11'], ['Kelas 12 SMA', 'Kelas 12']
+        ],
+        Pondok: [
+          ['', 'Semua Kelas Pondok'],
+          ['Kelas 1 Pondok', 'Kelas 1 Pondok'], ['Kelas 2 Pondok', 'Kelas 2 Pondok'], ['Kelas 3 Pondok', 'Kelas 3 Pondok'],
+          ['Kelas 4 Pondok', 'Kelas 4 Pondok'], ['Kelas 5 Pondok', 'Kelas 5 Pondok'], ['Kelas 6 Pondok', 'Kelas 6 Pondok']
+        ],
+        'Non-Mukim': [
+          ['', 'Semua Siswa Non-Mukim']
+        ]
+      };
+      const list = optionsMap[jVal] || optionsMap.all;
+      kSel.innerHTML = list.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+      if (selectedVal && list.some(([val]) => val.toLowerCase() === selectedVal.toLowerCase())) {
+        const match = list.find(([val]) => val.toLowerCase() === selectedVal.toLowerCase());
+        kSel.value = match[0];
+      } else {
+        kSel.value = '';
+      }
+    }
+
+    function onGuruKelasSelectChange() {
+      renderGuruQuickClasses();
+      renderGuruStudentChecklist();
+      renderGuruRecapTable();
+    }
+
+    function onGuruJenjangFilterChange() {
+      const jVal = document.getElementById('guru-filter-jenjang')?.value || 'all';
+      const catSel = document.getElementById('guru-session-category');
+      if (catSel && jVal === 'Pondok') {
+        catSel.value = 'pondok';
+        onGuruSessionCategoryChange();
+      }
+      populateGuruKelasDropdown(jVal, '');
+      renderGuruQuickClasses();
+      renderGuruStudentChecklist();
+      renderGuruRecapTable();
+    }
+
     function renderStudentsTable() {
       const tbody = document.getElementById('tbody-santri');
       if (!tbody) return;
       const query = (document.getElementById('search-santri-input')?.value || '').toLowerCase().trim();
+      const jenjangFilter = document.getElementById('filter-santri-jenjang')?.value || 'all';
       const kelasFilter = (document.getElementById('filter-santri-kelas')?.value || 'all').toLowerCase().trim();
       const filtered = appState.students.filter(s => {
+        if (!matchStudentJenjang(s, jenjangFilter)) return false;
         const matchQuery = !query ||
           s.nis.toLowerCase().includes(query) ||
           s.name.toLowerCase().includes(query) ||
@@ -3710,6 +3952,56 @@
       }).join('');
     }
 
+    function detectJenjangUnitFromKelas(jenjangStr) {
+      const s = String(jenjangStr || '').toLowerCase();
+      if (['kelas 1', 'kelas 2', 'kelas 3', 'kelas 4', 'kelas 5', 'kelas 6'].some(k => s === k || s.startsWith(k + ' '))) return 'SD';
+      if (['kelas 7', 'kelas 8', 'kelas 9'].some(k => s === k || s.startsWith(k + ' '))) return 'SMP';
+      if (s.includes('sma')) return 'SMA';
+      if (['kelas 10', 'kelas 11', 'kelas 12', 'smk'].some(k => s.includes(k))) return 'SMK';
+      if (s.includes('pondok')) return 'Pondok';
+      return 'SMP';
+    }
+
+    function onStudentModalJenjangChange(selectedKelasValue = '') {
+      const unit = document.getElementById('st-jenjang-unit')?.value || 'SMP';
+      const kSel = document.getElementById('st-jenjang');
+      if (!kSel) return;
+      const map = {
+        SD: [
+          ['Kelas 1', 'Kelas 1'],
+          ['Kelas 2', 'Kelas 2'],
+          ['Kelas 3', 'Kelas 3'],
+          ['Kelas 4', 'Kelas 4'],
+          ['Kelas 5', 'Kelas 5'],
+          ['Kelas 6', 'Kelas 6']
+        ],
+        SMP: [
+          ['Kelas 7', 'Kelas 7'],
+          ['Kelas 8', 'Kelas 8'],
+          ['Kelas 9', 'Kelas 9']
+        ],
+        SMK: [
+          ['Kelas 10 SMK', 'Kelas 10'],
+          ['Kelas 11 SMK', 'Kelas 11'],
+          ['Kelas 12 SMK', 'Kelas 12']
+        ],
+        SMA: [
+          ['Kelas 10 SMA', 'Kelas 10'],
+          ['Kelas 11 SMA', 'Kelas 11'],
+          ['Kelas 12 SMA', 'Kelas 12']
+        ],
+        Pondok: [
+          ['Santri Pondok Murni', 'Santri Pondok Murni']
+        ]
+      };
+      const opts = map[unit] || map.SMP;
+      kSel.innerHTML = opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+      if (selectedKelasValue && opts.some(([val]) => val.toLowerCase() === selectedKelasValue.toLowerCase())) {
+        const match = opts.find(([val]) => val.toLowerCase() === selectedKelasValue.toLowerCase());
+        kSel.value = match[0];
+      }
+    }
+
     function toggleStudentModalCustomFee() {
       const cat = document.getElementById('st-category')?.value || 'mandiri';
       const wrap = document.getElementById('st-custom-fee-wrap');
@@ -3728,7 +4020,9 @@
         document.getElementById('st-nis').value = st.nis;
         document.getElementById('st-pin').value = st.pin;
         document.getElementById('st-name').value = st.name;
-        document.getElementById('st-jenjang').value = st.jenjang;
+        const unitSel = document.getElementById('st-jenjang-unit');
+        if (unitSel) unitSel.value = detectJenjangUnitFromKelas(st.jenjang);
+        onStudentModalJenjangChange(st.jenjang);
         document.getElementById('st-kelas').value = st.kelas;
         const pKelasEl = document.getElementById('st-pondok-kelas');
         const kamarEl = document.getElementById('st-kamar');
@@ -3751,7 +4045,9 @@
         document.getElementById('st-nis').value = '';
         document.getElementById('st-pin').value = String(Math.floor(1000 + Math.random() * 9000));
         document.getElementById('st-name').value = '';
-        document.getElementById('st-jenjang').value = '';
+        const unitSelNew = document.getElementById('st-jenjang-unit');
+        if (unitSelNew) unitSelNew.value = 'SMP';
+        onStudentModalJenjangChange('Kelas 7');
         document.getElementById('st-kelas').value = '';
         const pKelasEl = document.getElementById('st-pondok-kelas');
         const kamarEl = document.getElementById('st-kamar');
@@ -4832,7 +5128,9 @@
         .map(t => t.trim().toLowerCase())
         .filter(Boolean);
 
+      const guruJenjang = document.getElementById('guru-filter-jenjang')?.value || 'all';
       return appState.students.filter(st => {
+        if (!matchStudentJenjang(st, guruJenjang)) return false;
         const matchSearch = !searchQ ||
           st.name.toLowerCase().includes(searchQ) ||
           st.nis.toLowerCase().includes(searchQ) ||
@@ -4907,12 +5205,19 @@
     }
 
     function selectGuruQuickClass(kelasName) {
-      const kelasInp = document.getElementById('guru-session-kelas');
+      const jSel = document.getElementById('guru-filter-jenjang');
       const catSel = document.getElementById('guru-session-category');
-      if (kelasInp) kelasInp.value = kelasName;
-      if (catSel && kelasName.toLowerCase().includes('pondok')) {
-        catSel.value = 'pondok';
-        onGuruSessionCategoryChange();
+      if (!kelasName) {
+        if (jSel) jSel.value = 'all';
+        populateGuruKelasDropdown('all', '');
+      } else {
+        const unit = detectJenjangUnitFromKelas(kelasName);
+        if (jSel) jSel.value = unit;
+        populateGuruKelasDropdown(unit, kelasName);
+        if (catSel && kelasName.toLowerCase().includes('pondok')) {
+          catSel.value = 'pondok';
+          onGuruSessionCategoryChange();
+        }
       }
       renderGuruQuickClasses();
       renderGuruStudentChecklist();
@@ -5144,6 +5449,14 @@
         showToast('Tidak ada siswa di daftar kelas saat ini.', 'warning');
         return;
       }
+      const jenjangAktif = document.getElementById('guru-filter-jenjang')?.value || 'all';
+      const sessionKelasCek = (document.getElementById('guru-session-kelas')?.value || '').trim();
+      if (jenjangAktif === 'all' && !sessionKelasCek) {
+        showToast('Pilih Jenjang (SD / SMP / SMK / SMA / Pondok) atau Kelas terlebih dahulu sebelum klik Hadirkan Semua!', 'warning');
+        return;
+      }
+      const labelTarget = sessionKelasCek || jenjangAktif;
+      if (!confirm(`Tandai HADIR untuk ${filtered.length} siswa pada "${labelTarget}"?`)) return;
 
       const sessionCat = document.getElementById('guru-session-category')?.value || 'mapel';
       const sessionMapel = (document.getElementById('guru-session-mapel')?.value || teacher.mapel || '').trim();
@@ -7338,6 +7651,14 @@
       updateViewLayout();
     }
 
+    function togglePpdbTransferFields() {
+      const entryType = document.getElementById('ppdb-entry-type')?.value || 'Baru';
+      const wrap = document.getElementById('ppdb-transfer-wrap');
+      const cardPindah = document.getElementById('ppdb-card-pindah');
+      if (wrap) wrap.classList.toggle('hidden', entryType !== 'Pindahan');
+      if (cardPindah) cardPindah.classList.toggle('hidden', entryType !== 'Pindahan');
+    }
+
     function togglePpdbSpecialDocNotice() {
       const cat = document.getElementById('ppdb-category')?.value || 'mandiri';
       const alertBox = document.getElementById('ppdb-special-doc-alert');
@@ -7387,6 +7708,9 @@
       const prevSchool = document.getElementById('ppdb-prev-school').value.trim();
       const jenjang = document.getElementById('ppdb-jenjang').value;
       const program = document.getElementById('ppdb-program').value;
+      const entryType = document.getElementById('ppdb-entry-type')?.value || 'Baru';
+      const transferFrom = (document.getElementById('ppdb-transfer-from')?.value || '').trim();
+      const transferReason = (document.getElementById('ppdb-transfer-reason')?.value || '').trim();
       const category = document.getElementById('ppdb-category').value;
       const address = document.getElementById('ppdb-address').value.trim();
       const father = document.getElementById('ppdb-father').value.trim();
@@ -7422,6 +7746,9 @@
         prevSchool,
         jenjang,
         program,
+        entryType,
+        transferFrom,
+        transferReason,
         category,
         address,
         father,
@@ -7438,9 +7765,10 @@
       appState.ppdbApplicants.unshift(applicant);
       persistNode('ppdbApplicants');
 
-      currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '' };
+      currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '', pindah: '' };
       e.target.reset();
-      ['photo', 'ktp', 'kk', 'ijazah', 'kematian', 'sktm'].forEach(k => {
+      togglePpdbTransferFields();
+      ['photo', 'ktp', 'kk', 'ijazah', 'kematian', 'sktm', 'pindah'].forEach(k => {
         const p = document.getElementById(`ppdb-prev-${k}`);
         if (p) p.textContent = 'Pratinjau';
       });
