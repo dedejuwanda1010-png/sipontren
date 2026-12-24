@@ -4201,13 +4201,6 @@
 <body>
   <div style="max-width:680px;margin:0 auto;">${box.outerHTML}</div>
   <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js');
-      });
-    }
-  </script>
 </body>
 </html>`);
           printWin.document.close();
@@ -7805,6 +7798,13 @@
       initRoleRouting();
       renderAll();
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
   </script>
 </body>
 </html>
