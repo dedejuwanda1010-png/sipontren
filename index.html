@@ -113,6 +113,989 @@
   <!-- PWA Manifest & Theme -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#065f46" />
+  <meta name="description" content="SIPONTREN — Al Jailani Firdaus Digital Ecosystem. Mencetak Generasi Qur'ani, Berilmu, Berakhlak Mulia." />
+
+
+  <!-- SIPONTREN visual refresh: presentation-only overrides; application logic and markup remain intact. -->
+  <style id="sipontren-visual-refresh">
+    :root {
+      color-scheme: light;
+      --sip-green: #075b46;
+      --sip-green-deep: #064535;
+      --sip-green-soft: #e8f3ee;
+      --sip-gold: #d6a64a;
+      --sip-ink: #172b25;
+      --sip-muted: #64756e;
+      --sip-line: #e2eae5;
+      --sip-paper: #ffffff;
+      --sip-bg: #f4f7f4;
+      --sip-radius: 20px;
+      --sip-shadow: 0 8px 28px rgba(20, 55, 40, .065);
+    }
+    html { scroll-behavior: smooth; background: var(--sip-bg); }
+    body {
+      background: radial-gradient(ellipse at 50% -15%, #e4f0e8 0, transparent 42%), var(--sip-bg) !important;
+      color: var(--sip-ink) !important;
+      letter-spacing: -.012em;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(214,166,74,.55) !important;
+      outline-offset: 2px;
+    }
+    .islamic-header {
+      background-color: var(--sip-green-deep) !important;
+      background-image: radial-gradient(rgba(232, 196, 117, .15) 1px, transparent 1px), linear-gradient(120deg, #064535, #087052 58%, #075b46) !important;
+      background-size: 18px 18px, auto !important;
+      box-shadow: 0 8px 24px rgba(5, 55, 39, .16) !important;
+    }
+    header.sticky { backdrop-filter: blur(14px); }
+    header .max-w-7xl { padding-top: 14px !important; padding-bottom: 14px !important; }
+    header h1 { letter-spacing: -.035em !important; }
+    header button, main button, section button {
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease, background-color .18s ease;
+    }
+    header button:hover, main button:hover, section button:hover { filter: brightness(1.025); }
+    header button:active, main button:active, section button:active { transform: translateY(1px); }
+    main, section { scroll-margin-top: 92px; }
+    main#view-admin { padding-top: 26px !important; padding-bottom: 48px !important; }
+    #view-wali, #view-guru, #view-ppdb { padding-top: 30px !important; padding-bottom: 48px !important; }
+    #view-wali > *, #view-guru > *, #view-ppdb > *, #view-admin > * { min-width: 0; }
+    #view-wali .bg-white, #view-guru .bg-white, #view-ppdb .bg-white,
+    #view-admin .bg-white, #view-admin .admin-panel {
+      border-color: var(--sip-line) !important;
+      box-shadow: var(--sip-shadow) !important;
+    }
+    #view-wali .rounded-3xl, #view-guru .rounded-3xl, #view-ppdb .rounded-3xl,
+    #view-admin .admin-panel { border-radius: var(--sip-radius) !important; }
+    #view-admin nav[aria-label], #view-admin > nav {
+      position: sticky; top: 78px; z-index: 20;
+      padding: 10px !important; margin: 0 -2px 2px;
+      border: 1px solid rgba(220,232,224,.9); border-radius: 18px;
+      background: rgba(248,251,248,.94); backdrop-filter: blur(14px);
+      box-shadow: 0 6px 20px rgba(20,55,40,.06);
+      overflow-x: auto; flex-wrap: nowrap !important; scrollbar-width: none;
+    }
+    #view-admin > nav::-webkit-scrollbar { display:none; }
+    #view-admin .admin-tab { flex: 0 0 auto; border-radius: 12px !important; padding: 10px 13px !important; }
+    #view-admin .admin-tab.bg-emerald-800 { background: var(--sip-green) !important; box-shadow: 0 4px 12px rgba(7,91,70,.2) !important; }
+    #view-admin .admin-tab:not(.bg-emerald-800) { background: #fff !important; border-color: var(--sip-line) !important; }
+    #view-admin .admin-tab:not(.bg-emerald-800):hover { background: var(--sip-green-soft) !important; }
+    #view-admin .admin-panel { overflow: hidden; }
+    #view-admin .admin-panel > .p-4, #view-admin .admin-panel > .p-5 { border-color: var(--sip-line); }
+    #view-admin h2, #view-admin h3, #view-wali h2, #view-guru h2, #view-ppdb h2 { letter-spacing: -.035em; }
+    #view-admin .grid > .bg-white, #view-wali .grid > .bg-white { transition: transform .2s ease, box-shadow .2s ease; }
+    #view-admin .grid > .bg-white:hover, #view-wali .grid > .bg-white:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(20,55,40,.09) !important; }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select, textarea {
+      min-height: 42px;
+      border-color: #d8e3dc !important;
+      border-radius: 12px !important;
+      background-color: #fff;
+      color: var(--sip-ink);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    textarea { min-height: 88px; }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+    select:focus, textarea:focus {
+      border-color: #4b9a7d !important;
+      box-shadow: 0 0 0 3px rgba(75,154,125,.13) !important;
+      outline: none;
+    }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--sip-green); }
+    label { color: #42564c; }
+    button.bg-emerald-700, button.bg-emerald-800, .bg-emerald-700 button {
+      box-shadow: 0 5px 13px rgba(7,91,70,.16);
+    }
+    button.bg-emerald-700:hover, button.bg-emerald-800:hover { filter: brightness(1.08); }
+    table { border-collapse: separate; border-spacing: 0; }
+    th { color: #43574d !important; font-weight: 800 !important; letter-spacing: .015em; }
+    td, th { border-color: var(--sip-line) !important; }
+    tbody tr:hover { background-color: #f5faf6; }
+    #toast-container { z-index: 100 !important; }
+    .printable-area, .printable-receipt, .printable-bulk-cards { box-shadow: none !important; }
+    @media (max-width: 768px) {
+      header .max-w-7xl { align-items: flex-start !important; }
+      header .max-w-7xl > .flex:last-child { width: 100%; flex-wrap: wrap; }
+      header .max-w-7xl > .flex:last-child > button,
+      header #admin-top-controls > button { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+      header #admin-top-controls { width: 100%; }
+      header h1 { font-size: 15px !important; }
+      header #hdr-school-name { font-size: 10px !important; }
+      main#view-admin { padding: 16px 12px 32px !important; }
+      #view-wali, #view-guru, #view-ppdb { padding: 18px 12px 32px !important; }
+      #view-admin > nav { top: 0; margin-left: 0; margin-right: 0; }
+      #view-admin .admin-panel, #view-admin .bg-white.rounded-3xl,
+      #view-guru .bg-white.rounded-3xl, #view-wali .bg-white.rounded-3xl,
+      #view-ppdb form { border-radius: 16px !important; }
+      #view-admin .admin-panel > .p-5, #view-admin .admin-panel > .p-6 { padding: 14px !important; }
+      #view-admin .grid, #view-guru .grid, #view-wali .grid { min-width: 0; }
+      #view-admin table, #view-guru table, #view-wali table { min-width: 620px; }
+      #view-admin .overflow-x-auto, #view-guru .overflow-x-auto, #view-wali .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+      #view-admin button, #view-guru button, #view-wali button, #view-ppdb button { min-height: 38px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    @media print {
+      html, body { background: #fff !important; }
+      header, #view-admin > nav { box-shadow: none !important; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* Compact admin menu: concise labels and responsive grid. */
+    #view-admin > .sip-admin-nav {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px !important;
+      width: 100%;
+      padding: 10px !important;
+      margin: 0 0 4px !important;
+      border: 1px solid #e2eae5;
+      border-radius: 18px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 6px 20px rgba(20,55,40,.055);
+      overflow: visible !important;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 9px 10px !important;
+      border: 1px solid #e3ebe5;
+      border-radius: 12px !important;
+      font-size: 11px;
+      line-height: 1.2;
+      font-weight: 750;
+      white-space: nowrap;
+      box-shadow: none !important;
+      cursor: pointer;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-item > span:first-of-type {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-item.bg-emerald-800 {
+      background: #075b46 !important;
+      border-color: #075b46 !important;
+      color: #fff !important;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-kiosk {
+      background: #fff9e9;
+      border-color: #f1d58d;
+      color: #76520b;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-badge.hidden { display: none !important; }
+    @media (max-width: 768px) {
+      #view-admin > .sip-admin-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px !important;
+        padding: 8px !important;
+        position: static;
+      }
+      #view-admin > .sip-admin-nav .sip-nav-item {
+        min-height: 40px;
+        justify-content: flex-start;
+        padding: 9px 10px !important;
+        font-size: 10.5px;
+      }
+    }
+    @media (min-width: 769px) and (max-width: 1050px) {
+      #view-admin > .sip-admin-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <style id="sipontren-premium-system">
+    :root {
+      --sip-emerald:#087653; --sip-emerald-dark:#064b38; --sip-emerald-deep:#043b2d;
+      --sip-emerald-pale:#eaf5ef; --sip-gold:#d8ad50; --sip-gold-pale:#fff7e5;
+      --sip-ink:#172a23; --sip-muted:#687a71; --sip-border:#e3ebe5;
+      --sip-canvas:#f4f7f4; --sip-card-shadow:0 10px 30px rgba(20,58,41,.065);
+      --sip-card-hover:0 14px 34px rgba(20,58,41,.105);
+    }
+    html{background:var(--sip-canvas)}
+    body{
+      background:radial-gradient(ellipse at 8% 0%,rgba(216,173,80,.09),transparent 28rem),
+      radial-gradient(ellipse at 95% 8%,rgba(8,118,83,.07),transparent 30rem),var(--sip-canvas)!important;
+      color:var(--sip-ink)!important;font-family:"Plus Jakarta Sans",sans-serif!important
+    }
+    ::selection{background:rgba(8,118,83,.16);color:var(--sip-emerald-deep)}
+    button,input,select,textarea{font-family:inherit}
+    button{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s}
+    button:active{transform:translateY(1px)}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+      outline:3px solid rgba(216,173,80,.55)!important;outline-offset:2px
+    }
+
+    /* Premium identity header */
+    header.islamic-header{
+      background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.09) 1px,transparent 1.5px) 0 0/18px 18px,
+      linear-gradient(115deg,#043d2e 0%,#087653 58%,#075b43 100%)!important;
+      border-bottom:1px solid rgba(255,255,255,.12)!important;
+      box-shadow:0 8px 28px rgba(4,59,45,.16)!important
+    }
+    header.islamic-header .max-w-7xl{padding-top:13px!important;padding-bottom:13px!important}
+    #hdr-logo-wrap{
+      width:48px!important;height:48px!important;border:2px solid rgba(255,255,255,.72);
+      border-radius:15px!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important
+    }
+    #hdr-pesantren-name{letter-spacing:-.035em}
+    #hdr-school-name{color:rgba(238,250,243,.82)!important}
+
+    /* Comfortable page widths and spacing */
+    #view-admin,#view-wali,#view-guru,#view-ppdb{padding-top:22px!important;padding-bottom:34px!important}
+    #view-admin{max-width:1440px!important}
+    #view-wali,#view-guru,#view-ppdb{max-width:1120px!important}
+
+    /* Compact, balanced admin menu */
+    #view-admin>.sip-admin-nav{
+      display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px!important;
+      width:100%;padding:12px!important;margin:0 0 2px!important;
+      border:1px solid rgba(220,233,224,.95);border-radius:20px;
+      background:rgba(255,255,255,.94);box-shadow:var(--sip-card-shadow);overflow:visible!important
+    }
+    #view-admin>.sip-admin-nav .sip-nav-item{
+      min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 12px!important;border:1px solid var(--sip-border)!important;
+      border-radius:13px!important;background:#fff;color:#40534a;font-size:11px!important;
+      font-weight:750!important;white-space:nowrap;box-shadow:none!important
+    }
+    #view-admin>.sip-admin-nav .sip-nav-item>span:first-of-type{overflow:hidden;text-overflow:ellipsis}
+    #view-admin>.sip-admin-nav .sip-nav-item.bg-emerald-800{
+      background:linear-gradient(135deg,#087653,#06583f)!important;color:#fff!important;
+      border-color:#087653!important;box-shadow:0 5px 12px rgba(8,118,83,.16)!important
+    }
+    #view-admin>.sip-admin-nav>.sip-nav-kiosk{
+      background:var(--sip-gold-pale)!important;color:#775514!important;border-color:#efdcad!important
+    }
+    #view-admin>.sip-admin-nav .sip-nav-item:hover{border-color:#a8cbbb!important;background:#f2f8f4!important}
+    #view-admin>.sip-admin-nav .sip-nav-item.bg-emerald-800:hover{background:#064b38!important;color:#fff!important}
+    #view-admin>.sip-admin-nav .sip-nav-badge{
+      display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+      padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font-size:10px;font-weight:800
+    }
+
+    /* Unified premium cards across all working portals */
+    #view-admin .bg-white.rounded-2xl,#view-admin .bg-white.rounded-3xl,
+    #view-wali .bg-white.rounded-2xl,#view-wali .bg-white.rounded-3xl,
+    #view-guru .bg-white.rounded-2xl,#view-guru .bg-white.rounded-3xl,
+    #view-ppdb .bg-white.rounded-2xl,#view-ppdb .bg-white.rounded-3xl{
+      border-color:var(--sip-border)!important;box-shadow:var(--sip-card-shadow)
+    }
+    #view-admin .bg-white.rounded-2xl:hover,#view-admin .bg-white.rounded-3xl:hover{
+      box-shadow:var(--sip-card-hover)
+    }
+    #view-admin h2,#view-admin h3,#view-wali h2,#view-wali h3,
+    #view-guru h2,#view-guru h3,#view-ppdb h2,#view-ppdb h3{letter-spacing:-.025em}
+    .islamic-header{
+      background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.10) 1px,transparent 1.5px) 0 0/18px 18px,
+      linear-gradient(118deg,#064b38 0%,#087653 58%,#0b805b 100%)!important;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 12px 28px rgba(4,75,56,.15)!important
+    }
+
+    /* Login and PPDB */
+    #wali-login-card,#guru-login-card{
+      border-radius:25px!important;overflow:hidden;
+      box-shadow:0 18px 48px rgba(15,59,41,.11)!important
+    }
+    #wali-login-card>.islamic-header,#guru-login-card>.islamic-header{padding:30px 24px!important}
+    #view-ppdb form,#view-wali form,#view-guru form{
+      border-color:var(--sip-border)!important;border-radius:22px!important
+    }
+    input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{
+      border-color:#dce7df!important;border-radius:12px!important;background-color:#fff;color:var(--sip-ink);
+      min-height:40px;transition:border-color .16s,box-shadow .16s
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color:#13835f!important;box-shadow:0 0 0 3px rgba(19,131,95,.10)!important;outline:none!important
+    }
+    input[type=file]{max-width:100%;font-size:11px;color:var(--sip-muted)}
+
+    /* Buttons retain all original click handlers */
+    #view-admin button[class*=bg-emerald-],#view-wali button[class*=bg-emerald-],
+    #view-guru button[class*=bg-emerald-],#view-ppdb button[class*=bg-emerald-]{
+      box-shadow:0 4px 11px rgba(8,118,83,.12)
+    }
+    #view-admin button[class*=rounded-xl],#view-wali button[class*=rounded-xl],
+    #view-guru button[class*=rounded-xl],#view-ppdb button[class*=rounded-xl]{border-radius:12px}
+
+    /* Tables */
+    #view-admin table,#view-wali table,#view-guru table,#view-ppdb table{
+      border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:13px
+    }
+    #view-admin thead th,#view-wali thead th,#view-guru thead th{
+      background:#edf5f0!important;color:#315b48!important;font-weight:800;letter-spacing:.015em
+    }
+    #view-admin tbody tr:hover,#view-wali tbody tr:hover,#view-guru tbody tr:hover{background:#f6faf7}
+    #view-admin td,#view-admin th,#view-wali td,#view-wali th,#view-guru td,#view-guru th{
+      border-color:#e8eee9!important
+    }
+
+    /* Logo, QRIS and signature upload previews */
+    #cfg-logo-preview-box,#cfg-qris-preview-box,#cfg-sign-preview-box{
+      border:1px dashed #cbded2!important;border-radius:13px!important;
+      background:linear-gradient(145deg,#f8fbf8,#edf5f0)!important;min-height:96px
+    }
+    #hdr-logo-img{background:#fff}
+
+    @media(max-width:768px){
+      header.islamic-header .max-w-7xl{gap:10px!important}
+      #view-admin,#view-wali,#view-guru,#view-ppdb{
+        padding-left:12px!important;padding-right:12px!important;padding-top:16px!important
+      }
+      #view-admin>.sip-admin-nav{
+        grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;padding:9px!important
+      }
+      #view-admin>.sip-admin-nav .sip-nav-item{
+        justify-content:flex-start;min-height:42px;padding:9px 10px!important;font-size:10.5px!important
+      }
+      #view-admin .grid.grid-cols-2.lg\:grid-cols-4{gap:9px!important}
+      #wali-login-card,#guru-login-card{margin-left:auto;margin-right:auto}
+    }
+    @media(min-width:769px) and (max-width:1100px){
+      #view-admin>.sip-admin-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+    }
+  </style>
+
+
+  <style id="sipontren-premium-dashboard-v2">
+    :root {
+      --sip-pine: #075b43;
+      --sip-pine-deep: #063e30;
+      --sip-jade: #0b8060;
+      --sip-gold: #d8ad50;
+      --sip-ink: #182a23;
+      --sip-muted: #728078;
+      --sip-line: #e3ebe5;
+      --sip-paper: #ffffff;
+      --sip-bg: #f3f7f4;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 8% 2%, rgba(216,173,80,.12), transparent 25rem),
+        radial-gradient(ellipse at 96% 8%, rgba(11,128,96,.09), transparent 28rem),
+        var(--sip-bg) !important;
+      color: var(--sip-ink) !important;
+    }
+    header.islamic-header {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255,255,255,.12) 1px, transparent 1.6px) 0 0/19px 19px,
+        linear-gradient(115deg, #043b2d 0%, #087653 56%, #0b8060 100%) !important;
+      box-shadow: 0 9px 30px rgba(4,59,45,.18) !important;
+    }
+    #view-admin {
+      max-width: 1480px !important;
+      padding-top: 22px !important;
+      padding-bottom: 42px !important;
+      gap: 20px !important;
+    }
+    #view-admin > .sip-admin-nav {
+      display: grid !important;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 9px !important;
+      padding: 12px !important;
+      border: 1px solid #e2ebe4 !important;
+      border-radius: 20px !important;
+      background: rgba(255,255,255,.94) !important;
+      box-shadow: 0 8px 28px rgba(20,58,41,.06) !important;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-item {
+      min-width: 0; min-height: 45px;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      border: 1px solid #e6ede8 !important; border-radius: 13px !important;
+      padding: 10px 12px !important; background: #fff;
+      color: #40534a; font-size: 11px !important; font-weight: 750 !important;
+      box-shadow: none !important; white-space: nowrap;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-item.bg-emerald-800 {
+      background: linear-gradient(135deg,#087653,#064b38) !important;
+      color: #fff !important; border-color: #087653 !important;
+      box-shadow: 0 5px 14px rgba(8,118,83,.18) !important;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-kiosk {
+      background: #fff8e8 !important; border-color: #f0dfb7 !important; color: #765515 !important;
+    }
+    #view-admin > .sip-admin-nav .sip-nav-item span {
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .sip-dashboard-intro {
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      min-height: 148px; padding: 27px 32px;
+      border: 1px solid rgba(255,255,255,.16); border-radius: 24px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 82% 22%, rgba(255,255,255,.11) 1px, transparent 1.7px) 0 0/19px 19px,
+        radial-gradient(ellipse at 95% 110%, rgba(216,173,80,.24), transparent 22rem),
+        linear-gradient(115deg,#063e30 0%,#087653 58%,#0a7656 100%);
+      box-shadow: 0 15px 36px rgba(4,70,50,.16);
+    }
+    .sip-dashboard-intro::after {
+      content:""; position:absolute; z-index:-1; width:300px; height:300px;
+      right:-95px; top:-165px; border:1px solid rgba(255,255,255,.13); border-radius:50%;
+      box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02);
+    }
+    .sip-dashboard-intro-copy { min-width:0; }
+    .sip-eyebrow {
+      display:inline-flex; align-items:center; gap:8px; margin-bottom:10px;
+      color:#f5d88e; font-size:9px; font-weight:850; letter-spacing:.15em;
+    }
+    .sip-eyebrow-dot { width:7px; height:7px; border-radius:50%; background:#e6c36c; box-shadow:0 0 0 4px rgba(230,195,108,.15); }
+    .sip-dashboard-intro h2 {
+      margin:0; color:#fff; font-size:clamp(22px,3vw,30px); line-height:1.12;
+      font-weight:900; letter-spacing:-.045em;
+    }
+    .sip-dashboard-intro p { margin:8px 0 0; color:rgba(242,250,245,.82); font-size:12px; }
+    .sip-dashboard-intro-mark {
+      position:relative; display:grid; place-items:center; flex:0 0 auto;
+      width:86px; height:86px; border:1px solid rgba(255,255,255,.28);
+      border-radius:25px; background:rgba(255,255,255,.10); color:#f4d88f;
+      font-size:35px; backdrop-filter:blur(5px);
+    }
+    .sip-dashboard-intro-mark svg { width:39px; height:39px; stroke-width:1.6; }
+    .sip-mark-orbit { position:absolute; inset:-9px; border:1px solid rgba(255,255,255,.12); border-radius:30px; transform:rotate(12deg); }
+
+    .sip-kpi-grid {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px;
+    }
+    .sip-kpi-card {
+      position:relative; min-width:0; overflow:hidden;
+      padding:19px 20px 16px; border:1px solid var(--sip-line);
+      border-radius:20px; background:#fff;
+      box-shadow:0 8px 25px rgba(24,58,42,.055);
+      transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+    }
+    .sip-kpi-card:hover { transform:translateY(-3px); box-shadow:0 15px 32px rgba(24,58,42,.10); border-color:#cbded1; }
+    .sip-kpi-card::after {
+      content:""; position:absolute; width:115px; height:115px; right:-48px; bottom:-63px;
+      border-radius:50%; background:var(--sip-kpi-tint,rgba(8,118,83,.055));
+    }
+    .sip-kpi-students { --sip-kpi-tint:rgba(8,118,83,.08); --sip-kpi-accent:#087653; }
+    .sip-kpi-school { --sip-kpi-tint:rgba(14,165,113,.09); --sip-kpi-accent:#07966c; }
+    .sip-kpi-boarding { --sip-kpi-tint:rgba(217,145,38,.11); --sip-kpi-accent:#c77a16; }
+    .sip-kpi-finance { --sip-kpi-tint:rgba(216,173,80,.14); --sip-kpi-accent:#087653; }
+    .sip-kpi-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:17px; }
+    .sip-kpi-icon {
+      display:grid; place-items:center; width:39px; height:39px; border-radius:13px;
+      background:color-mix(in srgb,var(--sip-kpi-accent) 10%,white);
+      color:var(--sip-kpi-accent);
+    }
+    .sip-kpi-icon svg { width:19px; height:19px; stroke-width:2; }
+    .sip-kpi-tag {
+      padding:5px 8px; border-radius:999px; background:#f3f7f4;
+      color:#718077; font-size:8px; font-weight:850; letter-spacing:.08em;
+    }
+    .sip-kpi-label { margin:0; color:#718078; font-size:10px; font-weight:800; letter-spacing:.055em; text-transform:uppercase; }
+    .sip-kpi-value {
+      position:relative; z-index:1; margin:7px 0 0; color:var(--sip-kpi-accent);
+      font-size:clamp(27px,3vw,34px); font-weight:900; line-height:1.1; letter-spacing:-.055em;
+      font-variant-numeric:tabular-nums;
+    }
+    .sip-kpi-money { font-size:clamp(20px,2.3vw,27px); letter-spacing:-.04em; }
+    .sip-kpi-foot {
+      display:flex; align-items:center; gap:6px; margin:14px 0 0;
+      color:#89958e; font-size:9px; font-weight:650;
+    }
+    .sip-kpi-foot svg { width:12px; height:12px; }
+    .sip-finance-label-row { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .sip-period-pill { padding:4px 7px; border-radius:7px; background:#eaf7ef; color:#087653; font-size:8px; font-weight:850; white-space:nowrap; }
+    .sip-kpi-total {
+      position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between;
+      gap:8px; margin-top:13px; padding-top:10px; border-top:1px solid #edf1ed;
+      color:#849087; font-size:9px;
+    }
+    .sip-kpi-total strong { color:#24382e; font-size:11px; font-weight:850; text-align:right; }
+
+    #view-admin .admin-panel {
+      border:1px solid #e2ebe4 !important; border-radius:22px !important;
+      background:#fff !important; box-shadow:0 10px 30px rgba(24,58,42,.055) !important;
+    }
+    #view-admin .admin-panel > .p-5 {
+      background:linear-gradient(180deg,#fff,#fbfdfb);
+    }
+    #view-admin .admin-panel h2 { color:#173c2d !important; font-weight:850; }
+    #view-admin table thead th { background:#edf6f0 !important; color:#315b48 !important; }
+    #view-admin input:not([type=checkbox]):not([type=radio]):not([type=file]),
+    #view-admin select,#view-admin textarea {
+      border-color:#dce7df !important; border-radius:11px !important;
+    }
+
+    @media(max-width:900px) {
+      .sip-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #view-admin>.sip-admin-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:560px) {
+      #view-admin { padding:14px 11px 30px !important; gap:14px !important; }
+      .sip-dashboard-intro { min-height:125px; padding:20px 18px; border-radius:19px; }
+      .sip-dashboard-intro-mark { width:60px; height:60px; border-radius:18px; font-size:25px; }
+      .sip-dashboard-intro-mark svg { width:29px; height:29px; }
+      .sip-dashboard-intro p { max-width:245px; font-size:10px; line-height:1.5; }
+      .sip-eyebrow { font-size:7px; letter-spacing:.1em; }
+      .sip-kpi-grid { gap:9px; }
+      .sip-kpi-card { padding:14px 13px 13px; border-radius:16px; }
+      .sip-kpi-top { margin-bottom:13px; }
+      .sip-kpi-icon { width:33px; height:33px; border-radius:11px; }
+      .sip-kpi-tag { font-size:7px; padding:4px 6px; }
+      .sip-kpi-label { font-size:8px; line-height:1.4; }
+      .sip-kpi-value { font-size:26px; }
+      .sip-kpi-money { font-size:18px; }
+      .sip-kpi-foot { font-size:8px; margin-top:10px; }
+      .sip-kpi-total { align-items:flex-start; flex-direction:column; gap:3px; }
+      #view-admin>.sip-admin-nav { padding:8px !important; gap:6px !important; border-radius:16px !important; }
+      #view-admin>.sip-admin-nav .sip-nav-item { justify-content:flex-start; min-height:40px; padding:8px !important; font-size:10px !important; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .sip-kpi-card { transition:none; }
+      .sip-kpi-card:hover { transform:none; }
+    }
+  </style>
+
+
+  <style id="sipontren-hybrid-mobile-navigation">
+    .sip-mobile-hybrid { display:none; }
+    @media (max-width: 768px) {
+      body:has(#view-admin:not(.hidden)) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+      #view-admin { padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
+      #view-admin > .sip-admin-nav { display:none !important; }
+      .sip-mobile-hybrid {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        align-items:center;
+        gap:4px;
+        position:fixed;
+        z-index:45;
+        left:10px; right:10px;
+        bottom:calc(9px + env(safe-area-inset-bottom));
+        padding:7px;
+        border:1px solid rgba(220,233,224,.96);
+        border-radius:19px;
+        background:rgba(255,255,255,.96);
+        box-shadow:0 10px 32px rgba(4,59,45,.17);
+        backdrop-filter:blur(18px);
+        -webkit-backdrop-filter:blur(18px);
+      }
+      .sip-mobile-nav-item {
+        min-width:0; min-height:48px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        gap:4px; padding:5px 2px;
+        border:0; border-radius:12px;
+        background:transparent; color:#607168;
+        font-size:9px; font-weight:800; line-height:1.1;
+        text-decoration:none; cursor:pointer;
+      }
+      .sip-mobile-nav-item svg { width:19px; height:19px; stroke-width:2.1; }
+      .sip-mobile-nav-item:active { background:#eaf5ef; color:#075b43; }
+      .sip-mobile-menu { position:relative; min-width:0; }
+      .sip-mobile-menu > summary { list-style:none; }
+      .sip-mobile-menu > summary::-webkit-details-marker { display:none; }
+      .sip-mobile-menu[open] > summary {
+        background:#eaf5ef; color:#075b43;
+      }
+      .sip-mobile-drawer {
+        position:absolute;
+        right:-7px;
+        bottom:calc(100% + 15px);
+        width:min( min(340px, calc(100vw - 20px)), 340px );
+        max-height:min(68vh, 560px);
+        overflow-y:auto;
+        padding:10px;
+        border:1px solid #dfe9e2;
+        border-radius:20px;
+        background:#fff;
+        box-shadow:0 18px 48px rgba(4,59,45,.22);
+      }
+      .sip-mobile-drawer-head {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:9px 9px 13px; margin-bottom:5px;
+        border-bottom:1px solid #edf2ee;
+      }
+      .sip-mobile-drawer-head strong {
+        display:block; color:#123e2d; font-size:14px; font-weight:900;
+      }
+      .sip-mobile-drawer-head small {
+        display:block; margin-top:3px; color:#829087; font-size:10px;
+      }
+      .sip-mobile-drawer-brand {
+        display:grid; place-items:center; width:38px; height:38px;
+        border-radius:12px; background:#eaf5ef; color:#087653;
+      }
+      .sip-mobile-drawer-brand svg { width:20px; height:20px; }
+      .sip-mobile-drawer > button {
+        display:flex; align-items:center; gap:11px;
+        width:100%; min-height:44px; padding:9px 10px;
+        border:0; border-radius:11px; background:#fff;
+        color:#34483d; text-align:left; font-size:11px; font-weight:750;
+      }
+      .sip-mobile-drawer > button:active,
+      .sip-mobile-drawer > button:hover { background:#eff7f2; color:#075b43; }
+      .sip-mobile-drawer > button svg { width:17px; height:17px; color:#0b8060; flex:0 0 auto; }
+      /* On phones, menu is presented through the bottom drawer; desktop keeps its full nav. */
+      #view-admin > .sip-admin-nav .admin-tab { min-height:42px; }
+    }
+    @media (min-width:769px) {
+      .sip-mobile-hybrid { display:none !important; }
+    }
+  </style>
+
+
+  <style id="sipontren-premium-desktop-sidebar">
+    /* Desktop dashboard: persistent emerald sidebar; original menu actions retained. */
+    @media (min-width: 1024px) {
+      body { background: #f2f7f3 !important; }
+      #view-admin {
+        width: 100% !important; max-width: none !important;
+        margin: 0 !important; padding: 26px 30px 40px 278px !important;
+        gap: 22px !important;
+      }
+      #view-admin > .sip-admin-nav {
+        position: fixed !important; z-index: 60 !important;
+        inset: 0 auto 0 0 !important; width: 248px !important;
+        height: 100vh !important; overflow-y: auto !important;
+        display: flex !important; flex-direction: column !important;
+        align-items: stretch !important; justify-content: flex-start !important;
+        flex-wrap: nowrap !important; gap: 7px !important;
+        padding: 174px 14px 28px !important;
+        border: 0 !important; border-radius: 0 !important;
+        background:
+          radial-gradient(circle at 20% 8%, rgba(255,255,255,.09), transparent 170px),
+          linear-gradient(180deg,#07583f 0%,#064331 58%,#043729 100%) !important;
+        box-shadow: 8px 0 28px rgba(5,55,39,.10) !important;
+      }
+#view-admin > .sip-admin-nav .sip-nav-item {
+        width: 100% !important; min-height: 46px !important;
+        justify-content: flex-start !important; gap: 13px !important;
+        padding: 11px 13px !important; border: 1px solid transparent !important;
+        border-radius: 13px !important; background: transparent !important;
+        color: rgba(255,255,255,.88) !important; font-size: 12px !important;
+        box-shadow: none !important; text-align: left !important;
+      }
+      #view-admin > .sip-admin-nav .sip-nav-item i { color: #e6c36c !important; }
+      #view-admin > .sip-admin-nav .sip-nav-item.bg-emerald-800,
+      #view-admin > .sip-admin-nav .sip-nav-item[aria-current="page"] {
+        background: linear-gradient(100deg,#16865f,#0c704f) !important;
+        border-color: rgba(255,255,255,.12) !important; color: #fff !important;
+        box-shadow: 0 5px 15px rgba(0,0,0,.12) !important;
+      }
+      #view-admin > .sip-admin-nav .sip-nav-item:hover {
+        background: rgba(255,255,255,.10) !important;
+      }
+      #view-admin > .sip-admin-nav .sip-nav-kiosk {
+        margin-top: 8px !important; color: #f5d98e !important;
+        background: rgba(216,173,80,.12) !important;
+        border-color: rgba(216,173,80,.24) !important;
+      }
+      #view-admin > .sip-mobile-hybrid { display: none !important; }
+      #view-admin > .sip-dashboard-intro {
+        min-height: 160px !important; padding: 30px 36px !important;
+        border-radius: 22px !important;
+        background:
+          radial-gradient(circle at 82% 22%,rgba(255,255,255,.10) 1px,transparent 1.7px) 0 0/19px 19px,
+          radial-gradient(ellipse at 95% 110%,rgba(216,173,80,.25),transparent 22rem),
+          linear-gradient(110deg,#063e30 0%,#087653 58%,#0a7656 100%) !important;
+      }
+      #view-admin .sip-kpi-grid { gap: 16px !important; }
+      #view-admin .sip-kpi-card {
+        border-radius: 19px !important; box-shadow: 0 8px 24px rgba(22,65,45,.07) !important;
+      }
+      #view-admin .admin-panel {
+        border-radius: 20px !important; box-shadow: 0 8px 26px rgba(22,65,45,.06) !important;
+      }
+      header { padding-left: 248px !important; }
+      header > * { min-width: 0; }
+    }
+    @media (min-width: 1024px) and (max-width: 1200px) {
+      #view-admin { padding-left: 258px !important; padding-right: 20px !important; }
+      #view-admin > .sip-admin-nav { width: 230px !important; }
+      header { padding-left: 230px !important; }
+    }
+  </style>
+
+
+  <style id="sipontren-desktop-sidebar-overlap-fix">
+    @media (min-width: 1024px) {
+      #view-admin nav.sip-admin-nav {
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        position: fixed !important;
+        top: 0 !important; bottom: 0 !important; left: 0 !important;
+        width: 248px !important; height: 100vh !important;
+        padding: 174px 14px 28px !important;
+        margin: 0 !important;
+        overflow-y: auto !important; overflow-x: hidden !important;
+      }
+      #view-admin nav.sip-admin-nav::before {
+        top: 22px !important; left: 18px !important; right: 14px !important;
+        height: 125px !important; min-height: 125px !important;
+        box-sizing: border-box !important;
+        display: block !important;
+      }
+      #view-admin nav.sip-admin-nav > button.sip-nav-item {
+        position: relative !important;
+        flex: 0 0 auto !important;
+        width: 100% !important; min-height: 46px !important;
+        margin: 0 0 7px !important;
+      }
+      #view-admin nav.sip-admin-nav > button.sip-nav-item:first-child {
+        margin-top: 0 !important;
+      }
+    }
+  </style>
+
+
+  <style id="sipontren-desktop-brand-fix">
+    .sip-desktop-brand { display:none; }
+    @media (min-width: 1024px) {
+      #view-admin nav.sip-admin-nav {
+        box-sizing:border-box !important;
+        display:flex !important; flex-direction:column !important;
+        flex-wrap:nowrap !important; align-items:stretch !important;
+        justify-content:flex-start !important;
+        position:fixed !important; z-index:60 !important;
+        top:0 !important; bottom:0 !important; left:0 !important;
+        width:248px !important; height:100vh !important;
+        padding:18px 14px 28px !important; margin:0 !important;
+        overflow-y:auto !important; overflow-x:hidden !important;
+        gap:7px !important;
+        background:linear-gradient(180deg,#07583f 0%,#064331 58%,#043729 100%) !important;
+        border:0 !important; border-radius:0 !important;
+      }
+      #view-admin nav.sip-admin-nav .sip-desktop-brand {
+        display:flex !important; flex:0 0 auto !important;
+        align-items:center !important; gap:12px !important;
+        min-height:118px !important; width:100% !important;
+        box-sizing:border-box !important;
+        margin:0 0 12px !important; padding:8px 7px 18px !important;
+        border-bottom:1px solid rgba(255,255,255,.2) !important;
+        color:#fff !important;
+      }
+      #view-admin nav.sip-admin-nav .sip-desktop-brand-mark {
+        display:grid !important; place-items:center !important;
+        flex:0 0 52px !important; width:52px !important; height:52px !important;
+        border:1.5px solid #e6c36c !important; border-radius:16px !important;
+        color:#f0d58e !important; background:rgba(255,255,255,.06) !important;
+      }
+      #view-admin nav.sip-admin-nav .sip-desktop-brand-mark svg {
+        width:30px !important; height:30px !important;
+      }
+      #view-admin nav.sip-admin-nav .sip-desktop-brand-copy {
+        display:flex !important; flex-direction:column !important;
+        gap:5px !important; min-width:0 !important;
+        white-space:normal !important; color:#fff !important;
+      }
+      #view-admin nav.sip-admin-nav .sip-desktop-brand-copy strong {
+        display:block !important; font-size:19px !important;
+        line-height:1.15 !important; font-weight:900 !important;
+        letter-spacing:.015em !important; color:#fff !important;
+      }
+      #view-admin nav.sip-admin-nav .sip-desktop-brand-copy small {
+        display:block !important; font-size:10px !important;
+        line-height:1.5 !important; font-weight:600 !important;
+        color:rgba(255,255,255,.82) !important;
+      }
+      #view-admin nav.sip-admin-nav > button.sip-nav-item {
+        position:relative !important; display:flex !important;
+        flex:0 0 auto !important; width:100% !important;
+        min-height:45px !important; margin:0 0 2px !important;
+        justify-content:flex-start !important; gap:12px !important;
+        padding:10px 12px !important; box-sizing:border-box !important;
+        border-radius:12px !important; white-space:normal !important;
+        font-size:12px !important; line-height:1.25 !important;
+      }
+      #view-admin nav.sip-admin-nav > button.sip-nav-item span {
+        overflow:visible !important; text-overflow:clip !important;
+      }
+      #view-admin nav.sip-admin-nav > button.sip-nav-item.bg-emerald-800 {
+        background:linear-gradient(100deg,#16865f,#0c704f) !important;
+        color:#fff !important;
+      }
+    }
+  </style>
+
+
+  <style id="sipontren-guru-premium-refinement">
+    /* Guru portal refinement: presentation only; existing controls and handlers remain intact. */
+    #view-guru { max-width: 1180px !important; }
+    #guru-dashboard { gap: 22px !important; }
+    #guru-dashboard > .islamic-header {
+      position:relative; overflow:hidden; isolation:isolate;
+      min-height:132px; padding:25px 28px !important;
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:22px !important;
+      background:
+        radial-gradient(circle at 84% 20%,rgba(255,255,255,.11) 1px,transparent 1.7px) 0 0/18px 18px,
+        radial-gradient(ellipse at 96% 110%,rgba(230,195,108,.22),transparent 21rem),
+        linear-gradient(110deg,#063e30 0%,#087653 58%,#0a7656 100%) !important;
+      box-shadow:0 12px 30px rgba(4,70,50,.12) !important;
+    }
+    #guru-dashboard > .islamic-header::after {
+      content:""; position:absolute; z-index:-1; width:230px; height:230px;
+      right:-80px; top:-130px; border:1px solid rgba(255,255,255,.13);
+      border-radius:50%; box-shadow:0 0 0 20px rgba(255,255,255,.025),0 0 0 42px rgba(255,255,255,.02);
+    }
+    #guru-prof-name { letter-spacing:-.035em; line-height:1.15; }
+    #guru-prof-meta { max-width:780px; line-height:1.65 !important; }
+    #guru-live-clock { min-width:82px; text-align:center; letter-spacing:.06em; }
+    #guru-dashboard > #guru-announcements-box {
+      border-radius:19px !important; padding:17px !important;
+      background:linear-gradient(135deg,#fffdf4,#fff9e8) !important;
+      border-color:#ecd77c !important;
+      box-shadow:0 6px 20px rgba(107,84,20,.045);
+    }
+    #guru-announcements-list > * {
+      border:1px solid #e8e8df !important; border-radius:15px !important;
+      background:#fff !important; padding:13px !important;
+      box-shadow:0 3px 12px rgba(20,55,40,.035);
+      line-height:1.65;
+    }
+    #guru-dashboard > .bg-white {
+      border:1px solid #e1ebe4 !important; border-radius:21px !important;
+      box-shadow:0 8px 25px rgba(20,55,40,.055) !important;
+    }
+    #guru-dashboard label {
+      display:block; color:#244b3c !important;
+      font-size:11px !important; font-weight:800 !important;
+      margin-bottom:7px !important;
+    }
+    #guru-dashboard select, #guru-dashboard input:not([type="checkbox"]):not([type="radio"]) {
+      min-height:41px; border-color:#d8e4dc !important;
+      border-radius:11px !important; background-color:#fff;
+      color:#173d30; transition:border-color .16s ease,box-shadow .16s ease;
+    }
+    #guru-dashboard select:focus, #guru-dashboard input:focus {
+      outline:none !important; border-color:#16845f !important;
+      box-shadow:0 0 0 3px rgba(22,132,95,.12) !important;
+    }
+    #guru-quick-classes-bar {
+      padding:5px 0 13px; border-bottom:1px solid #edf1ed;
+      gap:7px !important;
+    }
+    #guru-quick-classes-bar button {
+      min-height:35px; padding:7px 12px !important;
+      border-radius:10px !important; font-weight:800 !important;
+    }
+    #guru-student-checklist {
+      border-color:#e1eae4 !important; border-radius:15px !important;
+      background:#fff;
+    }
+    #guru-student-checklist > * { padding:11px 13px !important; }
+    #guru-dashboard button { transition:filter .16s ease,transform .16s ease,box-shadow .16s ease; }
+    #guru-dashboard button:hover { filter:brightness(1.025); }
+    #guru-dashboard button:active { transform:translateY(1px); }
+    #guru-dashboard table { min-width:620px; }
+    #guru-dashboard thead th {
+      padding-top:12px !important; padding-bottom:12px !important;
+      color:#426354 !important; background:#f3f8f4 !important;
+      font-weight:850 !important; letter-spacing:.035em;
+    }
+    #guru-dashboard tbody td { padding-top:11px !important; padding-bottom:11px !important; }
+    #guru-dashboard .overflow-x-auto { scrollbar-width:thin; }
+    @media (min-width:1024px) {
+      #view-guru { padding-top:28px !important; }
+      #guru-dashboard > .bg-white:first-of-type { padding:20px !important; }
+    }
+    @media (max-width:700px) {
+      #view-guru { padding:16px 12px 30px !important; }
+      #guru-dashboard { gap:15px !important; }
+      #guru-dashboard > .islamic-header { padding:19px !important; border-radius:18px !important; }
+      #guru-prof-name { font-size:21px !important; }
+      #guru-prof-meta { font-size:10px !important; }
+      #guru-dashboard > #guru-announcements-box { padding:12px !important; }
+      #guru-dashboard > .bg-white { padding:14px !important; border-radius:17px !important; }
+      #guru-quick-classes-bar { overflow-x:auto; flex-wrap:nowrap !important; padding-bottom:12px; }
+      #guru-quick-classes-bar button { flex:0 0 auto; }
+      #guru-dashboard button { min-height:38px; }
+    }
+  </style>
+
+
+  <style id="sipontren-guru-profile-photo">
+    #guru-dashboard > .islamic-header .guru-profile-main {
+      display:flex; align-items:center; gap:18px; min-width:0;
+    }
+    #guru-dashboard .guru-profile-photo-wrap {
+      width:104px; height:104px; flex:0 0 104px;
+      display:grid; place-items:center; overflow:hidden;
+      border-radius:50%; border:3px solid rgba(255,255,255,.9);
+      background:linear-gradient(145deg,#e8f5ed,#cce8d8);
+      box-shadow:0 5px 18px rgba(0,0,0,.16);
+      color:#07583f; font-size:38px; font-weight:900;
+    }
+    #guru-dashboard .guru-profile-photo-wrap img {
+      width:100%; height:100%; object-fit:cover;
+    }
+    #guru-dashboard .guru-profile-photo-wrap img.hidden,
+    #guru-dashboard .guru-profile-photo-wrap span.hidden { display:none !important; }
+    @media(max-width:700px) {
+      #guru-dashboard > .islamic-header .guru-profile-main { gap:12px; }
+      #guru-dashboard .guru-profile-photo-wrap {
+        width:76px; height:76px; flex-basis:76px; font-size:29px;
+      }
+    }
+  </style>
+
+  <style id="sipontren-admin-teacher-photo">
+    #tr-photo-preview.hidden { display:none !important; }
+  </style>
+
+<style id="wali-mobile-simple-nav">
+  @media (max-width: 767.98px) {
+    #view-wali:has(#wali-dashboard:not(.hidden)) { padding-bottom: 5.75rem; }
+    #wali-dashboard[data-wali-active-tab="summary"] [data-wali-mobile-panel]:not([data-wali-mobile-panel="summary"]),
+    #wali-dashboard[data-wali-active-tab="attendance"] [data-wali-mobile-panel]:not([data-wali-mobile-panel="attendance"]),
+    #wali-dashboard[data-wali-active-tab="costs"] [data-wali-mobile-panel]:not([data-wali-mobile-panel="costs"]),
+    #wali-dashboard[data-wali-active-tab="permit"] [data-wali-mobile-panel]:not([data-wali-mobile-panel="permit"]) {
+      display: none !important;
+    }
+    #wali-mobile-bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: .45rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,.97); border-top: 1px solid #dbe7df;
+      box-shadow: 0 -5px 20px rgba(15,55,37,.10); backdrop-filter: blur(12px);
+    }
+    #wali-mobile-bottom-nav button {
+      min-width: 0; min-height: 3.15rem; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: .18rem;
+      border-radius: .8rem; color: #64748b; font-size: 10px;
+      line-height: 1.15; font-weight: 800; cursor: pointer;
+    }
+    #wali-mobile-bottom-nav button[aria-current="page"] { color: #047857; background: #ecfdf5; }
+  }
+  @media (min-width: 768px) {
+    #wali-mobile-bottom-nav { display: none !important; }
+    #wali-dashboard [data-wali-mobile-panel] { display: block !important; }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -126,21 +1109,22 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand & Cloud Status -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-emerald-950 flex items-center justify-center shadow-md shrink-0">
-          <i data-lucide="landmark" class="w-6 h-6"></i>
+        <div id="hdr-logo-wrap" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-emerald-950 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+          <i id="hdr-logo-fallback" data-lucide="landmark" class="w-6 h-6"></i>
+          <img id="hdr-logo-img" src="" alt="Logo Pondok Pesantren Al-Jailani Firdaus" class="hidden w-full h-full object-contain bg-white p-1" />
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 id="hdr-pesantren-name" class="text-base sm:text-lg font-extrabold tracking-tight">
-              Pondok Pesantren Al-Qowam
+              Pondok Pesantren Al-Jailani Firdaus
             </h1>
             <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
               <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span>Mode Offline / Lokal</span>
+              <span>Menghubungkan Supabase...</span>
             </span>
           </div>
           <p id="hdr-school-name" class="text-xs text-emerald-100/90 mt-0.5">
-            SMP / MTs Terpadu Al-Qowam • SIPONTREN v4.7
+            Al Jailani Firdaus Digital Ecosystem • SIPONTREN v4.7
           </p>
         </div>
       </div>
@@ -500,13 +1484,27 @@
       </form>
     </div>
 
-    <div id="wali-dashboard" class="hidden space-y-6">
-      <div class="islamic-header rounded-3xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold uppercase">Profil Santri</span>
-          <h2 id="wali-st-name" class="text-2xl font-extrabold">-</h2>
-          <p id="wali-st-meta" class="text-xs text-emerald-100">-</p>
-          <p id="wali-st-guardian" class="text-xs text-amber-200 font-semibold pt-0.5">-</p>
+    <div id="wali-dashboard" data-wali-active-tab="summary" class="hidden space-y-6">
+      <div data-wali-mobile-panel="summary">
+<div class="islamic-header rounded-3xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="shrink-0 flex flex-col items-center gap-2">
+            <div id="wali-st-photo-wrap" class="w-20 h-24 sm:w-24 sm:h-28 rounded-2xl border-2 border-white/80 bg-white/15 shadow-lg overflow-hidden flex items-center justify-center">
+              <span id="wali-st-photo-placeholder" class="text-3xl">👤</span>
+              <img id="wali-st-photo" alt="Foto santri" class="hidden w-full h-full object-cover" />
+            </div>
+            <label for="wali-st-photo-input" class="px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 border border-white/30 text-[10px] font-extrabold cursor-pointer text-center">
+              📷 Ganti Foto
+            </label>
+            <input id="wali-st-photo-input" type="file" accept="image/*" class="hidden" onchange="handleWaliStudentPhotoUpload(event)" />
+          </div>
+          <div class="space-y-1 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold uppercase">Profil Santri</span>
+            <h2 id="wali-st-name" class="text-2xl font-extrabold">-</h2>
+            <p id="wali-st-meta" class="text-xs text-emerald-100">-</p>
+            <p id="wali-st-guardian" class="text-xs text-amber-200 font-semibold pt-0.5">-</p>
+            <p class="text-[10px] text-emerald-100/90">Foto akan terlihat juga pada Portal Admin.</p>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -531,9 +1529,11 @@
           </button>
         </div>
       </div>
+</div>
 
       <!-- Riwayat & Status Pengajuan Izin Kepulangan Santri (Portal Wali) -->
-      <div class="bg-white rounded-2xl p-5 border border-sky-200 shadow-xs space-y-3">
+      <div data-wali-mobile-panel="permit">
+<div class="bg-white rounded-2xl p-5 border border-sky-200 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <i data-lucide="plane-takeoff" class="w-5 h-5 text-sky-700"></i>
@@ -546,17 +1546,21 @@
         </div>
         <div id="wali-permit-list" class="divide-y divide-slate-100 text-xs"></div>
       </div>
+</div>
 
       <!-- Status Antrean Konfirmasi QRIS Wali Santri Ini -->
-      <div id="wali-pending-qris-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
+      <div data-wali-mobile-panel="summary">
+<div id="wali-pending-qris-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
         <div class="flex items-center gap-2 text-xs font-extrabold text-amber-950">
           <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
           <span>Konfirmasi Pembayaran QRIS Menunggu Verifikasi Bendahara</span>
         </div>
         <div id="wali-pending-qris-list" class="space-y-1.5 text-xs"></div>
       </div>
+</div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div data-wali-mobile-panel="summary">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
           <p class="text-xs font-semibold text-slate-500">Total Tagihan (1 Tahun Ajaran)</p>
           <p id="wali-fin-total" class="text-xl font-extrabold text-slate-900 mt-1">Rp 0</p>
@@ -570,8 +1574,10 @@
           <p id="wali-fin-unpaid" class="text-xl font-extrabold text-rose-600 mt-1">Rp 0</p>
         </div>
       </div>
+</div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+      <div data-wali-mobile-panel="costs">
+<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <i data-lucide="calendar-days" class="w-5 h-5 text-emerald-700"></i>
@@ -581,9 +1587,11 @@
         </div>
         <div id="wali-month-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
       </div>
+</div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+        <div data-wali-mobile-panel="attendance">
+<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <i data-lucide="calendar-check" class="w-5 h-5 text-emerald-700"></i>
@@ -604,8 +1612,10 @@
           </div>
           <div id="wali-attendance-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
         </div>
+</div>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+        <div data-wali-mobile-panel="costs">
+<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <i data-lucide="wallet" class="w-5 h-5 text-amber-600"></i>
@@ -619,9 +1629,11 @@
           </div>
           <div id="wali-fee-list" class="divide-y divide-slate-100 text-xs"></div>
         </div>
+</div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+      <div data-wali-mobile-panel="costs">
+<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <i data-lucide="receipt" class="w-5 h-5 text-emerald-700"></i>
@@ -635,6 +1647,23 @@
         </div>
         <div id="wali-payment-history" class="divide-y divide-slate-100 text-xs"></div>
       </div>
+</div>
+      <!-- Navigasi ringkas khusus Portal Wali pada HP -->
+      <nav id="wali-mobile-bottom-nav" aria-label="Navigasi Portal Wali Santri" class="md:hidden">
+        <button type="button" data-wali-tab="summary" onclick="setWaliMobileTab('summary')" aria-label="Ringkasan">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Ringkasan</span>
+        </button>
+        <button type="button" data-wali-tab="attendance" onclick="setWaliMobileTab('attendance')" aria-label="Kehadiran">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i><span>Kehadiran</span>
+        </button>
+        <button type="button" data-wali-tab="costs" onclick="setWaliMobileTab('costs')" aria-label="Biaya">
+          <i data-lucide="wallet" class="w-5 h-5"></i><span>Biaya</span>
+        </button>
+        <button type="button" data-wali-tab="permit" onclick="setWaliMobileTab('permit')" aria-label="Izin">
+          <i data-lucide="file-check-2" class="w-5 h-5"></i><span>Izin</span>
+        </button>
+      </nav>
+
     </div>
   </section>
 
@@ -680,10 +1709,16 @@
     <!-- Dashboard Guru Mapel -->
     <div id="guru-dashboard" class="hidden space-y-6">
       <div class="islamic-header rounded-3xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold uppercase">Akun Pengajar Aktif</span>
-          <h2 id="guru-prof-name" class="text-2xl font-extrabold">-</h2>
-          <p id="guru-prof-meta" class="text-xs text-emerald-100">-</p>
+        <div class="guru-profile-main">
+          <div class="guru-profile-photo-wrap" aria-label="Foto profil guru">
+            <img id="guru-prof-photo" alt="Foto profil guru" class="hidden" />
+            <span id="guru-prof-photo-fallback" aria-hidden="true">G</span>
+          </div>
+          <div class="space-y-1 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold uppercase">Akun Pengajar Aktif</span>
+            <h2 id="guru-prof-name" class="text-2xl font-extrabold">-</h2>
+            <p id="guru-prof-meta" class="text-xs text-emerald-100">-</p>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <span id="guru-live-clock" class="font-mono text-xs font-extrabold px-3 py-2 rounded-xl bg-white/15 border border-white/25">07:00:00</span>
@@ -856,85 +1891,139 @@
   <!-- VIEW 2: ADMIN DASHBOARD (PIN PROTECTED)                               -->
   <!-- ===================================================================== -->
   <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Navigation Tabs (Wrap agar tidak terpotong di ujung kanan) -->
-    <nav class="flex flex-wrap items-center gap-2 pb-1">
-      <button type="button" onclick="switchAdminTab('santri')" data-tab="santri"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap bg-emerald-800 text-white shadow-xs cursor-pointer">
-        <i data-lucide="users" class="w-4 h-4"></i>
-        <span>Data Santri & Akses Wali</span>
+    <!-- Compact Admin Navigation: original actions and tab IDs preserved -->
+    <nav class="sip-admin-nav" aria-label="Navigasi administrasi">
+      <div class="sip-desktop-brand" aria-label="SIPONTREN Pondok Pesantren Al-Jailani Firdaus">
+        <span class="sip-desktop-brand-mark"><i data-lucide="landmark"></i></span>
+        <span class="sip-desktop-brand-copy">
+          <strong>SIPONTREN</strong>
+          <small>Pondok Pesantren<br>Al-Jailani Firdaus</small>
+        </span>
+      </div>
+      <button type="button" onclick="switchAdminTab('santri')" data-tab="santri" title="Data Santri & Akses Wali" class="admin-tab sip-nav-item bg-emerald-800 text-white">
+        <i data-lucide="users" class="w-4 h-4"></i><span>Data Santri</span>
       </button>
-
-      <button type="button" onclick="switchAdminTab('ppdb')" data-tab="ppdb"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
-        <i data-lucide="user-plus" class="w-4 h-4 text-sky-600"></i>
-        <span>PPDB & Verifikasi Berkas</span>
-        <span id="badge-pending-ppdb" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+      <button type="button" onclick="switchAdminTab('ppdb')" data-tab="ppdb" title="PPDB & Verifikasi Berkas" class="admin-tab sip-nav-item bg-white text-slate-700">
+        <i data-lucide="user-plus" class="w-4 h-4 text-sky-600"></i><span>PPDB</span>
+        <span id="badge-pending-ppdb" class="hidden sip-nav-badge">0</span>
       </button>
-
-      <button type="button" onclick="switchAdminTab('absensi')" data-tab="absensi"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
-        <i data-lucide="scan-line" class="w-4 h-4 text-amber-600"></i>
-        <span>Scan Absensi & WA</span>
+      <button type="button" onclick="switchAdminTab('absensi')" data-tab="absensi" title="Scan Absensi & WhatsApp" class="admin-tab sip-nav-item bg-white text-slate-700">
+        <i data-lucide="scan-line" class="w-4 h-4 text-amber-600"></i><span>Absensi</span>
       </button>
-
-      <button type="button" onclick="switchAdminTab('perizinan')" data-tab="perizinan"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
-        <i data-lucide="file-check-2" class="w-4 h-4 text-sky-600"></i>
-        <span>Perizinan & Surat Jalan</span>
-        <span id="badge-pending-permits" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+      <button type="button" onclick="switchAdminTab('perizinan')" data-tab="perizinan" title="Perizinan & Surat Jalan" class="admin-tab sip-nav-item bg-white text-slate-700">
+        <i data-lucide="file-check-2" class="w-4 h-4 text-sky-600"></i><span>Perizinan</span>
+        <span id="badge-pending-permits" class="hidden sip-nav-badge">0</span>
       </button>
-
-      <button type="button" onclick="switchAdminTab('guru')" data-tab="guru"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
-        <i data-lucide="graduation-cap" class="w-4 h-4 text-teal-700"></i>
-        <span>Akun Guru & Mapel Custom</span>
+      <button type="button" onclick="switchAdminTab('guru')" data-tab="guru" title="Akun Guru & Mapel Custom" class="admin-tab sip-nav-item bg-white text-slate-700">
+        <i data-lucide="graduation-cap" class="w-4 h-4 text-teal-700"></i><span>Akun Guru</span>
       </button>
-
-      <button type="button" onclick="switchAdminTab('keuangan')" data-tab="keuangan"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
-        <i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i>
-        <span>Keuangan & Kasir POS SPP</span>
+      <button type="button" onclick="switchAdminTab('keuangan')" data-tab="keuangan" title="Keuangan & Kasir POS SPP" class="admin-tab sip-nav-item bg-white text-slate-700">
+        <i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i><span>Keuangan</span>
       </button>
-
-      <button type="button" onclick="openKioskMode()"
-        class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-amber-50 text-amber-950 border border-amber-300 hover:bg-amber-100 cursor-pointer">
-        <i data-lucide="monitor" class="w-4 h-4 text-amber-600"></i>
-        <span>Mode Layar Piket (Kiosk)</span>
+      <button type="button" onclick="openKioskMode()" title="Mode Layar Piket (Kiosk)" class="sip-nav-item sip-nav-kiosk">
+        <i data-lucide="monitor" class="w-4 h-4"></i><span>Mode Piket</span>
       </button>
-
-      <button type="button" onclick="switchAdminTab('pengaturan')" data-tab="pengaturan"
-        class="admin-tab px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
-        <i data-lucide="settings" class="w-4 h-4 text-slate-600"></i>
-        <span>Pengaturan, Backup & Cloud</span>
+      <button type="button" onclick="switchAdminTab('pengaturan')" data-tab="pengaturan" title="Pengaturan, Backup & Cloud" class="admin-tab sip-nav-item bg-white text-slate-700">
+        <i data-lucide="settings" class="w-4 h-4 text-slate-600"></i><span>Pengaturan</span>
       </button>
     </nav>
 
-    <!-- Summary KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Total Santri / Siswa</p>
-        <p id="stat-santri" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Absen Sekolah</p>
-        <p id="stat-att-sekolah" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Absen Pondok & Mapel</p>
-        <p id="stat-att-pondok" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-xs space-y-1">
-        <div class="flex items-center justify-between gap-1">
-          <p id="stat-fin-month-label" class="text-[11px] font-bold text-emerald-800 uppercase">Kas Bulan Ini</p>
-          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[9px] font-extrabold">Per Bulan</span>
+    <!-- Hybrid mobile navigation: quick tabs + expandable full menu.
+         Uses the existing switchAdminTab() and openKioskMode() handlers. -->
+    <div class="sip-mobile-hybrid" aria-label="Navigasi cepat SIPONTREN">
+      <button type="button" class="sip-mobile-nav-item" onclick="switchAdminTab('santri')" aria-label="Data Santri">
+        <i data-lucide="users"></i><span>Santri</span>
+      </button>
+      <button type="button" class="sip-mobile-nav-item" onclick="switchAdminTab('absensi')" aria-label="Absensi">
+        <i data-lucide="clipboard-check"></i><span>Absensi</span>
+      </button>
+      <button type="button" class="sip-mobile-nav-item" onclick="switchAdminTab('keuangan')" aria-label="Keuangan">
+        <i data-lucide="wallet"></i><span>Keuangan</span>
+      </button>
+      <details class="sip-mobile-menu">
+        <summary class="sip-mobile-nav-item" aria-label="Buka semua menu">
+          <i data-lucide="grid-2x2"></i><span>Menu</span>
+        </summary>
+        <div class="sip-mobile-drawer">
+          <div class="sip-mobile-drawer-head">
+            <div>
+              <strong>Semua Menu</strong>
+              <small>Administrasi SIPONTREN</small>
+            </div>
+            <span class="sip-mobile-drawer-brand"><i data-lucide="landmark"></i></span>
+          </div>
+          <button type="button" onclick="switchAdminTab('santri')"><i data-lucide="users"></i>Data Santri & Akses Wali</button>
+          <button type="button" onclick="switchAdminTab('ppdb')"><i data-lucide="user-plus"></i>PPDB & Verifikasi Berkas</button>
+          <button type="button" onclick="switchAdminTab('absensi')"><i data-lucide="scan-line"></i>Absensi Santri</button>
+          <button type="button" onclick="switchAdminTab('perizinan')"><i data-lucide="file-check-2"></i>Perizinan & Surat Jalan</button>
+          <button type="button" onclick="switchAdminTab('guru')"><i data-lucide="graduation-cap"></i>Akun Guru & Mapel</button>
+          <button type="button" onclick="switchAdminTab('keuangan')"><i data-lucide="wallet"></i>Keuangan & Kasir POS SPP</button>
+          <button type="button" onclick="openKioskMode()"><i data-lucide="monitor"></i>Mode Layar Piket</button>
+          <button type="button" onclick="switchAdminTab('pengaturan')"><i data-lucide="settings"></i>Pengaturan & Logo</button>
         </div>
-        <p id="stat-fin-month-collected" class="text-lg sm:text-xl font-extrabold text-emerald-700">Rp 0</p>
-        <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px]">
-          <span class="font-semibold text-slate-500">Total Akumulasi:</span>
-          <strong id="stat-fin-collected" class="font-extrabold text-slate-900">Rp 0</strong>
-        </div>
-      </div>
+      </details>
     </div>
+
+    <!-- Premium Admin Dashboard Overview: existing live statistic IDs retained -->
+    <section class="sip-dashboard-intro" aria-label="Ringkasan dashboard">
+      <div class="sip-dashboard-intro-copy">
+        <span class="sip-eyebrow"><span class="sip-eyebrow-dot"></span> SISTEM INFORMASI PONDOK PESANTREN</span>
+        <h2>Panel Kendali Pesantren</h2>
+        <p>Kelola santri, kegiatan, kehadiran, dan keuangan dalam satu tempat.</p>
+      </div>
+      <div class="sip-dashboard-intro-mark" aria-hidden="true">
+        <span class="sip-mark-orbit"></span>
+        <i data-lucide="landmark"></i>
+      </div>
+    </section>
+
+    <section class="sip-kpi-grid" aria-label="Statistik utama pesantren">
+      <article class="sip-kpi-card sip-kpi-students">
+        <div class="sip-kpi-top">
+          <span class="sip-kpi-icon"><i data-lucide="users"></i></span>
+          <span class="sip-kpi-tag">DATA INDUK</span>
+        </div>
+        <p class="sip-kpi-label">Total Santri / Siswa</p>
+        <p id="stat-santri" class="sip-kpi-value">0</p>
+        <p class="sip-kpi-foot"><i data-lucide="database"></i> Santri terdaftar</p>
+      </article>
+
+      <article class="sip-kpi-card sip-kpi-school">
+        <div class="sip-kpi-top">
+          <span class="sip-kpi-icon"><i data-lucide="clipboard-check"></i></span>
+          <span class="sip-kpi-tag">SEKOLAH</span>
+        </div>
+        <p class="sip-kpi-label">Absen Sekolah</p>
+        <p id="stat-att-sekolah" class="sip-kpi-value">0</p>
+        <p class="sip-kpi-foot"><i data-lucide="calendar-check"></i> Rekap kehadiran sekolah</p>
+      </article>
+
+      <article class="sip-kpi-card sip-kpi-boarding">
+        <div class="sip-kpi-top">
+          <span class="sip-kpi-icon"><i data-lucide="book-open-check"></i></span>
+          <span class="sip-kpi-tag">PONDOK & MAPEL</span>
+        </div>
+        <p class="sip-kpi-label">Absen Pondok & Mapel</p>
+        <p id="stat-att-pondok" class="sip-kpi-value">0</p>
+        <p class="sip-kpi-foot"><i data-lucide="notebook-tabs"></i> Rekap kegiatan belajar</p>
+      </article>
+
+      <article class="sip-kpi-card sip-kpi-finance">
+        <div class="sip-kpi-top">
+          <span class="sip-kpi-icon"><i data-lucide="wallet"></i></span>
+          <span class="sip-kpi-tag">KEUANGAN</span>
+        </div>
+        <div class="sip-finance-label-row">
+          <p id="stat-fin-month-label" class="sip-kpi-label">Kas Bulan Ini</p>
+          <span class="sip-period-pill">Per Bulan</span>
+        </div>
+        <p id="stat-fin-month-collected" class="sip-kpi-value sip-kpi-money">Rp 0</p>
+        <div class="sip-kpi-total">
+          <span>Total Akumulasi</span>
+          <strong id="stat-fin-collected">Rp 0</strong>
+        </div>
+      </article>
+    </section>
 
     <!-- =================================================================== -->
     <!-- TAB 1: DATA SANTRI, FILTER KELAS & AKSES WALI                       -->
@@ -1644,7 +2733,7 @@
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Nomor Rekening & Atas Nama</label>
-                <input type="text" id="cfg-bank-account" placeholder="Cth: 7123456789 a.n. Yayasan Al-Qowam" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold" />
+                <input type="text" id="cfg-bank-account" placeholder="Cth: 7123456789 a.n. Yayasan Al-Jailani Firdaus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block font-bold text-slate-700 mb-1">Nama Penandatangan Kwitansi (Bendahara)</label>
@@ -1660,7 +2749,7 @@
                 <button type="button" onclick="clearPesantrenQris()" class="text-rose-600 font-bold text-[10px] cursor-pointer">Hapus QRIS</button>
               </div>
               <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5 text-center">
-                <p class="font-bold text-slate-700">Logo Lembaga (Kop)</p>
+                <p class="font-bold text-slate-700">Logo Pesantren / Aplikasi</p>
                 <div id="cfg-logo-preview-box" class="h-24 flex items-center justify-center text-slate-400 bg-slate-50 rounded-lg overflow-hidden">Belum ada Logo</div>
                 <input type="file" accept="image/*" onchange="handleBrandingImageUpload(event, 'logo')" class="w-full text-[10px]" />
                 <button type="button" onclick="clearBrandingAsset('logo')" class="text-rose-600 font-bold text-[10px] cursor-pointer">Hapus Logo</button>
@@ -1737,7 +2826,7 @@
     <div class="flex items-center justify-between">
       <div>
         <span class="px-3 py-1 rounded-full bg-amber-400 text-emerald-950 text-xs font-extrabold uppercase">Mode Layar Piket Gerbang</span>
-        <h2 id="kiosk-title" class="text-2xl font-extrabold mt-1">Pondok Pesantren Al-Qowam</h2>
+        <h2 id="kiosk-title" class="text-2xl font-extrabold mt-1">Pondok Pesantren Al-Jailani Firdaus</h2>
       </div>
       <div class="flex items-center gap-3">
         <span id="kiosk-clock" class="font-mono text-2xl font-extrabold text-amber-300">07:00:00</span>
@@ -2196,6 +3285,18 @@
           <label class="block font-bold text-slate-700 mb-1">Kelas Ampuan (Pisahkan dengan koma untuk multi-kelas) *</label>
           <input type="text" id="tr-kelas" required placeholder="Kelas 7, Kelas 8, Kelas 9, Kelas 10 SMK, Kelas 11 SMK, Kelas 12 SMK" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
+        <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 space-y-2">
+          <label class="block font-bold text-slate-700 mb-1">Foto Profil Guru</label>
+          <div class="flex items-center gap-3">
+            <img id="tr-photo-preview" alt="Pratinjau foto guru" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow" />
+            <div class="min-w-0 flex-1">
+              <input type="file" id="tr-photo-file" accept="image/*" onchange="handleTeacherPhotoChange(event)" class="block w-full text-[11px] text-slate-600" />
+              <p class="text-[10px] text-slate-500 mt-1">Pilih foto JPG/PNG. Foto akan diperkecil otomatis agar lebih ringan.</p>
+              <button type="button" onclick="clearTeacherPhoto()" class="text-[10px] font-bold text-rose-700 mt-1">Hapus foto</button>
+            </div>
+          </div>
+          <input type="hidden" id="tr-photo-data" />
+        </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">No. WhatsApp Guru</label>
           <input type="text" id="tr-wa" placeholder="6281234567890" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -2466,9 +3567,9 @@
         <div class="printable-receipt border-2 border-emerald-800 rounded-2xl p-6 bg-white text-slate-900 space-y-4">
           <div class="border-b-2 border-double border-emerald-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h4 id="mrp-pesantren" class="text-base font-extrabold text-emerald-950 uppercase">Pondok Pesantren Al-Qowam</h4>
-              <p id="mrp-school" class="text-xs font-bold text-emerald-800">SMP / MTs Terpadu Al-Qowam</p>
-              <p id="mrp-address" class="text-[11px] text-slate-500">Jl. Raya Pesantren Al-Qowam No. 1</p>
+              <h4 id="mrp-pesantren" class="text-base font-extrabold text-emerald-950 uppercase">Pondok Pesantren Al-Jailani Firdaus</h4>
+              <p id="mrp-school" class="text-xs font-bold text-emerald-800">Al Jailani Firdaus Digital Ecosystem</p>
+              <p id="mrp-address" class="text-[11px] text-slate-500">Kepuh Kapling Al Jariyah, RT/RW 005/015, Karangpawitan, Karawang Barat</p>
             </div>
             <div class="sm:text-right">
               <span class="inline-block px-3 py-1 rounded-lg bg-emerald-900 text-amber-300 text-xs font-extrabold uppercase">REKAP ABSENSI BULANAN</span>
@@ -2596,9 +3697,9 @@
                 <img id="rcp-logo-img" src="" alt="Logo Lembaga" class="max-w-full max-h-full object-contain" />
               </div>
               <div>
-                <h4 id="rcp-pesantren-name" class="text-base sm:text-lg font-extrabold text-emerald-950 uppercase">Pondok Pesantren Al-Qowam</h4>
-                <p id="rcp-school-name" class="text-xs font-bold text-emerald-800">SMP / MTs Terpadu Al-Qowam</p>
-                <p id="rcp-address" class="text-[11px] text-slate-500">Jl. Raya Pesantren Al-Qowam No. 1</p>
+                <h4 id="rcp-pesantren-name" class="text-base sm:text-lg font-extrabold text-emerald-950 uppercase">Pondok Pesantren Al-Jailani Firdaus</h4>
+                <p id="rcp-school-name" class="text-xs font-bold text-emerald-800">Al Jailani Firdaus Digital Ecosystem</p>
+                <p id="rcp-address" class="text-[11px] text-slate-500">Kepuh Kapling Al Jariyah, RT/RW 005/015, Karangpawitan, Karawang Barat</p>
               </div>
             </div>
             <div class="sm:text-right">
@@ -2792,16 +3893,16 @@
       return {
         lastUpdated: Date.now(),
         settings: {
-          pesantrenName: 'Pondok Pesantren Al-Qowam',
-          schoolName: 'SMP / MTs Terpadu Al-Qowam',
-          address: 'Jl. Raya Pesantren Al-Qowam No. 1',
+          pesantrenName: 'Pondok Pesantren Al-Jailani Firdaus',
+          schoolName: 'Al Jailani Firdaus Digital Ecosystem',
+          address: 'Kepuh Kapling Al Jariyah, RT/RW 005/015, Karangpawitan, Karawang Barat',
           publicUrl: DEFAULT_PUBLIC_APP_URL,
           adminPin: '123456',
           bendaharaPin: '234567',
           keamananPin: '345678',
           jamSekolah: '07:15',
           jamPondok: '18:30',
-          qrisMerchant: 'PONDOK PESANTREN AL-QOWAM',
+          qrisMerchant: 'PONDOK PESANTREN AL JAILANI FIRDAUS',
           bankName: '',
           bankAccount: '',
           bendaharaWa: '',
@@ -2957,9 +4058,24 @@
         customMonthlyFee: Number(st.customMonthlyFee || 0),
         photoData: st.photoData || ''
       }));
+      const mergedSettings = { ...base.settings, ...(raw.settings || {}) };
+      // Migrasi identitas lama Al-Qowam ke identitas resmi Al-Jailani Firdaus.
+      // Pengaturan lain (PIN, QRIS, rekening, URL, dan seterusnya) tetap dipertahankan.
+      if (/al[- ]?qowam/i.test(String(mergedSettings.pesantrenName || ''))) {
+        mergedSettings.pesantrenName = 'Pondok Pesantren Al-Jailani Firdaus';
+      }
+      if (/al[- ]?qowam/i.test(String(mergedSettings.schoolName || ''))) {
+        mergedSettings.schoolName = 'Al Jailani Firdaus Digital Ecosystem';
+      }
+      if (/al[- ]?qowam/i.test(String(mergedSettings.address || ''))) {
+        mergedSettings.address = 'Kepuh Kapling Al Jariyah, RT/RW 005/015, Karangpawitan, Karawang Barat';
+      }
+      if (/al[- ]?qowam/i.test(String(mergedSettings.qrisMerchant || ''))) {
+        mergedSettings.qrisMerchant = 'PONDOK PESANTREN AL JAILANI FIRDAUS';
+      }
       return {
         lastUpdated: Number(raw.lastUpdated || Date.now()),
-        settings: { ...base.settings, ...(raw.settings || {}) },
+        settings: mergedSettings,
         feeVariables: normalizedVars,
         subjects: Array.isArray(raw.subjects) && raw.subjects.length > 0 ? raw.subjects : [...DEFAULT_CUSTOM_SUBJECTS],
         students: normalizedStudents,
@@ -3160,10 +4276,19 @@
               merged[row.node_key] = row.payload;
             }
           });
+          const cloudSettings = merged.settings || {};
+          const migrateCloudBrand = /al[- ]?qowam/i.test([
+            cloudSettings.pesantrenName, cloudSettings.schoolName,
+            cloudSettings.address, cloudSettings.qrisMerchant
+          ].join(' '));
           appState = normalizeState(merged);
           try {
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
           } catch (e) {}
+          // Hanya node settings yang ditulis ulang bila cloud masih memakai identitas lama.
+          if (migrateCloudBrand) {
+            await upsertSupabaseNodes(['settings']);
+          }
           renderAll();
         } else if (seedIfEmpty) {
           await upsertSupabaseNodes(STATE_NODE_KEYS);
@@ -3225,8 +4350,10 @@
             }
           )
           .subscribe((status) => {
-            if (status === 'SUBSCRIBED') {
-              updateCloudBadge(true);
+            // Koneksi kanal realtime saja bukan bukti tabel dapat dibaca.
+            // Badge aktif hanya ditetapkan setelah SELECT/UPSERT database berhasil.
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+              console.warn('Supabase Realtime status:', status);
             }
           });
       } catch (e) {
@@ -3551,6 +4678,19 @@
       if (hdrPes) hdrPes.textContent = s.pesantrenName;
       if (hdrSch) hdrSch.textContent = `${s.schoolName} • SIPONTREN v4.7`;
       if (kioskTitleEl) kioskTitleEl.textContent = s.pesantrenName;
+      const hdrLogo = document.getElementById('hdr-logo-img');
+      const hdrLogoFallback = document.getElementById('hdr-logo-fallback');
+      if (hdrLogo && hdrLogoFallback) {
+        if (s.logoImageData) {
+          hdrLogo.src = s.logoImageData;
+          hdrLogo.classList.remove('hidden');
+          hdrLogoFallback.classList.add('hidden');
+        } else {
+          hdrLogo.removeAttribute('src');
+          hdrLogo.classList.add('hidden');
+          hdrLogoFallback.classList.remove('hidden');
+        }
+      }
 
       const statSantriEl = document.getElementById('stat-santri');
       const statSekolahEl = document.getElementById('stat-att-sekolah');
@@ -4497,6 +5637,9 @@
 <body>
   <div style="max-width:680px;margin:0 auto;">${box.outerHTML}</div>
   <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+
+
+
 </body>
 </html>`);
           printWin.document.close();
@@ -4859,7 +6002,12 @@
       tbody.innerHTML = appState.teachers.map(tr => `
         <tr class="hover:bg-slate-50 transition">
           <td class="py-3 px-4 font-mono font-bold text-emerald-900">${tr.code}</td>
-          <td class="py-3 px-4 font-bold text-slate-900">${tr.name}</td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2.5">
+              ${tr.photoData ? `<img src="${tr.photoData}" alt="" class="w-9 h-9 rounded-full object-cover border border-emerald-100" />` : `<span class="w-9 h-9 rounded-full grid place-items-center bg-emerald-100 text-emerald-800 font-extrabold">${String(tr.name || 'G').trim().charAt(0).toUpperCase()}</span>`}
+              <span class="font-bold text-slate-900">${tr.name}</span>
+            </div>
+          </td>
           <td class="py-3 px-4 font-semibold text-teal-800">${tr.mapel || '-'}</td>
           <td class="py-3 px-4">
             <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">${tr.kelas || '-'}</span>
@@ -4889,6 +6037,62 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function updateTeacherPhotoPreview(dataUrl) {
+      const preview = document.getElementById('tr-photo-preview');
+      if (!preview) return;
+      if (dataUrl) {
+        preview.src = dataUrl;
+        preview.classList.remove('hidden');
+      } else {
+        preview.removeAttribute('src');
+        preview.classList.add('hidden');
+      }
+    }
+
+    function clearTeacherPhoto() {
+      const data = document.getElementById('tr-photo-data');
+      const file = document.getElementById('tr-photo-file');
+      if (data) data.value = '';
+      if (file) file.value = '';
+      updateTeacherPhotoPreview('');
+    }
+
+    function handleTeacherPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih berkas gambar yang valid.', 'error');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 8 MB sebelum diproses.', 'error');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const maxSide = 512;
+          const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('tr-photo-data').value = compressed;
+          updateTeacherPhotoPreview(compressed);
+          showToast('Foto profil siap disimpan bersama data guru.');
+        };
+        image.onerror = () => showToast('Foto tidak dapat dibaca.', 'error');
+        image.src = reader.result;
+      };
+      reader.onerror = () => showToast('Gagal membaca foto.', 'error');
+      reader.readAsDataURL(file);
+    }
+
     function openTeacherModal(editCode = null) {
       document.getElementById('tr-edit-original-code').value = editCode || '';
       const roleEl = document.getElementById('tr-role-type');
@@ -4903,6 +6107,8 @@
         document.getElementById('tr-mapel').value = tr.mapel;
         document.getElementById('tr-kelas').value = tr.kelas;
         document.getElementById('tr-wa').value = tr.wa || '';
+        document.getElementById('tr-photo-data').value = tr.photoData || '';
+        updateTeacherPhotoPreview(tr.photoData || '');
       } else {
         document.getElementById('modal-teacher-title').textContent = '+ Tambah Akun Guru / Ustadz';
         document.getElementById('tr-code').value = `GR0${appState.teachers.length + 1}`;
@@ -4912,6 +6118,8 @@
         document.getElementById('tr-mapel').value = '';
         document.getElementById('tr-kelas').value = '';
         document.getElementById('tr-wa').value = '628';
+        document.getElementById('tr-photo-data').value = '';
+        updateTeacherPhotoPreview('');
       }
       openModal('modal-teacher');
     }
@@ -4926,6 +6134,7 @@
       const mapel = document.getElementById('tr-mapel').value.trim();
       const kelas = document.getElementById('tr-kelas').value.trim();
       const wa = document.getElementById('tr-wa').value.trim().replace(/[^0-9]/g, '');
+      const photoData = document.getElementById('tr-photo-data')?.value || '';
 
       if (!code || !pin || !name) return;
 
@@ -4935,7 +6144,7 @@
         return;
       }
 
-      const payload = { code, pin, name, roleType, mapel, kelas, wa };
+      const payload = { code, pin, name, roleType, mapel, kelas, wa, photoData };
       if (origCode) {
         const idx = appState.teachers.findIndex(t => t.code.toUpperCase() === origCode);
         if (idx !== -1) appState.teachers[idx] = payload;
@@ -5253,6 +6462,25 @@
       document.getElementById('guru-dashboard').classList.remove('hidden');
 
       document.getElementById('guru-prof-name').textContent = teacher.name;
+      const guruPhoto = document.getElementById('guru-prof-photo');
+      const guruPhotoFallback = document.getElementById('guru-prof-photo-fallback');
+      const guruPhotoSrc = teacher.photoUrl || teacher.photoURL || teacher.photoData || teacher.photo || teacher.avatar || '';
+      if (guruPhoto && guruPhotoFallback) {
+        if (guruPhotoSrc) {
+          guruPhoto.src = guruPhotoSrc;
+          guruPhoto.classList.remove('hidden');
+          guruPhotoFallback.classList.add('hidden');
+          guruPhoto.onerror = () => {
+            guruPhoto.classList.add('hidden');
+            guruPhotoFallback.classList.remove('hidden');
+          };
+        } else {
+          guruPhoto.removeAttribute('src');
+          guruPhoto.classList.add('hidden');
+          guruPhotoFallback.classList.remove('hidden');
+          guruPhotoFallback.textContent = String(teacher.name || 'G').trim().charAt(0).toUpperCase() || 'G';
+        }
+      }
       const roleBadgeText = teacher.roleType === 'pondok' ? '🕌 Ustadz / Pengurus Pondok' : '🏫 Guru Sekolah Formal';
       document.getElementById('guru-prof-meta').textContent =
         `${roleBadgeText} • Kode: ${teacher.code} • Mapel/Kitab: ${teacher.mapel} • Ampuan: ${teacher.kelas}`;
@@ -6937,7 +8165,7 @@
         );
         if (kind === 'logo') {
           appState.settings.logoImageData = compressed;
-          showToast('Logo Pondok / Sekolah berhasil diunggah untuk Kop Kwitansi.');
+          showToast('Logo pesantren berhasil diunggah untuk header aplikasi dan kop kwitansi.');
         } else {
           appState.settings.signatureImageData = compressed;
           showToast('Tanda Tangan & Stempel Bendahara berhasil diunggah.');
@@ -7070,6 +8298,53 @@
       document.getElementById('wali-dashboard').classList.remove('hidden');
       renderWaliDashboard();
       showToast(`Assalamu'alaikum, Wali dari ${student.name}`);
+    }
+
+    async function handleWaliStudentPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Pilih file foto dengan format gambar.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 8 MB.', 'error');
+        e.target.value = '';
+        return;
+      }
+      const st = appState.students.find(s => s.nis === loggedWaliNis);
+      if (!st) {
+        showToast('Data santri tidak ditemukan. Silakan masuk kembali.', 'error');
+        e.target.value = '';
+        return;
+      }
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Gagal membaca foto'));
+          reader.readAsDataURL(file);
+        });
+        const compressed = await compressDataUrl(dataUrl, 320, 0.78, false);
+        if (!compressed) throw new Error('Foto tidak dapat diproses');
+        st.photoData = compressed;
+        saveLocalStateOnly();
+        const cloudSaved = await upsertSupabaseNodes(['students']);
+        renderWaliDashboard();
+        renderStudentsTable();
+        showToast(
+          cloudSaved
+            ? 'Foto santri berhasil disimpan dan disinkronkan. Foto juga tampil di Portal Admin.'
+            : 'Foto tersimpan di perangkat ini, tetapi sinkronisasi cloud gagal. Periksa koneksi lalu coba lagi.',
+          cloudSaved ? 'success' : 'warning'
+        );
+      } catch (err) {
+        console.error('Wali student photo upload error:', err);
+        showToast('Foto gagal diproses. Coba pilih foto lain.', 'error');
+      } finally {
+        e.target.value = '';
+      }
     }
 
     function logoutWali() {
@@ -7420,6 +8695,19 @@
 
       const meta = getCategoryMeta(st.category, st.customMonthlyFee);
       document.getElementById('wali-st-name').textContent = st.name;
+      const waliPhoto = document.getElementById('wali-st-photo');
+      const waliPhotoPlaceholder = document.getElementById('wali-st-photo-placeholder');
+      if (waliPhoto) {
+        if (st.photoData) {
+          waliPhoto.src = st.photoData;
+          waliPhoto.classList.remove('hidden');
+          if (waliPhotoPlaceholder) waliPhotoPlaceholder.classList.add('hidden');
+        } else {
+          waliPhoto.removeAttribute('src');
+          waliPhoto.classList.add('hidden');
+          if (waliPhotoPlaceholder) waliPhotoPlaceholder.classList.remove('hidden');
+        }
+      }
       document.getElementById('wali-st-meta').textContent =
         `NIS: ${st.nis} • 🏫 ${st.jenjang} (${st.kelas}) • 🕌 ${st.pondokKelas || '-'}${st.kamar ? ' • Kamar ' + st.kamar : ''} • ${meta.shortLabel}`;
       document.getElementById('wali-st-guardian').textContent = `Wali: ${st.waliName} (${st.waliWa})`;
@@ -8134,5 +9422,24 @@
       });
     }
   </script>
+<script id="wali-mobile-tab-controller">
+  function setWaliMobileTab(tab) {
+    const allowed = ['summary', 'attendance', 'costs', 'permit'];
+    if (!allowed.includes(tab)) return;
+    const dashboard = document.getElementById('wali-dashboard');
+    if (!dashboard) return;
+    dashboard.setAttribute('data-wali-active-tab', tab);
+    document.querySelectorAll('#wali-mobile-bottom-nav [data-wali-tab]').forEach((button) => {
+      if (button.getAttribute('data-wali-tab') === tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    if (window.innerWidth < 768) {
+      const view = document.getElementById('view-wali');
+      if (view) view.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+  }
+  document.addEventListener('DOMContentLoaded', () => setWaliMobileTab('summary'));
+</script>
 </body>
 </html>
