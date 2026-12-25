@@ -110,7 +110,26 @@
       }
     }
   </style>
-  <!-- PWA Manifest & Theme -->
+
+  <style id="sipontren-duplex-id-card">
+    .id-card-sheet{width:85.6mm;height:54mm;box-sizing:border-box;overflow:hidden;background:#fff;color:#123b30;border:.55mm solid #075b46;border-radius:3mm;padding:3mm;position:relative}
+    .id-card-photo{width:21mm;height:28mm;object-fit:cover;border:.4mm solid #075b46;border-radius:1.5mm}
+    .id-card-qr{width:25mm;height:25mm;display:flex;align-items:center;justify-content:center}
+    .id-card-qr img,.id-card-qr canvas{width:25mm!important;height:25mm!important;image-rendering:pixelated}
+    .id-card-barcode{max-width:54mm;height:12mm}
+    .id-card-print-page{width:100%;height:277mm;display:flex;align-items:center;justify-content:center;page-break-after:always;break-after:page}
+    .id-card-print-page:last-child{page-break-after:auto;break-after:auto}
+    @media print{
+      @page{size:A4 portrait;margin:10mm}
+      body.id-card-printing *{visibility:hidden!important}
+      body.id-card-printing #id-card-print-root,body.id-card-printing #id-card-print-root *{visibility:visible!important}
+      body.id-card-printing #id-card-print-root{display:block!important;position:absolute;inset:0;width:100%}
+      body.id-card-printing .id-card-print-page{height:277mm;page-break-after:always;break-after:page}
+      body.id-card-printing .id-card-print-page:last-child{page-break-after:auto;break-after:auto}
+      body.id-card-printing .id-card-sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
+  </style>
+\n  <!-- PWA Manifest & Theme -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#065f46" />
   <meta name="description" content="SIPONTREN — Al Jailani Firdaus Digital Ecosystem. Mencetak Generasi Qur'ani, Berilmu, Berakhlak Mulia." />
@@ -1434,7 +1453,7 @@
     </div>
 
     <!-- Papan Pengumuman & Informasi Resmi untuk Wali Santri -->
-    <div id="wali-announcements-banner" class="hidden !hidden mb-6 bg-white rounded-3xl border border-amber-300 shadow-sm overflow-hidden">
+    <div id="wali-announcements-banner" class="hidden mb-6 bg-white rounded-3xl border border-amber-300 shadow-sm overflow-hidden">
       <div class="px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-300 text-emerald-950 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
           <i data-lucide="megaphone" class="w-4 h-4"></i>
@@ -1530,6 +1549,15 @@
         </div>
       </div>
 </div>
+
+      <section data-wali-mobile-panel="attendance" class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><p class="text-[11px] font-extrabold tracking-widest text-emerald-700">AKADEMIK</p><h3 class="text-base font-extrabold text-slate-900">Jadwal Pelajaran & Kehadiran</h3><p class="text-xs text-slate-500">Jadwal resmi kelas ananda dan status absensi hari ini.</p></div>
+          <span id="wali-schedule-class-label" class="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1.5 text-xs font-bold">Kelas</span>
+        </div>
+        <div id="wali-today-attendance-summary" class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">Memuat status kehadiran...</div>
+        <div id="wali-published-schedule-list" class="space-y-2"></div>
+      </section>
 
       <!-- Riwayat & Status Pengajuan Izin Kepulangan Santri (Portal Wali) -->
       <div data-wali-mobile-panel="permit">
@@ -1729,13 +1757,29 @@
         </div>
       </div>
 
+      <section id="guru-lesson-attendance" class="bg-white rounded-3xl border border-emerald-100 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><p class="text-[11px] font-extrabold tracking-widest text-emerald-700">PRESENSI PENGAJAR</p><h3 class="text-lg font-extrabold text-slate-900">Presensi Harian</h3><p class="text-xs text-slate-500">Cukup Check-in saat datang dan Check-out saat pulang.</p></div>
+          <span id="guru-presensi-date" class="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1.5 text-xs font-bold">Hari ini</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2"><p class="text-xs font-bold text-slate-500">JAM MASUK</p><strong id="guru-checkin-time" class="block text-2xl font-extrabold text-slate-900">--:--</strong><button id="guru-checkin-btn" type="button" onclick="submitGuruDailyAttendance('checkin')" class="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white">CHECK-IN</button></div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2"><p class="text-xs font-bold text-slate-500">JAM KELUAR</p><strong id="guru-checkout-time" class="block text-2xl font-extrabold text-slate-900">--:--</strong><button id="guru-checkout-btn" type="button" onclick="submitGuruDailyAttendance('checkout')" disabled class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-emerald-950 disabled:opacity-40">CHECK-OUT</button></div>
+        </div>
+        <p id="guru-presensi-status" class="text-xs text-slate-500">Silakan lakukan check-in saat tiba di pesantren.</p>
+      </section>
+
+      <section id="guru-schedule-card" class="bg-white rounded-3xl border border-sky-100 shadow-sm p-5 space-y-3">
+        <div><p class="text-[11px] font-extrabold tracking-widest text-sky-700">AKADEMIK</p><h3 class="text-lg font-extrabold text-slate-900">Jadwal Mengajar Saya</h3><p class="text-xs text-slate-500">Jadwal ditetapkan oleh admin. Pilih jadwal untuk mulai mengisi absensi dan jurnal.</p></div>
+        <div id="guru-schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </section>
       <div id="guru-announcements-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
         <p class="text-xs font-extrabold text-amber-950">📢 Pengumuman Resmi untuk Guru & Ustadz:</p>
         <div id="guru-announcements-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4 text-xs">
-        <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+        <div class="hidden flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
           <span class="text-[11px] font-extrabold text-slate-600">Pilih Jenjang:</span>
           <select id="guru-filter-jenjang" onchange="onGuruJenjangFilterChange()"
             class="px-3 py-1.5 font-extrabold rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs">
@@ -1748,10 +1792,10 @@
             <option value="Non-Mukim">Non-Mukim</option>
           </select>
         </div>
-        <div id="guru-quick-classes-bar" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="guru-quick-classes-bar" class="hidden"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
+          <div class="hidden">
             <label class="block font-bold text-slate-700 mb-1">Kategori Sesi</label>
             <select id="guru-session-category" onchange="onGuruSessionCategoryChange()"
               class="w-full px-3 py-2 font-bold rounded-xl border border-slate-300 bg-white">
@@ -1759,7 +1803,7 @@
               <option value="pondok">🕌 Kitab / Kegiatan Pondok</option>
             </select>
           </div>
-          <div>
+          <div class="hidden">
             <label id="lbl-guru-session-kelas" class="block font-bold text-slate-700 mb-1">Kelas</label>
             <select id="guru-session-kelas" onchange="onGuruKelasSelectChange()"
               class="w-full px-3 py-2 font-bold rounded-xl border border-slate-300 bg-white">
@@ -1787,7 +1831,7 @@
               <option value="Kelas 6 Pondok">Kelas 6 Pondok</option>
             </select>
           </div>
-          <div>
+          <div class="hidden">
             <label id="lbl-guru-session-mapel" class="block font-bold text-slate-700 mb-1">Mata Pelajaran</label>
             <input type="text" id="guru-session-mapel" list="datalist-mapel" oninput="renderGuruStudentChecklist(); renderGuruRecapTable();"
               class="w-full px-3 py-2 font-bold rounded-xl border border-slate-300" />
@@ -2092,7 +2136,8 @@
           </button>
         </div>
       </div>
-      <div class="overflow-x-auto">
+      <div id="santri-mobile-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 p-4"></div>
+      <div class="hidden">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
@@ -2672,6 +2717,24 @@
     <!-- TAB 6: PENGATURAN LEMBAGA, QRIS, PENGUMUMAN & BACKUP CLOUD          -->
     <!-- =================================================================== -->
     <div id="panel-pengaturan" class="admin-panel hidden space-y-6">
+      <section class="bg-white rounded-3xl border border-emerald-100 shadow-sm p-5 space-y-4">
+        <div><p class="text-[11px] font-extrabold tracking-widest text-emerald-700">AKADEMIK</p><h2 class="text-lg font-extrabold text-slate-900">Manajemen Jadwal Mengajar</h2><p class="text-xs text-slate-500">Admin mengatur guru, hari, jam, kelas, dan mata pelajaran. Materi pembelajaran diisi sendiri oleh guru.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+          <select id="cfg-schedule-teacher" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">Pilih Guru</option></select>
+          <select id="cfg-schedule-day" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select>
+          <input id="cfg-schedule-start" type="time" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" value="07:00" aria-label="Jam mulai" />
+          <input id="cfg-schedule-end" type="time" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" value="08:30" aria-label="Jam selesai" />
+          <input id="cfg-schedule-class" type="text" placeholder="Kelas" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input id="cfg-schedule-subject" type="text" placeholder="Mata pelajaran" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="addTeacherSchedule()" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-extrabold text-white">+ Tambah Jadwal</button>
+          <button id="btn-publish-teacher-schedule" type="button" onclick="togglePublishTeacherSchedule()" class="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-emerald-950">Publikasikan Jadwal ke Wali</button>
+          <span id="teacher-schedule-publish-status" class="text-xs font-bold text-slate-500">Belum dipublikasikan</span>
+        </div>
+        <p class="text-[11px] text-slate-500">Jadwal hanya terlihat oleh wali setelah admin menekan Publikasikan. Perubahan jadwal setelah terbit perlu dipublikasikan kembali.</p>
+        <div id="admin-teacher-schedule-list" class="space-y-2"></div>
+      </section>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form onsubmit="saveAdminSettings(event)" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4 text-xs">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -3309,72 +3372,24 @@
     </div>
   </div>
 
-  <!-- Modal: Kartu QR & Barcode Santri -->
-  <div id="modal-qr-card" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="islamic-header p-4 text-white flex items-center justify-between">
-        <h3 class="text-sm font-extrabold">Kartu Identitas QR & Barcode Santri</h3>
-        <button type="button" onclick="closeModal('modal-qr-card')" class="p-1 rounded-lg bg-white/15 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div class="printable-area border-2 border-emerald-800 rounded-2xl p-4 bg-white text-center space-y-2.5">
-          <div class="border-b border-emerald-200 pb-2">
-            <h4 id="qr-card-pesantren" class="text-xs font-extrabold text-emerald-950 uppercase">-</h4>
-            <p id="qr-card-school" class="text-[10px] font-bold text-emerald-700">-</p>
-          </div>
-          <div class="flex items-center justify-center gap-3 text-left px-1">
-            <div id="qr-card-photo-wrap" class="hidden w-16 h-20 rounded-xl border-2 border-emerald-700 overflow-hidden bg-slate-100 shrink-0 shadow-2xs">
-              <img id="qr-card-photo-img" src="" alt="Foto Santri 3x4" class="w-full h-full object-cover" />
-            </div>
-            <div class="min-w-0">
-              <p id="qr-card-name" class="text-sm font-extrabold text-slate-900 leading-tight">-</p>
-              <p id="qr-card-meta" class="text-[11px] text-slate-600 mt-0.5">-</p>
-            </div>
-          </div>
-          <div id="qr-card-canvas" class="flex justify-center py-1"></div>
-          <div class="flex justify-center">
-            <svg id="qr-card-barcode"></svg>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="window.print()"
-            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">
-            Cetak Kartu
-          </button>
-          <button type="button" onclick="closeModal('modal-qr-card')"
-            class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">
-            Tutup
-          </button>
-        </div>
+  <!-- Modal: Kartu Identitas Santri Dua Sisi -->
+  <div id="modal-qr-card" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="islamic-header p-4 text-white flex items-center justify-between"><div><h3 class="text-sm font-extrabold">Kartu Identitas Santri · Dua Sisi</h3><p class="text-[10px] text-emerald-100">Pratinjau depan dan belakang · ukuran kartu ATM</p></div><button type="button" onclick="closeModal('modal-qr-card')" class="p-1 rounded-lg bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="space-y-2"><p class="text-[11px] font-extrabold text-slate-500">SISI DEPAN</p><div id="qr-card-front-preview" class="id-card-sheet"></div></div><div class="space-y-2"><p class="text-[11px] font-extrabold text-slate-500">SISI BELAKANG</p><div id="qr-card-back-preview" class="id-card-sheet"></div></div></div>
+        <p class="text-[11px] text-slate-500">Ukuran 85,6 × 54 mm. Cetak bolak-balik (duplex), balik sisi panjang, skala 100% / ukuran sebenarnya.</p>
+        <div class="flex justify-end gap-2"><button type="button" onclick="printStudentIdCard()" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Cetak Kartu Dua Sisi</button><button type="button" onclick="closeModal('modal-qr-card')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Tutup</button></div>
       </div>
     </div>
   </div>
+  <div id="id-card-print-root" class="hidden"></div>
 
-  <!-- Modal: Cetak Semua Kartu QR & Barcode Santri (Massal / Per Kelas) -->
+  <!-- Modal: Cetak Massal Kartu Identitas Dua Sisi -->
   <div id="modal-bulk-qr-cards" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-      <div class="islamic-header p-4 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div>
-          <h3 class="text-sm sm:text-base font-extrabold">🖨️ Cetak Semua Kartu Identitas QR & Barcode Santri</h3>
-          <p id="bulk-qr-subtitle" class="text-[11px] text-emerald-100 mt-0.5">Siap cetak grid kartu santri lengkap dengan Pas Photo 3x4, QR Code & Barcode</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()"
-            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold shadow cursor-pointer">
-            🖨️ Cetak Sekarang / Simpan PDF
-          </button>
-          <button type="button" onclick="closeModal('modal-bulk-qr-cards')"
-            class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">
-            ✕ Tutup
-          </button>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-5 overflow-y-auto bg-slate-100">
-        <div id="bulk-qr-print-grid" class="printable-bulk-cards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-white p-4 rounded-2xl border border-slate-200"></div>
-      </div>
+      <div class="islamic-header p-4 text-white flex flex-wrap items-center justify-between gap-2 shrink-0"><div><h3 class="text-sm font-extrabold">Cetak Massal Kartu Identitas · Dua Sisi</h3><p id="bulk-qr-subtitle" class="text-[11px] text-emerald-100">Setiap santri dibuatkan halaman depan dan belakang berurutan.</p></div><div class="flex gap-2"><button type="button" onclick="printBulkStudentIdCards()" class="px-4 py-2 rounded-xl bg-amber-400 text-emerald-950 text-xs font-extrabold">Cetak Semua / PDF</button><button type="button" onclick="closeModal('modal-bulk-qr-cards')" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Tutup</button></div></div>
+      <div class="p-4 overflow-y-auto bg-slate-100"><div id="bulk-qr-print-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-4 rounded-2xl border border-slate-200"></div></div>
     </div>
   </div>
 
@@ -3841,7 +3856,7 @@
     const STATE_NODE_KEYS = [
       'settings', 'feeVariables', 'subjects', 'students',
       'teachers', 'attendanceLogs', 'payments', 'permits',
-      'ppdbApplicants', 'pendingQrisPayments', 'announcements'
+      'ppdbApplicants', 'pendingQrisPayments', 'announcements', 'teacherAttendanceLogs'
     ];
 
     const DEFAULT_FEE_VARIABLES = [
@@ -3902,6 +3917,7 @@
           keamananPin: '345678',
           jamSekolah: '07:15',
           jamPondok: '18:30',
+          presensiGpsLat: '', presensiGpsLng: '', presensiGpsRadius: 100, teacherLessonSchedule: [], teacherSchedulePublished: false,
           qrisMerchant: 'PONDOK PESANTREN AL JAILANI FIRDAUS',
           bankName: '',
           bankAccount: '',
@@ -3971,6 +3987,7 @@
             pin: '2345'
           }
         ],
+        teacherAttendanceLogs: [],
         attendanceLogs: [
           {
             id: 'att-seed-1',
@@ -4081,6 +4098,7 @@
         students: normalizedStudents,
         teachers: Array.isArray(raw.teachers) && raw.teachers.length > 0 ? raw.teachers : base.teachers,
         attendanceLogs: Array.isArray(raw.attendanceLogs) ? raw.attendanceLogs : [],
+        teacherAttendanceLogs: Array.isArray(raw.teacherAttendanceLogs) ? raw.teacherAttendanceLogs : [],
         payments: Array.isArray(raw.payments) ? raw.payments : [],
         permits: Array.isArray(raw.permits) ? raw.permits : base.permits,
         ppdbApplicants: Array.isArray(raw.ppdbApplicants) ? raw.ppdbApplicants : [],
@@ -4121,6 +4139,7 @@
     // =========================================================================
     // STORAGE, FIREBASE REALTIME DATABASE & UI HELPERS
     // =========================================================================
+    function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
@@ -4723,6 +4742,8 @@
         kelasDatalist.innerHTML = uniqueClasses.map(c => `<option value="${c}"></option>`).join('');
       }
 
+      renderAdminTeacherSchedules();
+
       const uniqueMapel = Array.from(new Set([
         ...(appState.subjects || []),
         ...appState.teachers.map(t => t.mapel).filter(Boolean),
@@ -4798,11 +4819,6 @@
     }
 
     function switchAdminTab(tab) {
-      // Tutup drawer navigasi HP setiap kali pengguna memilih halaman admin.
-      document.querySelectorAll('#view-admin .sip-mobile-menu[open]').forEach(menu => {
-        menu.removeAttribute('open');
-      });
-
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`panel-${tab}`)?.classList.remove('hidden');
 
@@ -4815,10 +4831,6 @@
     }
 
     function openKioskMode() {
-      // Menu Semua Menu juga ditutup ketika Mode Layar Piket dipilih.
-      document.querySelectorAll('#view-admin .sip-mobile-menu[open]').forEach(menu => {
-        menu.removeAttribute('open');
-      });
       document.getElementById('view-kiosk')?.classList.remove('hidden');
       setTimeout(() => document.getElementById('kiosk-nis-input')?.focus(), 100);
     }
@@ -5005,6 +5017,7 @@
 
     function renderStudentsTable() {
       const tbody = document.getElementById('tbody-santri');
+      const mobileCards = document.getElementById('santri-mobile-cards');
       if (!tbody) return;
       const query = (document.getElementById('search-santri-input')?.value || '').toLowerCase().trim();
       const jenjangFilter = document.getElementById('filter-santri-jenjang')?.value || 'all';
@@ -5037,8 +5050,20 @@
 
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data santri yang cocok.</td></tr>`;
+        if (mobileCards) mobileCards.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400">Tidak ada data santri yang cocok.</div>`;
         return;
       }
+
+      if (mobileCards) mobileCards.innerHTML = filtered.map(st => {
+        const meta = getCategoryMeta(st.category, st.customMonthlyFee);
+        const avatar = st.photoData ? `<img src="${st.photoData}" alt="${st.name}" class="h-14 w-12 rounded-xl object-cover border border-slate-200">` : `<div class="h-14 w-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center text-[10px] font-extrabold">3x4</div>`;
+        const detailId = `santri-mobile-detail-${String(st.nis).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        return `<article class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div class="flex items-center gap-3">${avatar}<div class="min-w-0 flex-1"><p class="font-extrabold text-sm text-slate-900 leading-snug">${st.name}</p><p class="mt-0.5 text-[11px] text-slate-500">NIS: ${st.nis}</p><div class="mt-1"><span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.badgeClass}">${meta.shortLabel}</span></div></div><button type="button" onclick="toggleSantriMobileDetail('${detailId}', this)" aria-expanded="false" class="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">Detail <span aria-hidden="true">⌄</span></button></div>
+          <div class="mt-3 grid grid-cols-2 gap-2"><div class="rounded-xl bg-emerald-50/70 p-2"><p class="text-[10px] text-slate-500">Kelas Formal</p><p class="text-xs font-bold text-slate-800">${st.jenjang || '-'} ${st.kelas || ''}</p></div><div class="rounded-xl bg-amber-50/70 p-2"><p class="text-[10px] text-slate-500">Kelas Pondok</p><p class="text-xs font-bold text-slate-800">${st.pondokKelas || '-'}${st.kamar ? ` · ${st.kamar}` : ''}</p></div></div>
+          <div id="${detailId}" class="hidden mt-3 border-t border-slate-100 pt-3 space-y-2"><div class="grid grid-cols-2 gap-2 text-xs"><div><p class="text-[10px] text-slate-500">Wali Santri</p><p class="font-semibold text-slate-800">${st.waliName || '-'}</p></div><div><p class="text-[10px] text-slate-500">No. WhatsApp</p><p class="font-semibold text-slate-800">${st.waliWa || '-'}</p></div><div><p class="text-[10px] text-slate-500">PIN Wali</p><p class="font-mono font-bold text-amber-800">${st.pin || '-'}</p></div><div><p class="text-[10px] text-slate-500">Klasifikasi Biaya</p><p class="font-semibold text-slate-800">${meta.shortLabel}</p></div></div><div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="openQrCardModal('${st.nis}')" class="rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-700">Kartu QR</button><button type="button" onclick="sendParentPortalWa('${st.nis}')" class="rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white">WA Portal Wali</button><button type="button" onclick="openStudentModal('${st.nis}')" class="rounded-xl bg-amber-100 px-3 py-2.5 text-xs font-extrabold text-amber-950">Edit Data</button><button type="button" onclick="requestDeleteStudent('${st.nis}')" class="rounded-xl bg-rose-100 px-3 py-2.5 text-xs font-extrabold text-rose-800">Hapus Data</button></div></div>
+        </article>`;
+      }).join('');
 
       tbody.innerHTML = filtered.map(st => {
         const meta = getCategoryMeta(st.category, st.customMonthlyFee);
@@ -5099,6 +5124,17 @@
         </tr>
         `;
       }).join('');
+    }
+
+    function toggleSantriMobileDetail(id, button) {
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      const opening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !opening);
+      if (button) {
+        button.setAttribute('aria-expanded', String(opening));
+        button.innerHTML = opening ? 'Tutup <span aria-hidden="true">⌃</span>' : 'Detail <span aria-hidden="true">⌄</span>';
+      }
     }
 
     function detectJenjangUnitFromKelas(jenjangStr) {
@@ -5423,7 +5459,7 @@
       const waliCountEl = document.getElementById('wali-ann-count');
       if (waliBanner && waliListEl) {
         if (waliList.length) {
-          waliBanner.classList.add('hidden');
+          waliBanner.classList.remove('hidden');
           if (waliCountEl) waliCountEl.textContent = `${waliList.length} Info`;
           waliListEl.innerHTML = waliList.map(a => `
             <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1">
@@ -5648,26 +5684,6 @@
   <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
 
 
-
-
-  <div id="startup-announcements-modal" class="hidden fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="startup-announcements-title">
-    <section class="w-full max-w-2xl max-h-[88vh] overflow-hidden rounded-3xl border border-amber-300 bg-white shadow-2xl">
-      <header class="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-400 to-amber-300 px-5 py-4 text-emerald-950">
-        <div class="flex items-center gap-2">
-          <i data-lucide="megaphone" class="h-5 w-5"></i>
-          <div>
-            <h2 id="startup-announcements-title" class="text-sm font-extrabold">Informasi & Pengumuman Resmi</h2>
-            <p class="text-[10px] font-semibold">Pondok Pesantren Al-Jailani Firdaus</p>
-          </div>
-        </div>
-        <span id="startup-announcements-modal-count" class="shrink-0 rounded-full bg-emerald-950 px-3 py-1 text-[10px] font-extrabold text-amber-300">0 Info</span>
-      </header>
-      <div id="startup-announcements-modal-list" class="max-h-[62vh] space-y-3 overflow-y-auto bg-amber-50/40 p-4"></div>
-      <footer class="border-t border-slate-100 bg-white p-4">
-        <button type="button" onclick="closeStartupAnnouncements()" class="w-full rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-900">Mengerti, Tutup</button>
-      </footer>
-    </section>
-  </div>
 
 </body>
 </html>`);
@@ -6221,179 +6237,123 @@
       window.open(waUrl, '_blank', 'noopener');
     }
 
+    function escapeIdCardText(value) {
+      return String(value ?? '-').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function buildStudentIdCardMarkup(st, key, settings = appState.settings) {
+      const name=escapeIdCardText(st.name), nis=escapeIdCardText(st.nis);
+      const school=escapeIdCardText(settings.schoolName||'Satuan Pendidikan');
+      const pesantren=escapeIdCardText(settings.pesantrenName||'PONDOK PESANTREN AL-JAILANI FIRDAUS');
+      const logo = settings.logoImageData ? `<img src="${settings.logoImageData}" alt="Logo pesantren" class="w-9 h-9 object-contain shrink-0">` : `<div class="w-9 h-9 rounded-lg border border-emerald-200 bg-emerald-50 flex items-center justify-center text-emerald-800 shrink-0"><i data-lucide="landmark" class="w-5 h-5"></i></div>`;
+      const photo=st.photoData?`<img class="id-card-photo" src="${st.photoData}" alt="Foto ${name}">`:`<div class="id-card-photo flex items-center justify-center bg-emerald-50 text-[8px] font-extrabold text-emerald-800">FOTO 3×4</div>`;
+      return {
+        front:`<div class="h-full flex flex-col"><div class="flex items-center justify-center gap-2 border-b border-emerald-200 pb-1"><div>${logo}</div><div class="text-center min-w-0"><div class="text-[9px] leading-tight font-extrabold text-emerald-900">${pesantren}</div><div class="text-[7px] text-emerald-700 font-bold">${school}</div></div></div><div class="flex items-center gap-2.5 pt-2 flex-1 min-h-0">${photo}<div class="min-w-0 flex-1"><div class="text-[12px] font-extrabold leading-tight text-slate-900">${name}</div><div class="text-[8px] text-slate-600 mt-1">NIS: <b>${nis}</b></div><div class="inline-block mt-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[7px] font-extrabold text-emerald-800">IDENTITAS SANTRI</div></div></div><div class="border-t border-emerald-100 pt-1 text-center text-[6px] text-slate-500">KARTU IDENTITAS SANTRI · SIPONTREN</div></div>`,
+        back:`<div class="h-full flex flex-col items-center justify-between text-center"><div class="flex items-center justify-center gap-2 w-full"><div>${logo}</div><div class="text-[9px] leading-tight font-extrabold text-emerald-900">${pesantren}</div></div><div class="flex items-center justify-center gap-3 w-full flex-1"><div class="id-card-qr" id="${key}-qr"></div><div class="text-left min-w-0"><div class="text-[9px] font-extrabold text-slate-800">${name}</div><div class="text-[8px] text-slate-600">NIS ${nis}</div><div class="text-[7px] text-slate-500 mt-1">Pindai QR untuk identifikasi melalui SIPONTREN.</div></div></div><svg id="${key}-barcode" class="id-card-barcode"></svg><div class="text-[6px] text-slate-500">Jika kartu ditemukan, serahkan kepada Admin pesantren.</div></div>`
+      };
+    }
+    function renderIdCardCodes(st,key,size=100) {
+      const qr=document.getElementById(`${key}-qr`);
+      const bc=document.getElementById(`${key}-barcode`);
+      if(qr&&window.QRCode){qr.innerHTML='';new QRCode(qr,{text:String(st.nis),width:size,height:size,colorDark:'#064e3b',colorLight:'#fff'});}
+      if(bc&&window.JsBarcode){try{JsBarcode(bc,String(st.nis),{format:'CODE128',lineColor:'#0f172a',width:1.1,height:25,displayValue:true,fontSize:8,margin:1});}catch(e){}}
+    }
     function openQrCardModal(nis) {
-      const st = appState.students.find(s => s.nis === nis);
-      if (!st) return;
-
-      document.getElementById('qr-card-pesantren').textContent = appState.settings.pesantrenName;
-      document.getElementById('qr-card-school').textContent = appState.settings.schoolName;
-      document.getElementById('qr-card-name').textContent = st.name;
-      document.getElementById('qr-card-meta').textContent = `NIS: ${st.nis} • ${st.jenjang} (${st.kelas}) • ${st.pondokKelas || ''}`;
-
-      const photoWrap = document.getElementById('qr-card-photo-wrap');
-      const photoImg = document.getElementById('qr-card-photo-img');
-      if (photoWrap && photoImg) {
-        if (st.photoData) {
-          photoImg.src = st.photoData;
-          photoWrap.classList.remove('hidden');
-        } else {
-          photoWrap.classList.add('hidden');
-        }
-      }
-
-      const qrContainer = document.getElementById('qr-card-canvas');
-      qrContainer.innerHTML = '';
-      if (window.QRCode) {
-        new QRCode(qrContainer, {
-          text: st.nis,
-          width: 112,
-          height: 112,
-          colorDark: '#064e3b',
-          colorLight: '#ffffff'
-        });
-      }
-
-      if (window.JsBarcode) {
-        JsBarcode('#qr-card-barcode', st.nis, {
-          format: 'CODE128',
-          lineColor: '#0f172a',
-          width: 1.6,
-          height: 36,
-          displayValue: true,
-          fontSize: 12
-        });
-      }
-
-      openModal('modal-qr-card');
+      const st=appState.students.find(x=>String(x.nis)===String(nis)); if(!st)return;
+      const key='single-id-card', card=buildStudentIdCardMarkup(st,key);
+      document.getElementById('qr-card-front-preview').innerHTML=card.front;
+      document.getElementById('qr-card-back-preview').innerHTML=card.back;
+      renderIdCardCodes(st,key,100); openModal('modal-qr-card');
     }
-
-    function openBulkQrCardsModal() {
-      const query = (document.getElementById('search-santri-input')?.value || '').toLowerCase().trim();
-      const kelasFilter = (document.getElementById('filter-santri-kelas')?.value || 'all').toLowerCase().trim();
-
-      const list = appState.students.filter(s => {
-        const matchQuery = !query ||
-          s.nis.toLowerCase().includes(query) ||
-          s.name.toLowerCase().includes(query) ||
-          String(s.kelas || '').toLowerCase().includes(query) ||
-          String(s.jenjang || '').toLowerCase().includes(query) ||
-          String(s.pondokKelas || '').toLowerCase().includes(query);
-        if (!matchQuery) return false;
-        if (kelasFilter === 'all') return true;
-        if (kelasFilter.includes('pondok') || kelasFilter.includes('non-mukim')) {
-          return String(s.pondokKelas || '').toLowerCase().includes(kelasFilter);
-        }
-        const formalStr = String(s.jenjang || '').toLowerCase().trim();
-        return formalStr === kelasFilter || formalStr.startsWith(kelasFilter + ' ');
+    function printStudentIdCard() {
+      const st=appState.students.find(x=>String(x.nis)===String((document.getElementById('qr-card-front-preview')?.innerText.match(/NIS:\s*(\d+)/)||[])[1]));
+      if(!st){showToast('Data santri tidak ditemukan untuk dicetak.','warning');return;}
+      const root=document.getElementById('id-card-print-root'),key='single-print-card',card=buildStudentIdCardMarkup(st,key);
+      root.innerHTML=`<div class="id-card-print-page"><div class="id-card-sheet">${card.front}</div></div><div class="id-card-print-page"><div class="id-card-sheet">${card.back}</div></div>`;
+      setTimeout(()=>{renderIdCardCodes(st,key,110);setTimeout(()=>{document.body.classList.add('id-card-printing');window.print();setTimeout(()=>{document.body.classList.remove('id-card-printing');root.innerHTML='';},900);},120);},80);
+    }
+    function getFilteredStudentsForIdCards() {
+      const query=(document.getElementById('search-santri-input')?.value||'').toLowerCase().trim();
+      const filter=(document.getElementById('filter-santri-kelas')?.value||'all').toLowerCase().trim();
+      return appState.students.filter(st=>{
+        const match=!query||[st.nis,st.name,st.kelas,st.jenjang,st.pondokKelas].some(v=>String(v||'').toLowerCase().includes(query));
+        if(!match)return false;if(filter==='all')return true;
+        if(filter.includes('pondok')||filter.includes('non-mukim'))return String(st.pondokKelas||'').toLowerCase().includes(filter);
+        const formal=String(st.jenjang||'').toLowerCase().trim();return formal===filter||formal.startsWith(filter+' ');
       });
-
-      if (!list.length) {
-        showToast('Tidak ada data santri yang tampil untuk dicetak kartunya.', 'warning');
-        return;
-      }
-
-      const grid = document.getElementById('bulk-qr-print-grid');
-      const subEl = document.getElementById('bulk-qr-subtitle');
-      if (subEl) {
-        subEl.textContent = `Menampilkan ${list.length} Kartu Santri (${kelasFilter === 'all' ? 'Semua Kelas' : kelasFilter.toUpperCase()})`;
-      }
-
-      const s = appState.settings;
-      grid.innerHTML = list.map((st, idx) => `
-        <div class="border-2 border-emerald-800 rounded-2xl p-3.5 bg-white text-center space-y-2 break-inside-avoid">
-          <div class="border-b border-emerald-200 pb-1.5">
-            <h4 class="text-[11px] font-extrabold text-emerald-950 uppercase leading-tight">${s.pesantrenName}</h4>
-            <p class="text-[9px] font-bold text-emerald-700">${s.schoolName}</p>
-          </div>
-          <div class="flex items-center justify-center gap-2.5 text-left px-1">
-            ${st.photoData
-              ? `<div class="w-14 h-16 rounded-lg border border-emerald-700 overflow-hidden bg-slate-100 shrink-0"><img src="${st.photoData}" alt="Foto 3x4" class="w-full h-full object-cover" /></div>`
-              : `<div class="w-14 h-16 rounded-lg border border-dashed border-emerald-400 bg-emerald-50/50 text-emerald-800 flex items-center justify-center text-[9px] font-extrabold shrink-0">3x4</div>`}
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-slate-900 leading-tight">${st.name}</p>
-              <p class="text-[10px] text-slate-600 mt-0.5">NIS: <strong>${st.nis}</strong></p>
-              <p class="text-[10px] text-slate-600">${st.jenjang} • ${st.pondokKelas || ''}</p>
-            </div>
-          </div>
-          <div id="bulk-qr-box-${idx}" class="flex justify-center py-0.5"></div>
-          <div class="flex justify-center">
-            <svg id="bulk-bc-box-${idx}"></svg>
-          </div>
-        </div>
-      `).join('');
-
-      openModal('modal-bulk-qr-cards');
-
-      setTimeout(() => {
-        list.forEach((st, idx) => {
-          const qrBox = document.getElementById(`bulk-qr-box-${idx}`);
-          if (qrBox && window.QRCode) {
-            qrBox.innerHTML = '';
-            new QRCode(qrBox, {
-              text: st.nis,
-              width: 84,
-              height: 84,
-              colorDark: '#064e3b',
-              colorLight: '#ffffff'
-            });
-          }
-          if (window.JsBarcode) {
-            try {
-              JsBarcode(`#bulk-bc-box-${idx}`, st.nis, {
-                format: 'CODE128',
-                lineColor: '#0f172a',
-                width: 1.35,
-                height: 28,
-                displayValue: true,
-                fontSize: 10,
-                margin: 2
-              });
-            } catch (e) {}
-          }
-        });
-      }, 60);
+    }
+    function openBulkQrCardsModal() {
+      const list=getFilteredStudentsForIdCards();if(!list.length){showToast('Tidak ada data santri yang tampil untuk dicetak kartunya.','warning');return;}
+      document.getElementById('bulk-qr-subtitle').textContent=`${list.length} santri · sisi depan dan belakang`;
+      const grid=document.getElementById('bulk-qr-print-grid');
+      grid.innerHTML=list.map((st,i)=>{const key=`bulk-id-${i}`,c=buildStudentIdCardMarkup(st,key);return `<div class="flex flex-wrap items-start gap-3 rounded-xl border border-slate-200 p-3"><div><p class="text-[9px] font-bold text-slate-500 mb-1">DEPAN</p><div class="id-card-sheet">${c.front}</div></div><div><p class="text-[9px] font-bold text-slate-500 mb-1">BELAKANG</p><div class="id-card-sheet">${c.back}</div></div></div>`;}).join('');
+      openModal('modal-bulk-qr-cards');setTimeout(()=>list.forEach((st,i)=>renderIdCardCodes(st,`bulk-id-${i}`,100)),80);
+    }
+    function printBulkStudentIdCards() {
+      const list=getFilteredStudentsForIdCards();if(!list.length)return;
+      const root=document.getElementById('id-card-print-root');
+      root.innerHTML=list.map((st,i)=>{const key=`bulk-print-${i}`,c=buildStudentIdCardMarkup(st,key);return `<div class="id-card-print-page"><div class="id-card-sheet">${c.front}</div></div><div class="id-card-print-page"><div class="id-card-sheet">${c.back}</div></div>`;}).join('');
+      setTimeout(()=>{list.forEach((st,i)=>renderIdCardCodes(st,`bulk-print-${i}`,110));setTimeout(()=>{document.body.classList.add('id-card-printing');window.print();setTimeout(()=>{document.body.classList.remove('id-card-printing');root.innerHTML='';},1200);},160);},100);
     }
 
-    // =========================================================================
     // TAB 2: ATTENDANCE SCANNER (CAMERA + USB + MANUAL), KIOSK & GURU PORTAL
     // =========================================================================
     function getFilteredStudentsForGuru(teacher) {
       const searchQ = (document.getElementById('guru-search-student')?.value || '').toLowerCase().trim();
       const rawSessionKelas = (document.getElementById('guru-session-kelas')?.value || '').trim();
       const sessionCategory = document.getElementById('guru-session-category')?.value || 'mapel';
-      const classTokens = rawSessionKelas
-        .split(/[,;/|]+/)
-        .map(t => t.trim().toLowerCase())
-        .filter(Boolean);
-
       const guruJenjang = document.getElementById('guru-filter-jenjang')?.value || 'all';
-      return appState.students.filter(st => {
-        if (!matchStudentJenjang(st, guruJenjang)) return false;
-        const matchSearch = !searchQ ||
-          st.name.toLowerCase().includes(searchQ) ||
-          st.nis.toLowerCase().includes(searchQ) ||
-          String(st.kelas || '').toLowerCase().includes(searchQ) ||
-          String(st.pondokKelas || '').toLowerCase().includes(searchQ) ||
-          String(st.kamar || '').toLowerCase().includes(searchQ);
-        if (!matchSearch) return false;
 
-        if (!classTokens.length || classTokens.includes('semua') || classTokens.includes('all')) {
-          return true;
+      const normalize = value => String(value || '').toLowerCase()
+        .replace(/\b(xii|xi|x)\b/g, m => ({x:'10', xi:'11', xii:'12'}[m]))
+        .replace(/\b(vii|viii|ix)\b/g, m => ({vii:'7', viii:'8', ix:'9'}[m]))
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+
+      const gradeOf = value => {
+        const v = normalize(value);
+        const m = v.match(/(?:kelas\s*)?(1[0-2]|[1-9])(?:\s|$)/);
+        return m ? Number(m[1]) : null;
+      };
+      const isPondok = sessionCategory === 'pondok' || /pondok/i.test(rawSessionKelas);
+      const selectedGrade = gradeOf(rawSessionKelas);
+
+      return appState.students.filter(st => {
+        const name = String(st.name || '').toLowerCase();
+        const nis = String(st.nis || '').toLowerCase();
+        const kelas = String(st.kelas || '');
+        const jenjang = String(st.jenjang || '');
+        const pondok = String(st.pondokKelas || '');
+        const kamar = String(st.kamar || '');
+
+        if (searchQ && ![name, nis, kelas.toLowerCase(), jenjang.toLowerCase(), pondok.toLowerCase(), kamar.toLowerCase()].some(v => v.includes(searchQ))) return false;
+
+        if (isPondok) {
+          if (!rawSessionKelas || /semua|all/i.test(rawSessionKelas)) return /pondok/i.test(pondok);
+          const wanted = normalize(rawSessionKelas);
+          return normalize(pondok).includes(wanted) || normalize(kamar).includes(wanted);
         }
 
-        const stFormal = String(st.jenjang || '').toLowerCase().trim();
-        const stRombel = String(st.kelas || '').toLowerCase().trim();
-        const stPondok = String(st.pondokKelas || '').toLowerCase().trim();
-        const stKamar = String(st.kamar || '').toLowerCase().trim();
-
-        return classTokens.some(tok => {
-          if (sessionCategory === 'pondok' || tok.includes('pondok')) {
-            return stPondok === tok || stPondok.includes(tok) || stKamar === tok || stKamar.includes(tok);
+        // Jika kelas spesifik dipilih, jadikan nomor/rombel kelas sebagai filter utama.
+        // Jangan biarkan filter jenjang yang format datanya berbeda menyembunyikan santri.
+        if (rawSessionKelas && !/semua|all/i.test(rawSessionKelas)) {
+          const studentGrade = gradeOf(kelas) ?? gradeOf(jenjang);
+          if (selectedGrade !== null) {
+            if (studentGrade !== selectedGrade) return false;
+            const combined = normalize(`${jenjang} ${kelas}`);
+            if (/\b(sma|smk)\b/.test(normalize(rawSessionKelas))) {
+              const wantedUnit = normalize(rawSessionKelas).includes('sma') ? 'sma' : 'smk';
+              if (combined.includes('sma') || combined.includes('smk')) return combined.includes(wantedUnit);
+              // Data lama kadang menyimpan unit hanya di field jenjang.
+              if (normalize(jenjang).includes('sma') || normalize(jenjang).includes('smk')) return normalize(jenjang).includes(wantedUnit);
+            }
+            return true;
           }
-          const formalExact = stFormal === tok || stFormal.startsWith(tok + ' ');
-          const rombelExact = stRombel === tok || stRombel.startsWith(tok + ' ');
-          return formalExact || rombelExact;
-        });
+          const wanted = normalize(rawSessionKelas);
+          return normalize(kelas) === wanted || normalize(jenjang) === wanted ||
+            normalize(`${jenjang} ${kelas}`).includes(wanted);
+        }
+
+        if (guruJenjang === 'all') return true;
+        return matchStudentJenjang(st, guruJenjang);
       });
     }
 
@@ -6407,6 +6367,8 @@
     function renderGuruQuickClasses() {
       const bar = document.getElementById('guru-quick-classes-bar');
       if (!bar || !loggedGuruCode) return;
+      bar.innerHTML = '';
+      return;
       const teacher = appState.teachers.find(t => t.code.toUpperCase() === loggedGuruCode.toUpperCase());
       if (!teacher) return;
 
@@ -6447,15 +6409,19 @@
       const catSel = document.getElementById('guru-session-category');
       if (!kelasName) {
         if (jSel) jSel.value = 'all';
+        if (catSel) catSel.value = 'mapel';
         populateGuruKelasDropdown('all', '');
       } else {
         const unit = detectJenjangUnitFromKelas(kelasName);
         if (jSel) jSel.value = unit;
-        populateGuruKelasDropdown(unit, kelasName);
-        if (catSel && kelasName.toLowerCase().includes('pondok')) {
-          catSel.value = 'pondok';
-          onGuruSessionCategoryChange();
-        }
+        if (catSel) catSel.value = /pondok/i.test(kelasName) ? 'pondok' : 'mapel';
+        onGuruSessionCategoryChange();
+        let selectedClass = String(kelasName).trim();
+        if (unit === 'SMK' && /^kelas\s+(10|11|12)$/i.test(selectedClass)) selectedClass += ' SMK';
+        if (unit === 'SMA' && /^kelas\s+(10|11|12)$/i.test(selectedClass)) selectedClass += ' SMA';
+        populateGuruKelasDropdown(unit, selectedClass);
+        const classSelect = document.getElementById('guru-session-kelas');
+        if (classSelect) classSelect.value = selectedClass;
       }
       renderGuruQuickClasses();
       renderGuruStudentChecklist();
@@ -6535,6 +6501,8 @@
       renderGuruStudentChecklist();
       renderGuruRecapTable();
       renderGuruOwnLogs();
+      renderGuruLessonAttendance();
+      renderGuruSchedule();
     }
 
     function renderGuruStudentChecklist() {
@@ -8740,6 +8708,7 @@
       document.getElementById('wali-st-meta').textContent =
         `NIS: ${st.nis} • 🏫 ${st.jenjang} (${st.kelas}) • 🕌 ${st.pondokKelas || '-'}${st.kamar ? ' • Kamar ' + st.kamar : ''} • ${meta.shortLabel}`;
       document.getElementById('wali-st-guardian').textContent = `Wali: ${st.waliName} (${st.waliWa})`;
+      renderWaliPublishedSchedule(st);
 
       const waliPermits = (appState.permits || []).filter(p => p.nis === st.nis);
       const waliPermitEl = document.getElementById('wali-permit-list');
@@ -9426,55 +9395,7 @@
     }
 
     // =========================================================================
-    
-    // Pengumuman pembuka aplikasi: tampil sekali setiap aplikasi/page dibuka,
-    // bukan lagi sebagai papan permanen di Portal Wali.
-    function escapeAnnouncementHtml(value) {
-      return String(value ?? '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
-    function closeStartupAnnouncements() {
-      const modal = document.getElementById('startup-announcements-modal');
-      if (modal) modal.classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
-    }
-
-    function showStartupAnnouncements() {
-      const params = new URLSearchParams(window.location.search);
-      // Link khusus wali/guru/PPDB langsung menuju portal masing-masing.
-      if (['wali', 'guru', 'ppdb'].includes((params.get('portal') || '').toLowerCase()) ||
-          params.has('nis') || params.has('guru')) return;
-
-      const list = (appState.announcements || []).filter(a => {
-        const audience = String(a.audience || 'Semua').toLowerCase();
-        return audience.includes('semua') || !a.audience;
-      });
-      if (!list.length) return;
-
-      const modal = document.getElementById('startup-announcements-modal');
-      const listEl = document.getElementById('startup-announcements-modal-list');
-      const countEl = document.getElementById('startup-announcements-modal-count');
-      if (!modal || !listEl) return;
-
-      listEl.innerHTML = list.map(a => `
-        <article class="rounded-2xl border border-amber-200 bg-white p-4 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="rounded-full bg-emerald-900 px-2.5 py-1 text-[10px] font-extrabold text-amber-300">${escapeAnnouncementHtml(a.category || 'Pengumuman Umum')}</span>
-            <time class="text-[10px] text-slate-500">${escapeAnnouncementHtml(a.date || '')}</time>
-          </div>
-          <h3 class="text-sm font-extrabold text-slate-900">${escapeAnnouncementHtml(a.title || 'Pengumuman')}</h3>
-          <p class="text-xs leading-relaxed text-slate-700 whitespace-pre-line">${escapeAnnouncementHtml(a.content || '')}</p>
-        </article>
-      `).join('');
-      if (countEl) countEl.textContent = `${list.length} Info`;
-      modal.classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-// LIVE CLOCK & APP BOOTSTRAP
+    // LIVE CLOCK & APP BOOTSTRAP
     // =========================================================================
     setInterval(() => {
       const nowStr = new Date().toTimeString().slice(0, 8);
@@ -9490,9 +9411,205 @@
       initSupabaseSync();
       initRoleRouting();
       renderAll();
-      // Beri waktu singkat agar data cloud awal sempat dimuat sebelum popup disusun.
-      window.setTimeout(showStartupAnnouncements, 1800);
     });
+    // =====================================================================
+    // MANAJEMEN JADWAL MENGAJAR ADMIN & PORTAL GURU
+    // =====================================================================
+    function getTeacherScheduleRows() {
+      if (!Array.isArray(appState.settings.teacherLessonSchedule)) appState.settings.teacherLessonSchedule = [];
+      return appState.settings.teacherLessonSchedule;
+    }
+    function renderAdminTeacherSchedules() {
+      const select = document.getElementById('cfg-schedule-teacher');
+      const list = document.getElementById('admin-teacher-schedule-list');
+      if (!select || !list) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">Pilih Guru</option>' + (appState.teachers || []).map(t => `<option value="${String(t.code).replace(/"/g,'&quot;')}">${String(t.name || t.code).replace(/</g,'&lt;')} (${String(t.code).replace(/</g,'&lt;')})</option>`).join('');
+      if (current) select.value = current;
+      const rows = getTeacherScheduleRows();
+      const published = !!appState.settings.teacherSchedulePublished;
+      const pubBtn = document.getElementById('btn-publish-teacher-schedule');
+      const pubStatus = document.getElementById('teacher-schedule-publish-status');
+      if (pubBtn) pubBtn.textContent = published ? 'Jadwal Sudah Terbit · Terbitkan Ulang' : 'Publikasikan Jadwal ke Wali';
+      if (pubStatus) pubStatus.textContent = published ? 'Jadwal sudah dipublikasikan ke Portal Wali' : 'Belum dipublikasikan';
+      if (!rows.length) { list.innerHTML = '<p class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Belum ada jadwal. Tambahkan jadwal mengajar guru di atas.</p>'; return; }
+      const days = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+      list.innerHTML = rows.map((r,i) => `<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3"><div class="min-w-0"><p class="text-sm font-extrabold text-slate-800">${r.day} · ${r.start}–${r.end}</p><p class="text-xs text-slate-600">${r.teacherName} · ${r.kelas} · ${r.subject}</p></div><button type="button" onclick="removeTeacherSchedule(${i})" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">Hapus</button></div>`).join('');
+    }
+    function addTeacherSchedule() {
+      const code = document.getElementById('cfg-schedule-teacher')?.value;
+      const day = document.getElementById('cfg-schedule-day')?.value;
+      const start = document.getElementById('cfg-schedule-start')?.value;
+      const end = document.getElementById('cfg-schedule-end')?.value;
+      const kelas = (document.getElementById('cfg-schedule-class')?.value || '').trim();
+      const subject = (document.getElementById('cfg-schedule-subject')?.value || '').trim();
+      const teacher = (appState.teachers || []).find(t => String(t.code) === String(code));
+      if (!teacher || !day || !start || !end || !kelas || !subject) { showToast('Lengkapi guru, hari, jam, kelas, dan mata pelajaran.', 'warning'); return; }
+      if (end <= start) { showToast('Jam selesai harus setelah jam mulai.', 'warning'); return; }
+      const rows = getTeacherScheduleRows();
+      const overlap = rows.some(r => r.teacherCode === code && r.day === day && start < r.end && end > r.start);
+      if (overlap) { showToast('Jadwal guru ini bertabrakan pada hari dan jam tersebut.', 'warning'); return; }
+      rows.push({ id: `sch_${Date.now()}`, teacherCode: code, teacherName: teacher.name, day, start, end, kelas, subject });
+      appState.settings.teacherLessonSchedule = rows;
+      persistNode('settings', true);
+      document.getElementById('cfg-schedule-class').value = '';
+      document.getElementById('cfg-schedule-subject').value = '';
+      renderAdminTeacherSchedules();
+      showToast('Jadwal mengajar berhasil ditambahkan.');
+    }
+    function removeTeacherSchedule(index) {
+      const rows = getTeacherScheduleRows();
+      if (!rows[index]) return;
+      rows.splice(index, 1);
+      appState.settings.teacherLessonSchedule = rows;
+      persistNode('settings', true);
+      renderAdminTeacherSchedules();
+      showToast('Jadwal berhasil dihapus.');
+    }
+    function togglePublishTeacherSchedule() {
+      const rows = getTeacherScheduleRows();
+      if (!rows.length) { showToast('Isi jadwal mengajar terlebih dahulu sebelum dipublikasikan.', 'warning'); return; }
+      appState.settings.teacherSchedulePublished = true;
+      persistNode('settings', true);
+      renderAdminTeacherSchedules();
+      if (loggedWaliNis) renderWaliDashboard();
+      showToast('Jadwal berhasil dipublikasikan ke Portal Wali.');
+    }
+    function renderWaliPublishedSchedule(st) {
+      const list = document.getElementById('wali-published-schedule-list');
+      const label = document.getElementById('wali-schedule-class-label');
+      const summary = document.getElementById('wali-today-attendance-summary');
+      if (!list || !summary) return;
+      const studentClass = String(st.kelas || '').trim();
+      const jenjang = String(st.jenjang || '').trim();
+      if (label) label.textContent = studentClass || jenjang || 'Kelas belum diatur';
+      const published = !!appState.settings.teacherSchedulePublished;
+      if (!published) {
+        list.innerHTML = '<p class="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500">Jadwal pelajaran belum dipublikasikan oleh admin.</p>';
+      } else {
+        const norm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const target = norm(`${studentClass} ${jenjang}`);
+        const gradeMatch = String(studentClass).match(/(1[0-2]|[1-9])/);
+        const unit = norm(jenjang);
+        const rows = getTeacherScheduleRows().filter(r => {
+          const rc = norm(r.kelas);
+          const rowGrade = String(r.kelas || '').match(/(1[0-2]|[1-9])/);
+          const sameGrade = !gradeMatch || !rowGrade || gradeMatch[1] === rowGrade[1];
+          const sameUnit = !unit || !/(sma|smk|smp|sd)/.test(rc) || rc.includes(unit);
+          return sameGrade && sameUnit && (!!target && (rc.includes(norm(studentClass)) || norm(studentClass).includes(rc) || (rc.includes(unit) && sameGrade)));
+        }).sort((a,b) => ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].indexOf(a.day) - ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].indexOf(b.day) || a.start.localeCompare(b.start));
+        list.innerHTML = rows.length ? rows.map(r => `<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3"><div><p class="text-xs font-extrabold text-emerald-800">${r.day} · ${r.start}–${r.end}</p><p class="text-sm font-bold text-slate-900">${r.subject}</p><p class="text-[11px] text-slate-500">${r.teacherName || 'Pengajar'} · ${r.kelas}</p></div></div>`).join('') : '<p class="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500">Belum ada jadwal yang cocok dengan kelas ananda.</p>';
+      }
+      const today = new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date());
+      const dateIso = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      const dateParts = dateIso.split('-');
+      const dateLocal = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+      const todays = (appState.attendanceLogs || []).filter(a => String(a.nis) === String(st.nis) && [dateIso,dateLocal,today].includes(String(a.date || '').trim()));
+      if (todays.length) {
+        const good = todays.filter(a => ['Hadir','Tepat Waktu'].includes(a.status)).length;
+        const sick = todays.filter(a => a.status === 'Sakit').length;
+        const permit = todays.filter(a => a.status === 'Izin').length;
+        const absent = todays.filter(a => ['Alpa','Alfa'].includes(a.status)).length;
+        summary.innerHTML = `<p class="font-extrabold text-slate-900">Kehadiran hari ini · ${today}</p><p class="mt-1 text-slate-700">Tercatat ${todays.length} sesi: <strong class="text-emerald-700">${good} hadir</strong> · ${sick} sakit · ${permit} izin · ${absent} alfa.</p><p class="mt-1 text-[10px] text-slate-500">Status mengikuti absensi yang telah disimpan guru. Sesi yang belum diabsen tidak dihitung sebagai hadir.</p>`;
+      } else {
+        summary.innerHTML = `<p class="font-extrabold text-slate-900">Kehadiran hari ini · ${today}</p><p class="mt-1 text-slate-600">Belum ada catatan absensi hari ini.</p><p class="mt-1 text-[10px] text-slate-500">Belum diabsen bukan berarti hadir atau alfa.</p>`;
+      }
+    }
+
+    function renderGuruSchedule() {
+      const list = document.getElementById('guru-schedule-list');
+      if (!list || !loggedGuruCode) return;
+      const days = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+      const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'Asia/Jakarta' }).format(new Date());
+      const todayDate = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
+      const rows = getTeacherScheduleRows()
+        .filter(r => String(r.teacherCode).toUpperCase() === String(loggedGuruCode).toUpperCase())
+        .sort((a,b) => days.indexOf(a.day) - days.indexOf(b.day) || a.start.localeCompare(b.start));
+      if (!rows.length) {
+        list.innerHTML = '<p class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Jadwal mengajar Anda belum diatur oleh admin.</p>';
+        return;
+      }
+      list.innerHTML = `<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold text-slate-600">Jadwal mingguan</span><span class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">Hari ini: ${today}, ${todayDate}</span></div>` + days.map(day => {
+        const dayRows = rows.filter(r => r.day === day);
+        if (!dayRows.length) return '';
+        const isToday = day === today;
+        return `<section class="space-y-2"><h4 class="px-1 pt-2 text-xs font-extrabold ${isToday ? 'text-emerald-800' : 'text-slate-500'}">${day}${isToday ? ' · HARI INI' : ''}</h4>` +
+          dayRows.map(r => {
+            const selectable = isToday;
+            const cardClass = isToday ? 'border-emerald-300 bg-emerald-50 ring-1 ring-emerald-100 hover:border-emerald-500' : 'border-slate-200 bg-white';
+            const state = isToday ? 'Jadwal hari ini · ketuk untuk mengisi' : 'Di luar hari mengajar ini';
+            return `<button type="button" ${selectable ? `onclick="selectGuruSchedule('${String(r.id).replace(/'/g, '')}')"` : 'disabled aria-disabled="true"'} class="w-full rounded-2xl border ${cardClass} p-3 text-left ${selectable ? 'cursor-pointer' : 'cursor-default'}"><p class="text-xs font-extrabold ${isToday ? 'text-emerald-800' : 'text-slate-500'}">${r.start}–${r.end}</p><p class="mt-1 text-sm font-extrabold text-slate-900">${r.kelas} · ${r.subject}</p><p class="mt-1 text-[11px] ${isToday ? 'text-emerald-800' : 'text-slate-400'}">${state}</p></button>`;
+          }).join('') + '</section>';
+      }).join('');
+    }
+    function selectGuruSchedule(id) {
+      const row = getTeacherScheduleRows().find(r => String(r.id) === String(id));
+      if (!row) return;
+      const cat = document.getElementById('guru-session-category');
+      const kelas = document.getElementById('guru-session-kelas');
+      const mapel = document.getElementById('guru-session-mapel');
+      if (cat) { cat.value = /pondok|kitab/i.test(row.kelas + ' ' + row.subject) ? 'pondok' : 'mapel'; onGuruSessionCategoryChange(); }
+      if (kelas) { const opt = Array.from(kelas.options).find(o => o.value.toLowerCase() === String(row.kelas).toLowerCase()); if (opt) kelas.value = opt.value; else { const custom = document.createElement('option'); custom.value = row.kelas; custom.textContent = row.kelas; kelas.appendChild(custom); kelas.value = row.kelas; } }
+      if (mapel) mapel.value = row.subject;
+      renderGuruStudentChecklist(); renderGuruRecapTable();
+      document.getElementById('guru-session-topic')?.focus();
+      document.getElementById('guru-session-kelas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`Jadwal ${row.kelas} · ${row.subject} dipilih. Silakan isi materi dan absensi.`);
+    }
+
+    // =====================================================================
+    // PRESENSI GURU HARIAN: CHECK-IN & CHECK-OUT
+    // =====================================================================
+    const presensiToday = () => {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const part = type => parts.find(x => x.type === type)?.value || '';
+      return `${part('year')}-${part('month')}-${part('day')}`;
+    };
+    const presensiNowTime = () => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(new Date());
+    function getGuruDailyAttendance() {
+      return (appState.teacherAttendanceLogs || []).find(x => x.date === presensiToday() && String(x.teacherCode).toUpperCase() === String(loggedGuruCode || '').toUpperCase());
+    }
+    function renderGuruLessonAttendance() {
+      const section = document.getElementById('guru-lesson-attendance');
+      if (!section || !loggedGuruCode) return;
+      const date = new Date();
+      const dateEl = document.getElementById('guru-presensi-date');
+      if (dateEl) dateEl.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(date);
+      const log = getGuruDailyAttendance();
+      const inTime = document.getElementById('guru-checkin-time');
+      const outTime = document.getElementById('guru-checkout-time');
+      const inBtn = document.getElementById('guru-checkin-btn');
+      const outBtn = document.getElementById('guru-checkout-btn');
+      const status = document.getElementById('guru-presensi-status');
+      if (inTime) inTime.textContent = log?.checkInTime || '--:--';
+      if (outTime) outTime.textContent = log?.checkOutTime || '--:--';
+      if (inBtn) { inBtn.disabled = !!log?.checkInAt; inBtn.textContent = log?.checkInAt ? 'SUDAH CHECK-IN' : 'CHECK-IN'; }
+      if (outBtn) { outBtn.disabled = !log?.checkInAt || !!log?.checkOutAt; outBtn.textContent = log?.checkOutAt ? 'SUDAH CHECK-OUT' : 'CHECK-OUT'; }
+      if (status) status.textContent = log?.checkOutAt ? 'Presensi hari ini sudah lengkap. Terima kasih.' : log?.checkInAt ? 'Check-in berhasil. Jangan lupa Check-out saat pulang.' : 'Silakan lakukan Check-in saat tiba di pesantren.';
+    }
+    function submitGuruDailyAttendance(action) {
+      if (!loggedGuruCode) { showToast('Silakan login sebagai guru terlebih dahulu.', 'error'); return; }
+      const logs = appState.teacherAttendanceLogs || [];
+      let log = getGuruDailyAttendance();
+      const now = presensiNowTime();
+      const timestamp = new Date().toISOString();
+      if (action === 'checkin') {
+        if (log?.checkInAt) { showToast('Check-in hari ini sudah tercatat.', 'warning'); return; }
+        const teacher = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode).toUpperCase());
+        log = { ...(log || {}), id: log?.id || `tatt_${Date.now()}`, date: presensiToday(), teacherCode: loggedGuruCode, teacherName: teacher?.name || '', checkInAt: timestamp, checkInTime: now, status: 'Hadir' };
+      } else if (action === 'checkout') {
+        if (!log?.checkInAt) { showToast('Lakukan Check-in terlebih dahulu.', 'error'); return; }
+        if (log.checkOutAt) { showToast('Check-out hari ini sudah tercatat.', 'warning'); return; }
+        log = { ...log, checkOutAt: timestamp, checkOutTime: now };
+      } else return;
+      const index = logs.findIndex(x => x.id === log.id);
+      if (index >= 0) logs[index] = log; else logs.push(log);
+      appState.teacherAttendanceLogs = logs;
+      persistNode('teacherAttendanceLogs');
+      renderGuruLessonAttendance();
+      showToast(action === 'checkin' ? `Check-in berhasil dicatat pukul ${now}.` : `Check-out berhasil dicatat pukul ${now}.`);
+    }
+
   </script>
   <script>
     if ('serviceWorker' in navigator) {
