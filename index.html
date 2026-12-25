@@ -1434,7 +1434,7 @@
     </div>
 
     <!-- Papan Pengumuman & Informasi Resmi untuk Wali Santri -->
-    <div id="wali-announcements-banner" class="hidden mb-6 bg-white rounded-3xl border border-amber-300 shadow-sm overflow-hidden">
+    <div id="wali-announcements-banner" class="hidden !hidden mb-6 bg-white rounded-3xl border border-amber-300 shadow-sm overflow-hidden">
       <div class="px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-300 text-emerald-950 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
           <i data-lucide="megaphone" class="w-4 h-4"></i>
@@ -4798,6 +4798,11 @@
     }
 
     function switchAdminTab(tab) {
+      // Tutup drawer navigasi HP setiap kali pengguna memilih halaman admin.
+      document.querySelectorAll('#view-admin .sip-mobile-menu[open]').forEach(menu => {
+        menu.removeAttribute('open');
+      });
+
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`panel-${tab}`)?.classList.remove('hidden');
 
@@ -4810,6 +4815,10 @@
     }
 
     function openKioskMode() {
+      // Menu Semua Menu juga ditutup ketika Mode Layar Piket dipilih.
+      document.querySelectorAll('#view-admin .sip-mobile-menu[open]').forEach(menu => {
+        menu.removeAttribute('open');
+      });
       document.getElementById('view-kiosk')?.classList.remove('hidden');
       setTimeout(() => document.getElementById('kiosk-nis-input')?.focus(), 100);
     }
@@ -5414,7 +5423,7 @@
       const waliCountEl = document.getElementById('wali-ann-count');
       if (waliBanner && waliListEl) {
         if (waliList.length) {
-          waliBanner.classList.remove('hidden');
+          waliBanner.classList.add('hidden');
           if (waliCountEl) waliCountEl.textContent = `${waliList.length} Info`;
           waliListEl.innerHTML = waliList.map(a => `
             <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1">
@@ -5639,6 +5648,26 @@
   <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
 
 
+
+
+  <div id="startup-announcements-modal" class="hidden fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="startup-announcements-title">
+    <section class="w-full max-w-2xl max-h-[88vh] overflow-hidden rounded-3xl border border-amber-300 bg-white shadow-2xl">
+      <header class="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-400 to-amber-300 px-5 py-4 text-emerald-950">
+        <div class="flex items-center gap-2">
+          <i data-lucide="megaphone" class="h-5 w-5"></i>
+          <div>
+            <h2 id="startup-announcements-title" class="text-sm font-extrabold">Informasi & Pengumuman Resmi</h2>
+            <p class="text-[10px] font-semibold">Pondok Pesantren Al-Jailani Firdaus</p>
+          </div>
+        </div>
+        <span id="startup-announcements-modal-count" class="shrink-0 rounded-full bg-emerald-950 px-3 py-1 text-[10px] font-extrabold text-amber-300">0 Info</span>
+      </header>
+      <div id="startup-announcements-modal-list" class="max-h-[62vh] space-y-3 overflow-y-auto bg-amber-50/40 p-4"></div>
+      <footer class="border-t border-slate-100 bg-white p-4">
+        <button type="button" onclick="closeStartupAnnouncements()" class="w-full rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-900">Mengerti, Tutup</button>
+      </footer>
+    </section>
+  </div>
 
 </body>
 </html>`);
@@ -9397,7 +9426,55 @@
     }
 
     // =========================================================================
-    // LIVE CLOCK & APP BOOTSTRAP
+    
+    // Pengumuman pembuka aplikasi: tampil sekali setiap aplikasi/page dibuka,
+    // bukan lagi sebagai papan permanen di Portal Wali.
+    function escapeAnnouncementHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function closeStartupAnnouncements() {
+      const modal = document.getElementById('startup-announcements-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function showStartupAnnouncements() {
+      const params = new URLSearchParams(window.location.search);
+      // Link khusus wali/guru/PPDB langsung menuju portal masing-masing.
+      if (['wali', 'guru', 'ppdb'].includes((params.get('portal') || '').toLowerCase()) ||
+          params.has('nis') || params.has('guru')) return;
+
+      const list = (appState.announcements || []).filter(a => {
+        const audience = String(a.audience || 'Semua').toLowerCase();
+        return audience.includes('semua') || !a.audience;
+      });
+      if (!list.length) return;
+
+      const modal = document.getElementById('startup-announcements-modal');
+      const listEl = document.getElementById('startup-announcements-modal-list');
+      const countEl = document.getElementById('startup-announcements-modal-count');
+      if (!modal || !listEl) return;
+
+      listEl.innerHTML = list.map(a => `
+        <article class="rounded-2xl border border-amber-200 bg-white p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full bg-emerald-900 px-2.5 py-1 text-[10px] font-extrabold text-amber-300">${escapeAnnouncementHtml(a.category || 'Pengumuman Umum')}</span>
+            <time class="text-[10px] text-slate-500">${escapeAnnouncementHtml(a.date || '')}</time>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900">${escapeAnnouncementHtml(a.title || 'Pengumuman')}</h3>
+          <p class="text-xs leading-relaxed text-slate-700 whitespace-pre-line">${escapeAnnouncementHtml(a.content || '')}</p>
+        </article>
+      `).join('');
+      if (countEl) countEl.textContent = `${list.length} Info`;
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+// LIVE CLOCK & APP BOOTSTRAP
     // =========================================================================
     setInterval(() => {
       const nowStr = new Date().toTimeString().slice(0, 8);
@@ -9413,6 +9490,8 @@
       initSupabaseSync();
       initRoleRouting();
       renderAll();
+      // Beri waktu singkat agar data cloud awal sempat dimuat sebelum popup disusun.
+      window.setTimeout(showStartupAnnouncements, 1800);
     });
   </script>
   <script>
