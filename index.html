@@ -179,6 +179,22 @@
       padding: 6px;
       z-index: 60;
     }
+    .sip-notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: min(360px, calc(100vw - 24px));
+      max-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border: 1px solid var(--sip-line);
+      border-radius: 20px;
+      box-shadow: var(--sip-shadow-lg);
+      overflow: hidden;
+      z-index: 65;
+      color: var(--sip-ink);
+    }
     .sip-staff-dropdown button {
       width: 100%;
       display: flex;
@@ -655,6 +671,116 @@
       #guru-mobile-bottom-nav { display: none !important; }
     }
 
+    /* Kartu Pelajar / Kartu Santri (CR80 Authentic ID Card) */
+    .sip-id-card {
+      position: relative;
+      width: 100%;
+      max-width: 396px;
+      aspect-ratio: 85.6 / 54;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 92% 90%, rgba(216, 164, 62, 0.14), transparent 46%),
+        radial-gradient(circle at 8% 100%, rgba(6, 99, 72, 0.08), transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+      border: 1.5px solid #065f46;
+      box-shadow: 0 12px 28px rgba(4, 58, 44, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #0f172a;
+      text-align: left;
+      user-select: none;
+    }
+    .sip-id-card-header {
+      background: linear-gradient(115deg, #043a2c 0%, #065f46 62%, #0a7a58 100%);
+      border-bottom: 2.5px solid #d8a43e;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #ffffff;
+    }
+    .sip-id-card-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid rgba(253, 230, 138, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+    .sip-id-card-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .sip-id-card-badge {
+      padding: 2.5px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fcd34d, #d8a43e);
+      color: #043a2c;
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sip-id-card-body {
+      flex: 1;
+      padding: 8px 10px 4px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 74px;
+      gap: 9px;
+      align-items: center;
+    }
+    .sip-id-card-photo {
+      width: 64px;
+      height: 82px;
+      border-radius: 8px;
+      border: 1.5px solid #065f46;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(4, 58, 44, 0.12);
+    }
+    .sip-id-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .sip-id-card-qr {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .sip-id-card-qr canvas, .sip-id-card-qr img {
+      width: 62px !important;
+      height: 62px !important;
+      display: block;
+    }
+    .sip-id-card-footer {
+      border-top: 1px solid #dbe7e0;
+      background: linear-gradient(90deg, #f0f9f4 0%, #ffffff 55%, #fffbeb 100%);
+      padding: 3px 10px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sip-id-card-back {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(6, 99, 72, 0.08), transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(216, 164, 62, 0.14), transparent 46%),
+        #ffffff;
+    }
+
     /* Print Styles */
     @media print {
       html, body { background: #ffffff !important; padding: 0 !important; }
@@ -727,8 +853,42 @@
         </div>
       </div>
 
-      <!-- Right Actions: Primary Gold CTA + Glass Secondary + Grouped Staff Dropdown -->
+      <!-- Right Actions: Notification Bell + Primary Gold CTA + Glass Secondary + Grouped Staff Dropdown -->
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Pusat Notifikasi Lonceng (Aktif saat Wali atau Admin Login) -->
+        <div id="notif-bell-wrap" class="hidden relative">
+          <button type="button" id="btn-notif-bell" onclick="toggleNotifDropdown(event)"
+            class="sip-header-glass-btn relative w-9 h-9 rounded-xl inline-flex items-center justify-center cursor-pointer"
+            title="Pusat Notifikasi & Pengingat">
+            <i data-lucide="bell" class="w-4 h-4 text-amber-300"></i>
+            <span id="notif-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center border-2 border-emerald-950">0</span>
+          </button>
+
+          <div id="notif-dropdown-panel" class="sip-notif-dropdown hidden">
+            <div class="px-4 py-3 bg-emerald-950 text-white flex items-center justify-between gap-2 shrink-0">
+              <div>
+                <h4 class="text-xs font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amber-300"></i>
+                  <span>Notifikasi & Pengingat</span>
+                </h4>
+                <p id="notif-role-subtitle" class="text-[10.5px] text-emerald-200">Pembayaran, kehadiran & tagihan</p>
+              </div>
+              <button type="button" onclick="markAllNotificationsRead()"
+                class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10.5px] font-bold cursor-pointer">
+                Tandai Dibaca
+              </button>
+            </div>
+            <div class="px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 text-[11px] shrink-0">
+              <span id="notif-perm-status-text" class="font-bold text-amber-950">Aktifkan pop-up notifikasi di HP</span>
+              <button type="button" id="btn-enable-browser-notif" onclick="requestBrowserNotificationPermission()"
+                class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shrink-0 cursor-pointer">
+                🔔 Aktifkan
+              </button>
+            </div>
+            <div id="notif-dropdown-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 text-xs"></div>
+          </div>
+        </div>
+
         <div id="public-top-controls" class="flex items-center gap-2">
           <a href="informasi-pesantren.html" id="btn-informasi-pesantren" target="_blank" rel="noopener noreferrer"
             class="sip-header-glass-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -1846,84 +2006,6 @@
       </section>
 
       <!-- Action Required Center & Quick Shortcuts -->
-      <!-- Manajemen Jadwal Mengajar Guru (Tersinkron Otomatis ke Portal Guru!) -->
-      <div class="sip-card p-5 space-y-4 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-700"></i>
-              <span>Manajemen Jadwal Mengajar Guru & Ustadz</span>
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Jadwal yang ditambahkan di sini otomatis muncul di menu "Hari Ini" & "Jadwal Mingguan" pada Portal HP Guru.</p>
-          </div>
-          <select id="filter-sched-teacher" onchange="renderAdminScheduleTable()" class="px-3 py-1.5 font-bold border bg-slate-50">
-            <option value="all">Semua Guru</option>
-          </select>
-        </div>
-
-        <form onsubmit="handleAddTeacherSchedule(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-          <div class="col-span-2 sm:col-span-3">
-            <label class="block font-bold text-slate-700 mb-1">Guru / Ustadz *</label>
-            <select id="sched-teacher-code" required class="w-full px-2.5 py-2 font-bold border bg-white"></select>
-          </div>
-          <div class="col-span-1 sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Hari *</label>
-            <select id="sched-day" required class="w-full px-2.5 py-2 font-bold border bg-white">
-              <option value="Senin">Senin</option>
-              <option value="Selasa">Selasa</option>
-              <option value="Rabu">Rabu</option>
-              <option value="Kamis">Kamis</option>
-              <option value="Jumat">Jumat</option>
-              <option value="Sabtu">Sabtu</option>
-              <option value="Ahad">Ahad</option>
-            </select>
-          </div>
-          <div class="col-span-1 sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Unit *</label>
-            <select id="sched-category" class="w-full px-2.5 py-2 font-bold border bg-white">
-              <option value="mapel">🏫 Sekolah</option>
-              <option value="pondok">🕌 Pondok</option>
-            </select>
-          </div>
-          <div class="col-span-1 sm:col-span-1">
-            <label class="block font-bold text-slate-700 mb-1">Mulai</label>
-            <input type="time" id="sched-start" value="07:30" required class="w-full px-2 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-1 sm:col-span-1">
-            <label class="block font-bold text-slate-700 mb-1">Selesai</label>
-            <input type="time" id="sched-end" value="09:00" required class="w-full px-2 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-1 sm:col-span-3">
-            <label class="block font-bold text-slate-700 mb-1">Kelas *</label>
-            <input type="text" id="sched-kelas" list="datalist-kelas" required placeholder="Kelas 7 / Kelas 1 Pondok" class="w-full px-2.5 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-1 sm:col-span-9">
-            <label class="block font-bold text-slate-700 mb-1">Mata Pelajaran / Kitab *</label>
-            <input type="text" id="sched-mapel" list="datalist-mapel" required placeholder="Cth: Bahasa Inggris / Tahfidz / Fiqh" class="w-full px-3 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-2 sm:col-span-3 flex items-end">
-            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
-              + Simpan Jadwal
-            </button>
-          </div>
-        </form>
-
-        <div class="overflow-x-auto max-h-72">
-          <table class="w-full text-left min-w-[600px]">
-            <thead>
-              <tr class="text-[11px] uppercase border-b border-slate-200">
-                <th class="py-2.5 px-3">Hari & Jam</th>
-                <th class="py-2.5 px-3">Guru / Ustadz</th>
-                <th class="py-2.5 px-3">Unit & Kelas</th>
-                <th class="py-2.5 px-3">Mapel / Kitab</th>
-                <th class="py-2.5 px-3 text-right">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-admin-schedules" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 sip-card p-5 space-y-3.5">
           <div class="flex items-center justify-between">
@@ -2113,84 +2195,6 @@
     <!-- TAB 2: SCAN ABSENSI & REKAP BULANAN                                 -->
     <!-- =================================================================== -->
     <div id="panel-absensi" class="admin-panel hidden space-y-5">
-      <!-- Manajemen Jadwal Mengajar Guru (Tersinkron Otomatis ke Portal Guru!) -->
-      <div class="sip-card p-5 space-y-4 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-700"></i>
-              <span>Manajemen Jadwal Mengajar Guru & Ustadz</span>
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Jadwal yang ditambahkan di sini otomatis muncul di menu "Hari Ini" & "Jadwal Mingguan" pada Portal HP Guru.</p>
-          </div>
-          <select id="filter-sched-teacher" onchange="renderAdminScheduleTable()" class="px-3 py-1.5 font-bold border bg-slate-50">
-            <option value="all">Semua Guru</option>
-          </select>
-        </div>
-
-        <form onsubmit="handleAddTeacherSchedule(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-          <div class="col-span-2 sm:col-span-3">
-            <label class="block font-bold text-slate-700 mb-1">Guru / Ustadz *</label>
-            <select id="sched-teacher-code" required class="w-full px-2.5 py-2 font-bold border bg-white"></select>
-          </div>
-          <div class="col-span-1 sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Hari *</label>
-            <select id="sched-day" required class="w-full px-2.5 py-2 font-bold border bg-white">
-              <option value="Senin">Senin</option>
-              <option value="Selasa">Selasa</option>
-              <option value="Rabu">Rabu</option>
-              <option value="Kamis">Kamis</option>
-              <option value="Jumat">Jumat</option>
-              <option value="Sabtu">Sabtu</option>
-              <option value="Ahad">Ahad</option>
-            </select>
-          </div>
-          <div class="col-span-1 sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Unit *</label>
-            <select id="sched-category" class="w-full px-2.5 py-2 font-bold border bg-white">
-              <option value="mapel">🏫 Sekolah</option>
-              <option value="pondok">🕌 Pondok</option>
-            </select>
-          </div>
-          <div class="col-span-1 sm:col-span-1">
-            <label class="block font-bold text-slate-700 mb-1">Mulai</label>
-            <input type="time" id="sched-start" value="07:30" required class="w-full px-2 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-1 sm:col-span-1">
-            <label class="block font-bold text-slate-700 mb-1">Selesai</label>
-            <input type="time" id="sched-end" value="09:00" required class="w-full px-2 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-1 sm:col-span-3">
-            <label class="block font-bold text-slate-700 mb-1">Kelas *</label>
-            <input type="text" id="sched-kelas" list="datalist-kelas" required placeholder="Kelas 7 / Kelas 1 Pondok" class="w-full px-2.5 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-1 sm:col-span-9">
-            <label class="block font-bold text-slate-700 mb-1">Mata Pelajaran / Kitab *</label>
-            <input type="text" id="sched-mapel" list="datalist-mapel" required placeholder="Cth: Bahasa Inggris / Tahfidz / Fiqh" class="w-full px-3 py-2 font-bold border bg-white" />
-          </div>
-          <div class="col-span-2 sm:col-span-3 flex items-end">
-            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
-              + Simpan Jadwal
-            </button>
-          </div>
-        </form>
-
-        <div class="overflow-x-auto max-h-72">
-          <table class="w-full text-left min-w-[600px]">
-            <thead>
-              <tr class="text-[11px] uppercase border-b border-slate-200">
-                <th class="py-2.5 px-3">Hari & Jam</th>
-                <th class="py-2.5 px-3">Guru / Ustadz</th>
-                <th class="py-2.5 px-3">Unit & Kelas</th>
-                <th class="py-2.5 px-3">Mapel / Kitab</th>
-                <th class="py-2.5 px-3 text-right">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-admin-schedules" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 sip-card p-5 space-y-4">
           <div class="flex items-center justify-between">
@@ -2425,20 +2429,21 @@
             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-700"></i>
               <span>Manajemen Jadwal Mengajar Guru & Ustadz</span>
+              <span id="sched-total-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">0 Jadwal</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Jadwal yang ditambahkan di sini otomatis muncul di menu "Hari Ini" & "Jadwal Mingguan" pada Portal HP Guru.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Pilih Guru / Ustadz, tentukan hari & jam pelajaran, lalu klik Simpan. Jadwal otomatis tampil di Portal HP Guru.</p>
           </div>
           <select id="filter-sched-teacher" onchange="renderAdminScheduleTable()" class="px-3 py-1.5 font-bold border bg-slate-50">
             <option value="all">Semua Guru</option>
           </select>
         </div>
 
-        <form onsubmit="handleAddTeacherSchedule(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-          <div class="col-span-2 sm:col-span-3">
+        <form onsubmit="handleAddTeacherSchedule(event)" class="grid grid-cols-2 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+          <div class="col-span-2 md:col-span-4">
             <label class="block font-bold text-slate-700 mb-1">Guru / Ustadz *</label>
-            <select id="sched-teacher-code" required class="w-full px-2.5 py-2 font-bold border bg-white"></select>
+            <select id="sched-teacher-code" onchange="onScheduleTeacherSelectChange()" required class="w-full px-3 py-2 font-bold border bg-white"></select>
           </div>
-          <div class="col-span-1 sm:col-span-2">
+          <div class="col-span-1 md:col-span-2">
             <label class="block font-bold text-slate-700 mb-1">Hari *</label>
             <select id="sched-day" required class="w-full px-2.5 py-2 font-bold border bg-white">
               <option value="Senin">Senin</option>
@@ -2450,31 +2455,31 @@
               <option value="Ahad">Ahad</option>
             </select>
           </div>
-          <div class="col-span-1 sm:col-span-2">
+          <div class="col-span-1 md:col-span-2">
             <label class="block font-bold text-slate-700 mb-1">Unit *</label>
             <select id="sched-category" class="w-full px-2.5 py-2 font-bold border bg-white">
               <option value="mapel">🏫 Sekolah</option>
               <option value="pondok">🕌 Pondok</option>
             </select>
           </div>
-          <div class="col-span-1 sm:col-span-1">
-            <label class="block font-bold text-slate-700 mb-1">Mulai</label>
-            <input type="time" id="sched-start" value="07:30" required class="w-full px-2 py-2 font-bold border bg-white" />
+          <div class="col-span-1 md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Jam Mulai *</label>
+            <input type="time" id="sched-start" value="07:30" required class="w-full px-2.5 py-2 font-mono font-bold border bg-white" />
           </div>
-          <div class="col-span-1 sm:col-span-1">
-            <label class="block font-bold text-slate-700 mb-1">Selesai</label>
-            <input type="time" id="sched-end" value="09:00" required class="w-full px-2 py-2 font-bold border bg-white" />
+          <div class="col-span-1 md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Jam Selesai *</label>
+            <input type="time" id="sched-end" value="09:00" required class="w-full px-2.5 py-2 font-mono font-bold border bg-white" />
           </div>
-          <div class="col-span-1 sm:col-span-3">
+          <div class="col-span-2 md:col-span-4">
             <label class="block font-bold text-slate-700 mb-1">Kelas *</label>
-            <input type="text" id="sched-kelas" list="datalist-kelas" required placeholder="Kelas 7 / Kelas 1 Pondok" class="w-full px-2.5 py-2 font-bold border bg-white" />
+            <input type="text" id="sched-kelas" list="datalist-kelas" required placeholder="Cth: Kelas 7 / Kelas 1 Pondok" class="w-full px-3 py-2 font-bold border bg-white" />
           </div>
-          <div class="col-span-1 sm:col-span-9">
+          <div class="col-span-2 md:col-span-5">
             <label class="block font-bold text-slate-700 mb-1">Mata Pelajaran / Kitab *</label>
             <input type="text" id="sched-mapel" list="datalist-mapel" required placeholder="Cth: Bahasa Inggris / Tahfidz / Fiqh" class="w-full px-3 py-2 font-bold border bg-white" />
           </div>
-          <div class="col-span-2 sm:col-span-3 flex items-end">
-            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
+          <div class="col-span-2 md:col-span-3 flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shadow-xs cursor-pointer">
               + Simpan Jadwal
             </button>
           </div>
@@ -2714,6 +2719,24 @@
                 Simpan & Cetak Kwitansi
               </button>
             </div>
+
+            <!-- Bar Notifikasi WA Otomatis Setelah Pembayaran POS Tersimpan -->
+            <div id="pos-last-tx-bar" class="hidden p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="text-xs">
+                <p class="font-extrabold text-emerald-950">✅ Pembayaran Tersimpan!</p>
+                <p id="pos-last-tx-text" class="text-slate-600">-</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="sendLastPosPaymentWa()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">
+                  📲 Kirim Bukti Lunas WA
+                </button>
+                <button type="button" onclick="printLastPosPaymentReceipt()"
+                  class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold cursor-pointer">
+                  🖨️ Kwitansi
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Riwayat Transaksi Santri Terpilih -->
@@ -2861,6 +2884,11 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">Batas Jam Kegiatan Pondok</label>
             <input type="time" id="cfg-jam-pondok" class="w-full px-3 py-2 border font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Tanggal Jatuh Tempo Pengingat SPP Setiap Bulan (1–28)</label>
+            <input type="number" id="cfg-spp-due-day" min="1" max="28" value="10" class="w-full px-3 py-2 border font-bold" />
+            <p class="text-[11px] text-slate-500 mt-1">Jika melewati tanggal ini dan SPP belum lunas, pengingat otomatis muncul pada lonceng notifikasi Wali & pesan WA.</p>
           </div>
         </div>
 
@@ -3329,54 +3357,54 @@
     </div>
   </div>
 
-  <!-- Modal: Kartu QR Individual -->
-  <div id="modal-qr-card" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+  <!-- Modal: Kartu Pelajar / Santri Individual (CR80 Authentic ID Card) -->
+  <div id="modal-qr-card" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
       <div class="islamic-header p-4 text-white flex items-center justify-between">
-        <h3 class="text-sm font-extrabold">Kartu Identitas QR & Barcode</h3>
-        <button type="button" onclick="closeModal('modal-qr-card')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold">🪪 Kartu Pelajar / Kartu Santri Digital</h3>
+          <p class="text-[11px] text-emerald-100 mt-0.5">Ukuran standar Kartu Pelajar / ATM (85.6 × 54 mm) siap cetak & laminating</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-qr-card')" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-4">
-        <div class="printable-area border-2 border-emerald-800 rounded-2xl p-4 bg-white text-center space-y-2.5">
-          <div class="border-b border-emerald-200 pb-2">
-            <h4 id="qr-card-pesantren" class="text-xs font-extrabold text-emerald-950 uppercase">-</h4>
-            <p id="qr-card-school" class="text-[10px] font-bold text-emerald-700">-</p>
-          </div>
-          <div class="flex items-center justify-center gap-3 text-left px-1">
-            <div id="qr-card-photo-wrap" class="hidden w-16 h-20 rounded-xl border-2 border-emerald-700 overflow-hidden bg-slate-100 shrink-0">
-              <img id="qr-card-photo-img" src="" alt="Foto Santri" class="w-full h-full object-cover" />
-            </div>
-            <div class="min-w-0">
-              <p id="qr-card-name" class="text-sm font-extrabold text-slate-900 leading-tight">-</p>
-              <p id="qr-card-meta" class="text-[11px] text-slate-600 mt-0.5">-</p>
-            </div>
-          </div>
-          <div id="qr-card-canvas" class="flex justify-center py-1"></div>
-          <div class="flex justify-center"><svg id="qr-card-barcode"></svg></div>
+        <div id="single-id-card-preview-wrap" class="printable-area flex flex-col items-center gap-4">
+          <div id="single-id-card-front-slot" class="w-full flex justify-center"></div>
+          <div id="single-id-card-back-slot" class="hidden w-full flex justify-center"></div>
         </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Cetak Kartu</button>
-          <button type="button" onclick="closeModal('modal-qr-card')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Tutup</button>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="chk-id-card-back" onchange="toggleSingleIdCardBackPreview()" class="rounded" />
+            <span>Sertakan Sisi Belakang (Tata Tertib)</span>
+          </label>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="printSingleStudentCard()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs cursor-pointer">🖨️ Cetak Kartu / PDF</button>
+            <button type="button" onclick="closeModal('modal-qr-card')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">Tutup</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Cetak Massal Kartu QR -->
+  <!-- Modal: Cetak Massal Kartu Pelajar / Santri (A4 8 Kartu/Halaman) -->
   <div id="modal-bulk-qr-cards" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
       <div class="islamic-header p-4 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>
-          <h3 class="text-sm sm:text-base font-extrabold">🖨️ Cetak Semua Kartu Identitas Santri</h3>
+          <h3 class="text-sm sm:text-base font-extrabold">🪪 Cetak Massal Kartu Pelajar / Kartu Santri</h3>
           <p id="bulk-qr-subtitle" class="text-[11px] text-emerald-100 mt-0.5">-</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-400 text-emerald-950 text-xs font-extrabold cursor-pointer">🖨️ Cetak / PDF</button>
-          <button type="button" onclick="closeModal('modal-bulk-qr-cards')" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">✕ Tutup</button>
+          <button type="button" onclick="printBulkStudentCards()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold cursor-pointer">🖨️ Cetak A4 (8 Kartu/Hal)</button>
+          <button type="button" onclick="closeModal('modal-bulk-qr-cards')" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">✕ Tutup</button>
         </div>
       </div>
-      <div class="p-4 sm:p-5 overflow-y-auto bg-slate-100">
-        <div id="bulk-qr-print-grid" class="printable-bulk-cards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-white p-4 rounded-2xl border border-slate-200"></div>
+      <div class="p-4 sm:p-5 overflow-y-auto bg-slate-100 space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Tip Cetak:</strong> Setiap kartu berukuran standar ID Card <strong>85.6 × 54 mm</strong> dengan garis potong tipis (8 kartu per lembar A4). Aktifkan opsi <em>Background Graphics</em> di dialog print untuk hasil terbaik.</span>
+        </div>
+        <div id="bulk-qr-print-grid" class="printable-bulk-cards grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-2xl border border-slate-200 place-items-center"></div>
       </div>
     </div>
   </div>
@@ -3744,6 +3772,7 @@
           keamananPin: '345678',
           jamSekolah: '07:15',
           jamPondok: '18:30',
+          sppDueDay: 10,
           presensiGpsLat: '', presensiGpsLng: '', presensiGpsRadius: 100,
           teacherLessonSchedule: [
             { id: 'sch-seed-1', teacherCode: 'GR01', day: 'Senin', startTime: '07:30', endTime: '09:00', category: 'mapel', kelas: 'Kelas 7', mapel: 'Bahasa Inggris' },
@@ -3827,12 +3856,19 @@
       };
     }
 
+    function toSafeArray(val, fallback = []) {
+      if (Array.isArray(val)) return val.filter(item => item !== null && item !== undefined);
+      if (val && typeof val === 'object') return Object.values(val).filter(item => item !== null && item !== undefined);
+      return fallback;
+    }
+
     function normalizeState(raw) {
       const base = createInitialState();
       if (!raw || typeof raw !== 'object') return base;
-      const rawVars = Array.isArray(raw.feeVariables) && raw.feeVariables.length > 0 ? raw.feeVariables : base.feeVariables;
-      const normalizedVars = rawVars
-        .filter(v => v && v.key !== 'seragam' && !String(v.label || '').toLowerCase().includes('seragam'))
+      const rawVars = toSafeArray(raw.feeVariables);
+      const sourceVars = rawVars.length > 0 ? rawVars : base.feeVariables;
+      const normalizedVars = sourceVars
+        .filter(v => v && typeof v === 'object' && v.key !== 'seragam' && !String(v.label || '').toLowerCase().includes('seragam'))
         .map(v => {
           const defMatch = DEFAULT_FEE_VARIABLES.find(d => d.key === v.key);
           return {
@@ -3841,34 +3877,45 @@
             isOptional: typeof v.isOptional === 'boolean' ? v.isOptional : Boolean(defMatch?.isOptional)
           };
         });
-      const normalizedStudents = (Array.isArray(raw.students) ? raw.students : []).map(st => ({
-        ...st,
-        pondokKelas: st.pondokKelas || 'Kelas 1 Pondok',
-        kamar: st.kamar || '',
-        customMonthlyFee: Number(st.customMonthlyFee || 0),
-        photoData: st.photoData || ''
-      }));
-      const mergedSettings = { ...base.settings, ...(raw.settings || {}) };
-      if (!Array.isArray(mergedSettings.teacherLessonSchedule)) mergedSettings.teacherLessonSchedule = [];
+      const normalizedStudents = toSafeArray(raw.students)
+        .filter(st => st && typeof st === 'object')
+        .map(st => ({
+          ...st,
+          nis: String(st.nis ?? ''),
+          name: String(st.name ?? ''),
+          pin: String(st.pin ?? ''),
+          pondokKelas: st.pondokKelas || 'Kelas 1 Pondok',
+          kamar: st.kamar || '',
+          customMonthlyFee: Number(st.customMonthlyFee || 0),
+          photoData: st.photoData || ''
+        }));
+      const rawTeachers = toSafeArray(raw.teachers)
+        .filter(t => t && typeof t === 'object' && (t.code || t.name))
+        .map(t => ({ ...t, code: String(t.code ?? ''), name: String(t.name ?? ''), pin: String(t.pin ?? '') }));
+      const mergedSettings = { ...base.settings, ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}) };
+      const rawSchedules = toSafeArray(mergedSettings.teacherLessonSchedule);
+      mergedSettings.teacherLessonSchedule = rawSchedules.filter(item => item && typeof item === 'object' && item.teacherCode && item.day);
       if (/al[- ]?qowam/i.test(String(mergedSettings.pesantrenName || ''))) mergedSettings.pesantrenName = 'Pondok Pesantren Al-Jailani Firdaus';
       if (/al[- ]?qowam/i.test(String(mergedSettings.schoolName || ''))) mergedSettings.schoolName = 'Al Jailani Firdaus Digital Ecosystem';
       if (/al[- ]?qowam/i.test(String(mergedSettings.address || ''))) mergedSettings.address = 'Kepuh Kapling Al Jariyah, RT/RW 005/015, Karangpawitan, Karawang Barat';
       if (/al[- ]?qowam/i.test(String(mergedSettings.qrisMerchant || ''))) mergedSettings.qrisMerchant = 'PONDOK PESANTREN AL JAILANI FIRDAUS';
 
+      const rawSubjects = toSafeArray(raw.subjects).map(s => String(s ?? '').trim()).filter(Boolean);
+
       return {
         lastUpdated: Number(raw.lastUpdated || Date.now()),
         settings: mergedSettings,
         feeVariables: normalizedVars,
-        subjects: Array.isArray(raw.subjects) && raw.subjects.length > 0 ? raw.subjects : [...DEFAULT_CUSTOM_SUBJECTS],
+        subjects: rawSubjects.length > 0 ? rawSubjects : [...DEFAULT_CUSTOM_SUBJECTS],
         students: normalizedStudents,
-        teachers: Array.isArray(raw.teachers) && raw.teachers.length > 0 ? raw.teachers : base.teachers,
-        attendanceLogs: Array.isArray(raw.attendanceLogs) ? raw.attendanceLogs : [],
-        teacherAttendanceLogs: Array.isArray(raw.teacherAttendanceLogs) ? raw.teacherAttendanceLogs : [],
-        payments: Array.isArray(raw.payments) ? raw.payments : [],
-        permits: Array.isArray(raw.permits) ? raw.permits : base.permits,
-        ppdbApplicants: Array.isArray(raw.ppdbApplicants) ? raw.ppdbApplicants : [],
-        pendingQrisPayments: Array.isArray(raw.pendingQrisPayments) ? raw.pendingQrisPayments : [],
-        announcements: Array.isArray(raw.announcements) ? raw.announcements : base.announcements
+        teachers: rawTeachers.length > 0 ? rawTeachers : base.teachers,
+        attendanceLogs: toSafeArray(raw.attendanceLogs).filter(x => x && typeof x === 'object'),
+        teacherAttendanceLogs: toSafeArray(raw.teacherAttendanceLogs).filter(x => x && typeof x === 'object'),
+        payments: toSafeArray(raw.payments).filter(x => x && typeof x === 'object'),
+        permits: raw.permits !== undefined ? toSafeArray(raw.permits).filter(x => x && typeof x === 'object') : base.permits,
+        ppdbApplicants: toSafeArray(raw.ppdbApplicants).filter(x => x && typeof x === 'object'),
+        pendingQrisPayments: toSafeArray(raw.pendingQrisPayments).filter(x => x && typeof x === 'object'),
+        announcements: raw.announcements !== undefined ? toSafeArray(raw.announcements).filter(x => x && typeof x === 'object') : base.announcements
       };
     }
 
@@ -3919,6 +3966,8 @@
     document.addEventListener('click', (ev) => {
       const wrap = document.getElementById('staff-login-menu-wrap');
       if (wrap && !wrap.contains(ev.target)) closeStaffDropdown();
+      const notifWrap = document.getElementById('notif-bell-wrap');
+      if (notifWrap && !notifWrap.contains(ev.target)) closeNotifDropdown();
     });
 
     function closeMobileAdminDrawer() {
@@ -4233,6 +4282,7 @@
         viewPpdb?.classList.add('hidden');
         viewWali?.classList.remove('hidden');
       }
+      if (typeof renderNotificationCenter === 'function') renderNotificationCenter(false);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4316,6 +4366,7 @@
 
       isAdminLoggedIn = true;
       adminRole = detectedRole;
+      notifBaselineReady = false;
       sessionStorage.setItem(ADMIN_AUTH_SESSION_KEY, detectedRole);
       closeModal('modal-admin-pin');
       updateViewLayout();
@@ -4392,6 +4443,11 @@
       });
 
       closeMobileAdminDrawer();
+      if (tab === 'guru') {
+        try { renderTeachersTable(); } catch (e) {}
+        try { renderAdminScheduleTable(); } catch (e) {}
+        try { renderAdminTeacherAttendanceTable(); } catch (e) {}
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.lucide) lucide.createIcons();
     }
@@ -4497,8 +4553,10 @@
         if (bendPinEl) bendPinEl.value = s.bendaharaPin || '234567';
         const jamSekEl = document.getElementById('cfg-jam-sekolah');
         const jamPonEl = document.getElementById('cfg-jam-pondok');
+        const dueDayEl = document.getElementById('cfg-spp-due-day');
         if (jamSekEl) jamSekEl.value = s.jamSekolah || '07:15';
         if (jamPonEl) jamPonEl.value = s.jamPondok || '18:30';
+        if (dueDayEl) dueDayEl.value = Number(s.sppDueDay || 10);
         const qrisMerch = document.getElementById('cfg-qris-merchant');
         const bankNameEl = document.getElementById('cfg-bank-name');
         const bankAccEl = document.getElementById('cfg-bank-account');
@@ -4517,21 +4575,23 @@
         if (signPrev) signPrev.innerHTML = s.signatureImageData ? `<img src="${s.signatureImageData}" alt="TTD" class="max-h-full max-w-full object-contain" />` : `Belum ada TTD`;
       }
 
-      renderStudentsTable();
-      renderAnnouncementsAll();
-      renderCustomSubjectsList();
-      renderTeachersTable();
-      renderAdminScheduleTable();
-      renderAdminTeacherAttendanceTable();
-      renderAttendanceLogsTable();
-      renderMonthlyAttendanceRecap();
-      renderAdminPermitsTable();
-      renderAdminPpdbTable();
-      renderFinanceTab();
-      renderPendingQrisQueue();
+      const safeRun = (fn) => { try { fn(); } catch (err) { console.error('[SIPONTREN renderAll]', err); } };
+      safeRun(renderStudentsTable);
+      safeRun(renderAnnouncementsAll);
+      safeRun(renderCustomSubjectsList);
+      safeRun(renderTeachersTable);
+      safeRun(renderAdminScheduleTable);
+      safeRun(renderAdminTeacherAttendanceTable);
+      safeRun(renderAttendanceLogsTable);
+      safeRun(renderMonthlyAttendanceRecap);
+      safeRun(renderAdminPermitsTable);
+      safeRun(renderAdminPpdbTable);
+      safeRun(renderFinanceTab);
+      safeRun(renderPendingQrisQueue);
 
-      if (loggedGuruCode) renderGuruDashboard();
-      if (loggedWaliNis) renderWaliDashboard();
+      if (loggedGuruCode) safeRun(renderGuruDashboard);
+      if (loggedWaliNis) safeRun(renderWaliDashboard);
+      if (typeof renderNotificationCenter === 'function') safeRun(() => renderNotificationCenter(true));
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4704,6 +4764,7 @@
             </td>
             <td class="py-3 px-4 text-right">
               <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                <button type="button" onclick="openQrCardModal('${escapeHtml(st.nis)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-emerald-900 border border-slate-200 font-extrabold cursor-pointer" title="Cetak Kartu Pelajar / Santri">🪪 Kartu</button>
                 <button type="button" onclick="openStudent360Modal('${escapeHtml(st.nis)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-extrabold cursor-pointer">Profil 360°</button>
                 <button type="button" onclick="jumpFromSantriToCashier('${escapeHtml(st.nis)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold cursor-pointer">Kasir</button>
                 <button type="button" onclick="sendParentPortalWa('${escapeHtml(st.nis)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">WA</button>
@@ -4736,7 +4797,8 @@
                 </div>
               </div>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
+            <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
+              <button type="button" onclick="openQrCardModal('${escapeHtml(st.nis)}')" class="py-2 rounded-xl bg-slate-100 text-emerald-900 font-extrabold">🪪 Kartu</button>
               <button type="button" onclick="openStudent360Modal('${escapeHtml(st.nis)}')" class="py-2 rounded-xl bg-emerald-50 text-emerald-900 font-extrabold">Detail</button>
               <button type="button" onclick="jumpFromSantriToCashier('${escapeHtml(st.nis)}')" class="py-2 rounded-xl bg-amber-400 text-emerald-950 font-extrabold">Kasir</button>
               <button type="button" onclick="sendParentPortalWa('${escapeHtml(st.nis)}')" class="py-2 rounded-xl bg-emerald-700 text-white font-bold">WA</button>
@@ -5448,32 +5510,62 @@
       return SCHEDULE_DAYS.find(d => d.toLowerCase() === wd.toLowerCase()) || 'Senin';
     }
 
+    function onScheduleTeacherSelectChange() {
+      const code = (document.getElementById('sched-teacher-code')?.value || '').trim().toUpperCase();
+      const tr = appState.teachers.find(t => String(t.code || '').toUpperCase() === code);
+      if (!tr) return;
+      const catSel = document.getElementById('sched-category');
+      const kelasInp = document.getElementById('sched-kelas');
+      const mapelInp = document.getElementById('sched-mapel');
+      if (catSel) catSel.value = tr.roleType === 'pondok' ? 'pondok' : 'mapel';
+      const firstClass = String(tr.kelas || '').split(/[,;/|]+/).map(c => c.trim()).filter(Boolean)[0] || '';
+      if (kelasInp && firstClass) kelasInp.value = firstClass;
+      if (mapelInp && tr.mapel) mapelInp.value = tr.mapel;
+    }
+
     function renderAdminScheduleTable() {
       const selTeacher = document.getElementById('sched-teacher-code');
       const filterTeacher = document.getElementById('filter-sched-teacher');
       const tbody = document.getElementById('tbody-admin-schedules');
+      const totalBadge = document.getElementById('sched-total-badge');
+      const teachers = appState.teachers || [];
+
       if (selTeacher) {
         const prev = selTeacher.value;
-        selTeacher.innerHTML = appState.teachers.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.name)}</option>`).join('');
-        if (prev && appState.teachers.some(t => t.code === prev)) selTeacher.value = prev;
+        if (!teachers.length) {
+          selTeacher.innerHTML = `<option value="">-- Tambah Akun Guru dahulu --</option>`;
+        } else {
+          selTeacher.innerHTML = teachers.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.name)}</option>`).join('');
+          if (prev && teachers.some(t => String(t.code) === prev)) selTeacher.value = prev;
+        }
+        // Auto-prefill defaults once when form is completely fresh
+        const kelasInp = document.getElementById('sched-kelas');
+        const mapelInp = document.getElementById('sched-mapel');
+        if (teachers.length && !selTeacher.dataset.prefilled && kelasInp && !kelasInp.value && mapelInp && !mapelInp.value) {
+          selTeacher.dataset.prefilled = 'true';
+          onScheduleTeacherSelectChange();
+        }
       }
       if (filterTeacher) {
         const prevF = filterTeacher.value || 'all';
-        filterTeacher.innerHTML = `<option value="all">Semua Guru</option>` + appState.teachers.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.name)}</option>`).join('');
-        filterTeacher.value = prevF;
+        filterTeacher.innerHTML = `<option value="all">Semua Guru</option>` + teachers.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.name)}</option>`).join('');
+        filterTeacher.value = (prevF === 'all' || teachers.some(t => String(t.code) === prevF)) ? prevF : 'all';
       }
       if (!tbody) return;
       const filterVal = filterTeacher?.value || 'all';
-      const list = (appState.settings.teacherLessonSchedule || [])
-        .filter(item => filterVal === 'all' || String(item.teacherCode || '').toUpperCase() === filterVal.toUpperCase())
+      const allScheds = Array.isArray(appState.settings.teacherLessonSchedule) ? appState.settings.teacherLessonSchedule : [];
+      const list = allScheds
+        .filter(item => item && (filterVal === 'all' || String(item.teacherCode || '').toUpperCase() === filterVal.toUpperCase()))
         .sort((a, b) => (SCHEDULE_DAYS.indexOf(a.day) - SCHEDULE_DAYS.indexOf(b.day)) || String(a.startTime || '').localeCompare(String(b.startTime || '')));
 
+      if (totalBadge) totalBadge.textContent = `${list.length} Jadwal`;
+
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada jadwal mengajar. Tambahkan jadwal di form atas agar tampil di HP Guru.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-7 text-center text-slate-400">Belum ada jadwal mengajar. Pilih Guru/Ustadz di atas, atur hari & jam, lalu klik <strong>+ Simpan Jadwal</strong>.</td></tr>`;
         return;
       }
       tbody.innerHTML = list.map(item => {
-        const tr = appState.teachers.find(t => String(t.code).toUpperCase() === String(item.teacherCode).toUpperCase());
+        const tr = teachers.find(t => String(t.code).toUpperCase() === String(item.teacherCode).toUpperCase());
         return `
           <tr>
             <td class="py-2.5 px-3"><div class="font-extrabold text-emerald-900">${escapeHtml(item.day)}</div><div class="font-mono text-[11px] text-slate-500">${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)}</div></td>
@@ -5494,17 +5586,17 @@
       const endTime = document.getElementById('sched-end')?.value || '09:00';
       const kelas = (document.getElementById('sched-kelas')?.value || '').trim();
       const mapel = (document.getElementById('sched-mapel')?.value || '').trim();
-      if (!teacherCode || !kelas || !mapel) return;
+      if (!teacherCode) { showToast('Pilih Guru / Ustadz terlebih dahulu!', 'warning'); return; }
+      if (!kelas || !mapel) { showToast('Isi Kelas dan Mata Pelajaran / Kitab!', 'warning'); return; }
+      if (startTime >= endTime) { showToast('Jam Selesai harus lebih besar dari Jam Mulai!', 'warning'); return; }
 
       if (!Array.isArray(appState.settings.teacherLessonSchedule)) appState.settings.teacherLessonSchedule = [];
       appState.settings.teacherLessonSchedule.push({
         id: 'sch-' + Date.now(), teacherCode, day, startTime, endTime, category, kelas, mapel
       });
-      document.getElementById('sched-kelas').value = '';
-      document.getElementById('sched-mapel').value = '';
       persistNode('settings');
       renderAll();
-      showToast(`Jadwal ${day} (${kelas} — ${mapel}) berhasil disimpan!`);
+      showToast(`Jadwal ${day} ${startTime}–${endTime} (${kelas} — ${mapel}) berhasil disimpan!`);
     }
 
     function deleteTeacherSchedule(id) {
@@ -5768,32 +5860,304 @@
     }
 
     // =========================================================================
-    // QR CARD MODALS
+    // KARTU PELAJAR / KARTU SANTRI (CR80 AUTHENTIC ID CARD & A4 BULK PRINT)
     // =========================================================================
+    let currentSingleCardNis = null;
+
+    function buildStudentIdCardHtml(st, idxPrefix = 'single') {
+      const s = appState.settings;
+      const logoMarkup = s.logoImageData
+        ? `<img src="${s.logoImageData}" alt="Logo" />`
+        : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#065f46" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><polygon points="12 2 20 7 4 7"/></svg>`;
+      const initial = escapeHtml(String(st.name || 'S').trim().charAt(0).toUpperCase());
+      const photoMarkup = st.photoData
+        ? `<img src="${st.photoData}" alt="${escapeHtml(st.name)}" />`
+        : `<div style="text-align:center;color:#065f46;line-height:1.1;"><div style="font-size:22px;font-weight:900;">${initial}</div><div style="font-size:7px;font-weight:800;letter-spacing:.05em;margin-top:2px;">FOTO 3x4</div></div>`;
+      const signMarkup = s.signatureImageData
+        ? `<img src="${s.signatureImageData}" alt="TTD" style="height:18px;max-width:68px;object-fit:contain;margin-left:auto;" />`
+        : `<div style="height:14px;"></div>`;
+      const formalStr = `${st.jenjang || '-'}${st.kelas ? ' (' + st.kelas + ')' : ''}`;
+      const pondokStr = `${st.pondokKelas || '-'}${st.kamar ? ' • ' + st.kamar : ''}`;
+
+      return `
+        <div class="sip-id-card" data-card-nis="${escapeHtml(st.nis)}">
+          <div class="sip-id-card-header">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
+              <div class="sip-id-card-logo">${logoMarkup}</div>
+              <div style="min-width:0;line-height:1.15;">
+                <div style="font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:0.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.pesantrenName)}</div>
+                <div style="font-size:7.5px;font-weight:700;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.schoolName)}</div>
+                <div style="font-size:6.2px;color:rgba(236,253,245,0.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${escapeHtml(s.address || '')}</div>
+              </div>
+            </div>
+            <span class="sip-id-card-badge">Kartu Santri</span>
+          </div>
+
+          <div class="sip-id-card-body">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="sip-id-card-photo">${photoMarkup}</div>
+              <span style="font-size:6.5px;font-weight:900;letter-spacing:0.06em;color:#065f46;background:#dcfce7;border:1px solid #86efac;padding:1px 5px;border-radius:999px;text-transform:uppercase;">Santri Aktif</span>
+            </div>
+
+            <div style="min-width:0;display:flex;flex-direction:column;gap:3px;">
+              <div style="font-size:11.5px;font-weight:900;color:#043a2c;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(st.name)}</div>
+              <div>
+                <span style="display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5px;font-weight:800;color:#ffffff;background:#065f46;padding:1.5px 6px;border-radius:6px;letter-spacing:0.04em;">NIS: ${escapeHtml(st.nis)}</span>
+              </div>
+              <table style="width:100%;font-size:7.6px;line-height:1.3;border-collapse:collapse;color:#334155;">
+                <tr><td style="width:38px;color:#64748b;font-weight:700;vertical-align:top;">Sekolah</td><td style="width:6px;vertical-align:top;">:</td><td style="font-weight:800;color:#0f172a;">${escapeHtml(formalStr)}</td></tr>
+                <tr><td style="color:#64748b;font-weight:700;vertical-align:top;">Pondok</td><td style="vertical-align:top;">:</td><td style="font-weight:800;color:#065f46;">${escapeHtml(pondokStr)}</td></tr>
+                <tr><td style="color:#64748b;font-weight:700;vertical-align:top;">Wali</td><td style="vertical-align:top;">:</td><td style="font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;">${escapeHtml(st.waliName || '-')}</td></tr>
+              </table>
+            </div>
+
+            <div class="sip-id-card-qr">
+              <div id="idcard-qr-${idxPrefix}" style="width:62px;height:62px;display:flex;align-items:center;justify-content:center;"></div>
+              <span style="font-size:6px;font-weight:900;letter-spacing:0.06em;color:#065f46;margin-top:2px;">SCAN ABSENSI</span>
+            </div>
+          </div>
+
+          <div class="sip-id-card-footer">
+            <div style="display:flex;align-items:center;min-width:0;overflow:hidden;">
+              <svg id="idcard-bc-${idxPrefix}" style="max-height:24px;max-width:165px;"></svg>
+            </div>
+            <div style="text-align:right;line-height:1.1;flex-shrink:0;">
+              ${signMarkup}
+              <div style="font-size:6.2px;font-weight:800;color:#043a2c;">Pengasuh / Kepala Sekolah</div>
+              <div style="font-size:5.8px;color:#64748b;">Berlaku selama menjadi santri</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function buildStudentIdCardBackHtml(st) {
+      const s = appState.settings;
+      return `
+        <div class="sip-id-card sip-id-card-back">
+          <div class="sip-id-card-header" style="padding:6px 10px;">
+            <div style="font-size:8.5px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:#fde68a;">Ketentuan Kartu Pelajar / Santri</div>
+            <span style="font-size:7px;font-weight:700;color:#ecfdf5;">SIPONTREN v4.8</span>
+          </div>
+          <div style="flex:1;padding:9px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+            <ol style="margin:0;padding-left:14px;font-size:7.6px;line-height:1.45;color:#1e293b;font-weight:600;">
+              <li>Kartu ini adalah identitas resmi santri & siswa <strong>${escapeHtml(s.pesantrenName)}</strong>.</li>
+              <li>Wajib dibawa setiap hari untuk absensi QR Sekolah Formal, Kegiatan Pondok & Perizinan.</li>
+              <li>Dilarang meminjamkan atau memindahtangankan kartu ini kepada pihak lain.</li>
+              <li>Apabila menemukan kartu ini, mohon mengembalikan ke Kantor Sekretariat Pesantren.</li>
+            </ol>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px dashed #cbd5e1;">
+              <div style="min-width:0;font-size:6.8px;color:#475569;line-height:1.3;">
+                <div style="font-weight:800;color:#065f46;">${escapeHtml(s.pesantrenName)}</div>
+                <div>${escapeHtml(s.address || '')}</div>
+              </div>
+              <svg id="idcard-bc-back" style="max-height:28px;max-width:140px;flex-shrink:0;"></svg>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function hydrateIdCardCodes(nis, idxPrefix) {
+      const qrBox = document.getElementById(`idcard-qr-${idxPrefix}`);
+      if (qrBox && window.QRCode) {
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, { text: String(nis), width: 124, height: 124, colorDark: '#043a2c', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      }
+      if (window.JsBarcode) {
+        try {
+          JsBarcode(`#idcard-bc-${idxPrefix}`, String(nis), { format: 'CODE128', lineColor: '#0f172a', width: 1.25, height: 19, displayValue: false, margin: 0, background: 'transparent' });
+        } catch (e) {}
+      }
+    }
+
     function openQrCardModal(nis) {
       const st = appState.students.find(s => s.nis === nis);
       if (!st) return;
-      document.getElementById('qr-card-pesantren').textContent = appState.settings.pesantrenName;
-      document.getElementById('qr-card-school').textContent = appState.settings.schoolName;
-      document.getElementById('qr-card-name').textContent = st.name;
-      document.getElementById('qr-card-meta').textContent = `NIS: ${st.nis} • ${st.jenjang} (${st.kelas}) • ${st.pondokKelas || ''}`;
-      const photoWrap = document.getElementById('qr-card-photo-wrap');
-      const photoImg = document.getElementById('qr-card-photo-img');
-      if (st.photoData) { photoImg.src = st.photoData; photoWrap.classList.remove('hidden'); }
-      else photoWrap.classList.add('hidden');
-
-      const qrContainer = document.getElementById('qr-card-canvas');
-      qrContainer.innerHTML = '';
-      if (window.QRCode) new QRCode(qrContainer, { text: st.nis, width: 112, height: 112, colorDark: '#064e3b', colorLight: '#ffffff' });
-      if (window.JsBarcode) JsBarcode('#qr-card-barcode', st.nis, { format: 'CODE128', lineColor: '#0f172a', width: 1.6, height: 36, displayValue: true, fontSize: 12 });
+      currentSingleCardNis = st.nis;
+      const frontSlot = document.getElementById('single-id-card-front-slot');
+      const backSlot = document.getElementById('single-id-card-back-slot');
+      const chkBack = document.getElementById('chk-id-card-back');
+      if (frontSlot) frontSlot.innerHTML = buildStudentIdCardHtml(st, 'single');
+      if (backSlot) backSlot.innerHTML = buildStudentIdCardBackHtml(st);
+      if (chkBack) chkBack.checked = false;
+      backSlot?.classList.add('hidden');
       openModal('modal-qr-card');
+      setTimeout(() => {
+        hydrateIdCardCodes(st.nis, 'single');
+        if (window.JsBarcode) {
+          try { JsBarcode('#idcard-bc-back', String(st.nis), { format: 'CODE128', lineColor: '#0f172a', width: 1.2, height: 20, displayValue: true, fontSize: 9, margin: 0, background: 'transparent' }); } catch (e) {}
+        }
+      }, 40);
+    }
+
+    function toggleSingleIdCardBackPreview() {
+      const showBack = Boolean(document.getElementById('chk-id-card-back')?.checked);
+      document.getElementById('single-id-card-back-slot')?.classList.toggle('hidden', !showBack);
+    }
+
+    function serializeCardElementForPrint(cardContainerEl) {
+      const clone = cardContainerEl.cloneNode(true);
+      const origQrWraps = cardContainerEl.querySelectorAll('[id^="idcard-qr-"]');
+      const cloneQrWraps = clone.querySelectorAll('[id^="idcard-qr-"]');
+      origQrWraps.forEach((origWrap, i) => {
+        try {
+          const origCanvas = origWrap.querySelector('canvas');
+          const origImg = origWrap.querySelector('img');
+          const dataUrl = origCanvas ? origCanvas.toDataURL('image/png') : (origImg?.src || '');
+          if (dataUrl && cloneQrWraps[i]) {
+            cloneQrWraps[i].innerHTML = `<img src="${dataUrl}" alt="QR Code" style="width:15.5mm;height:15.5mm;display:block;" />`;
+          }
+        } catch (e) {}
+      });
+      return clone.innerHTML;
+    }
+
+    function getIdCardPrintDocumentStyles(isBulk = false) {
+      return `
+        @page { size: A4 portrait; margin: 10mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; background: #ffffff; color: #0f172a; }
+        .sheet {
+          display: grid;
+          grid-template-columns: ${isBulk ? 'repeat(2, 85.6mm)' : 'repeat(auto-fit, 85.6mm)'};
+          gap: 6mm;
+          justify-content: center;
+          padding: 2mm 0;
+        }
+        .cut-frame {
+          padding: 1.2mm;
+          border: 0.35mm dashed #94a3b8;
+          border-radius: 3.5mm;
+          break-inside: avoid;
+          page-break-inside: avoid;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .sip-id-card {
+          position: relative;
+          width: 85.6mm !important;
+          height: 54mm !important;
+          max-width: none !important;
+          border-radius: 3.2mm;
+          overflow: hidden;
+          background:
+            radial-gradient(circle at 92% 90%, rgba(216, 164, 62, 0.14), transparent 46%),
+            radial-gradient(circle at 8% 100%, rgba(6, 99, 72, 0.08), transparent 45%),
+            linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+          border: 0.4mm solid #065f46;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          text-align: left;
+        }
+        .sip-id-card-header {
+          background: linear-gradient(115deg, #043a2c 0%, #065f46 62%, #0a7a58 100%);
+          border-bottom: 0.7mm solid #d8a43e;
+          padding: 1.8mm 2.6mm;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 2mm;
+          color: #ffffff;
+        }
+        .sip-id-card-logo {
+          width: 7.5mm;
+          height: 7.5mm;
+          border-radius: 1.8mm;
+          background: #ffffff;
+          border: 0.35mm solid rgba(253, 230, 138, 0.9);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          flex-shrink: 0;
+          padding: 0.5mm;
+        }
+        .sip-id-card-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .sip-id-card-badge {
+          padding: 0.7mm 1.8mm;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #fcd34d, #d8a43e);
+          color: #043a2c;
+          font-size: 6.8pt;
+          font-weight: 900;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        .sip-id-card-body {
+          flex: 1;
+          padding: 2mm 2.6mm 1mm;
+          display: grid;
+          grid-template-columns: 16.5mm minmax(0, 1fr) 18.5mm;
+          gap: 2.2mm;
+          align-items: center;
+        }
+        .sip-id-card-photo {
+          width: 16.5mm;
+          height: 21.5mm;
+          border-radius: 1.8mm;
+          border: 0.4mm solid #065f46;
+          background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .sip-id-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .sip-id-card-qr {
+          background: #ffffff;
+          border: 0.25mm solid #cbd5e1;
+          border-radius: 1.8mm;
+          padding: 1mm;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+        .sip-id-card-qr img, .sip-id-card-qr canvas { width: 15.5mm !important; height: 15.5mm !important; display: block; }
+        .sip-id-card-footer {
+          border-top: 0.25mm solid #dbe7e0;
+          background: linear-gradient(90deg, #f0f9f4 0%, #ffffff 55%, #fffbeb 100%);
+          padding: 0.8mm 2.6mm 1.2mm;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 2mm;
+        }
+      `;
+    }
+
+    function openCardPrintPopup(cardsMarkupHtml, title, isBulk = false) {
+      try {
+        const w = window.open('', '_blank', 'width=920,height=860');
+        if (w) {
+          w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/><title>${escapeHtml(title)}</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/><style>${getIdCardPrintDocumentStyles(isBulk)}</style></head><body><div class="sheet">${cardsMarkupHtml}</div><script>window.onload=function(){setTimeout(function(){window.print();},450);};<\/script></body></html>`);
+          w.document.close();
+          return;
+        }
+      } catch (e) {}
+      window.print();
+    }
+
+    function printSingleStudentCard() {
+      const frontSlot = document.getElementById('single-id-card-front-slot');
+      const backSlot = document.getElementById('single-id-card-back-slot');
+      const includeBack = Boolean(document.getElementById('chk-id-card-back')?.checked);
+      if (!frontSlot) { window.print(); return; }
+      let html = `<div class="cut-frame">${serializeCardElementForPrint(frontSlot)}</div>`;
+      if (includeBack && backSlot) html += `<div class="cut-frame">${serializeCardElementForPrint(backSlot)}</div>`;
+      openCardPrintPopup(html, `Kartu Pelajar Santri — ${currentSingleCardNis || ''}`, false);
     }
 
     function openBulkQrCardsModal() {
       const query = (document.getElementById('search-santri-input')?.value || '').toLowerCase().trim();
+      const jenjangFilter = document.getElementById('filter-santri-jenjang')?.value || 'all';
       const kelasFilter = (document.getElementById('filter-santri-kelas')?.value || 'all').toLowerCase().trim();
       const list = appState.students.filter(s => {
-        const matchQ = !query || s.nis.toLowerCase().includes(query) || s.name.toLowerCase().includes(query);
+        if (!matchStudentJenjang(s, jenjangFilter)) return false;
+        const matchQ = !query || String(s.nis || '').toLowerCase().includes(query) || String(s.name || '').toLowerCase().includes(query);
         if (!matchQ) return false;
         if (kelasFilter === 'all') return true;
         if (kelasFilter.includes('pondok') || kelasFilter.includes('non-mukim')) return String(s.pondokKelas || '').toLowerCase().includes(kelasFilter);
@@ -5802,26 +6166,36 @@
       });
       if (!list.length) { showToast('Tidak ada data santri untuk dicetak.', 'warning'); return; }
       const grid = document.getElementById('bulk-qr-print-grid');
-      document.getElementById('bulk-qr-subtitle').textContent = `Menampilkan ${list.length} Kartu Santri`;
-      const s = appState.settings;
-      grid.innerHTML = list.map((st, idx) => `
-        <div class="border-2 border-emerald-800 rounded-2xl p-3.5 bg-white text-center space-y-2 break-inside-avoid">
-          <div class="border-b border-emerald-200 pb-1.5"><h4 class="text-[11px] font-extrabold text-emerald-950 uppercase">${escapeHtml(s.pesantrenName)}</h4><p class="text-[9px] font-bold text-emerald-700">${escapeHtml(s.schoolName)}</p></div>
-          <div class="flex items-center justify-center gap-2.5 text-left px-1">
-            ${st.photoData ? `<div class="w-14 h-16 rounded-lg border border-emerald-700 overflow-hidden shrink-0"><img src="${st.photoData}" class="w-full h-full object-cover" /></div>` : `<div class="w-14 h-16 rounded-lg border border-dashed border-emerald-400 bg-emerald-50 text-emerald-800 flex items-center justify-center text-[9px] font-extrabold shrink-0">3x4</div>`}
-            <div class="min-w-0"><p class="text-xs font-extrabold text-slate-900 leading-tight">${escapeHtml(st.name)}</p><p class="text-[10px] text-slate-600 mt-0.5">NIS: <strong>${escapeHtml(st.nis)}</strong></p><p class="text-[10px] text-slate-600">${escapeHtml(st.jenjang)} • ${escapeHtml(st.pondokKelas || '')}</p></div>
-          </div>
-          <div id="bulk-qr-box-${idx}" class="flex justify-center py-0.5"></div>
-          <div class="flex justify-center"><svg id="bulk-bc-box-${idx}"></svg></div>
-        </div>`).join('');
+      const pages = Math.ceil(list.length / 8);
+      document.getElementById('bulk-qr-subtitle').textContent = `${list.length} Kartu Pelajar Santri • Estimasi ${pages} lembar A4 (8 kartu/halaman)`;
+      grid.innerHTML = list.map((st, idx) => buildStudentIdCardHtml(st, `bulk-${idx}`)).join('');
       openModal('modal-bulk-qr-cards');
       setTimeout(() => {
-        list.forEach((st, idx) => {
-          const qrBox = document.getElementById(`bulk-qr-box-${idx}`);
-          if (qrBox && window.QRCode) new QRCode(qrBox, { text: st.nis, width: 84, height: 84, colorDark: '#064e3b', colorLight: '#ffffff' });
-          if (window.JsBarcode) { try { JsBarcode(`#bulk-bc-box-${idx}`, st.nis, { format: 'CODE128', width: 1.35, height: 28, displayValue: true, fontSize: 10, margin: 2 }); } catch (e) {} }
-        });
+        list.forEach((st, idx) => hydrateIdCardCodes(st.nis, `bulk-${idx}`));
       }, 60);
+    }
+
+    function printBulkStudentCards() {
+      const grid = document.getElementById('bulk-qr-print-grid');
+      if (!grid) { window.print(); return; }
+      const cards = Array.from(grid.querySelectorAll('.sip-id-card'));
+      if (!cards.length) return;
+      const html = cards.map(card => {
+        const tempHolder = document.createElement('div');
+        tempHolder.appendChild(card.cloneNode(true));
+        const origWrap = card.querySelector('[id^="idcard-qr-"]');
+        const cloneWrap = tempHolder.querySelector('[id^="idcard-qr-"]');
+        if (origWrap && cloneWrap) {
+          try {
+            const origCanvas = origWrap.querySelector('canvas');
+            const origImg = origWrap.querySelector('img');
+            const dataUrl = origCanvas ? origCanvas.toDataURL('image/png') : (origImg?.src || '');
+            if (dataUrl) cloneWrap.innerHTML = `<img src="${dataUrl}" alt="QR Code" style="width:15.5mm;height:15.5mm;display:block;" />`;
+          } catch (e) {}
+        }
+        return `<div class="cut-frame">${tempHolder.innerHTML}</div>`;
+      }).join('');
+      openCardPrintPopup(html, `Cetak Massal Kartu Pelajar (${cards.length} Santri)`, true);
     }
 
     // =========================================================================
@@ -6651,6 +7025,8 @@
       el.textContent = diff >= 0 ? formatRupiah(diff) : `Kurang ${formatRupiah(Math.abs(diff))}`;
     }
 
+    let lastPosCheckoutInfo = null;
+
     function checkoutPosCart(andPrint = false) {
       const nis = document.getElementById('fin-select-student')?.value;
       const student = appState.students.find(s => s.nis === nis);
@@ -6658,19 +7034,55 @@
       const note = (document.getElementById('pos-note-input')?.value || '').trim();
       const todayStr = new Date().toLocaleDateString('id-ID');
       const createdIds = [];
+      const itemsSummary = posCart.map(i => `${i.varLabel}${i.month ? ' (' + i.month + ')' : ''}: ${formatRupiah(i.amount)}`);
       posCart.forEach((item, idx) => {
         const payId = `pay-${Date.now()}-${idx}`;
         createdIds.push(payId);
         appState.payments.unshift({ id: payId, nis, varKey: item.varKey, varLabel: item.varLabel, month: item.month, amount: Number(item.amount || 0), date: todayStr, note });
       });
       const batchTotal = posCart.reduce((s, i) => s + Number(i.amount || 0), 0);
+      lastPosCheckoutInfo = { nis, paymentIds: createdIds, total: batchTotal, itemsSummary, note, date: todayStr };
       posCart = [];
       document.getElementById('pos-note-input').value = '';
       document.getElementById('pos-cash-received').value = '';
       persistNode('payments');
       renderAll();
+
+      const lastBar = document.getElementById('pos-last-tx-bar');
+      const lastTxt = document.getElementById('pos-last-tx-text');
+      if (lastBar && lastTxt) {
+        lastBar.classList.remove('hidden');
+        lastTxt.textContent = `${student.name} • Total ${formatRupiah(batchTotal)} (${itemsSummary.length} item)`;
+      }
+
       showToast(`Pembayaran ${student.name} (${formatRupiah(batchTotal)}) tersimpan.`);
       if (andPrint) openBatchPaymentReceipt(nis, createdIds);
+    }
+
+    function sendLastPosPaymentWa() {
+      if (!lastPosCheckoutInfo) return;
+      const st = appState.students.find(s => s.nis === lastPosCheckoutInfo.nis);
+      if (!st) return;
+      const summary = getStudentFinancialSummary(st);
+      const msg = [
+        `Assalamu'alaikum Wr. Wb. Bapak/Ibu *${st.waliName}*,`, ``,
+        `Alhamdulillah, pembayaran pendidikan ananda *${st.name}* (NIS: ${st.nis}) telah kami terima pada ${lastPosCheckoutInfo.date}:`,
+        ...lastPosCheckoutInfo.itemsSummary.map(line => `• ${line}`),
+        `Total Dibayarkan: *${formatRupiah(lastPosCheckoutInfo.total)}*`,
+        lastPosCheckoutInfo.note ? `Keterangan: _${lastPosCheckoutInfo.note}_` : '',
+        `Sisa Tagihan Tahun Ajaran: *${formatRupiah(summary.totalRemaining)}*`, ``,
+        `Kwitansi resmi juga dapat dilihat/dicetak kapan saja di Portal Wali:`,
+        `🔗 ${getPublicPortalBaseUrl()}?portal=wali&nis=${encodeURIComponent(st.nis)}`, ``,
+        `Jazakumullah khairan katsiran. — *${appState.settings.pesantrenName}*`
+      ].filter(Boolean).join('\n');
+      let cleanPhone = String(st.waliWa || '').replace(/[^0-9]/g, '');
+      if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
+      window.open(cleanPhone.length >= 9 ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function printLastPosPaymentReceipt() {
+      if (!lastPosCheckoutInfo) return;
+      openBatchPaymentReceipt(lastPosCheckoutInfo.nis, lastPosCheckoutInfo.paymentIds);
     }
 
     function renderArrearsReportTable() {
@@ -6700,8 +7112,20 @@
       const st = appState.students.find(s => s.nis === nis);
       if (!st) return;
       const mSum = getStudentMonthSummary(st, selectedFinanceMonth);
-      const msg = [`Assalamu'alaikum Bapak/Ibu *${st.waliName}*,`, ``, `Rincian SPP ananda *${st.name}* (NIS: ${st.nis}) bulan *${selectedFinanceMonth}*:`, `• Tagihan: *${formatRupiah(mSum.billed)}*`, `• Terbayar: *${formatRupiah(mSum.paid)}*`, `• Sisa: *${formatRupiah(mSum.remaining)}*`, ``, `Portal Wali: ${getPublicPortalBaseUrl()}?portal=wali&nis=${encodeURIComponent(st.nis)} (PIN: *${st.pin}*)`].join('\n');
-      window.open(`https://wa.me/${st.waliWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      const dueDay = Number(appState.settings.sppDueDay || 10);
+      const msg = [
+        `Assalamu'alaikum Wr. Wb. Bapak/Ibu *${st.waliName}*,`, ``,
+        `Pengingat SPP & biaya pendidikan ananda *${st.name}* (NIS: ${st.nis}) bulan *${selectedFinanceMonth}* (jatuh tempo tgl ${dueDay}):`,
+        `• Tagihan Bulan Ini: *${formatRupiah(mSum.billed)}*`,
+        `• Terbayar: *${formatRupiah(mSum.paid)}*`,
+        `• Sisa Tagihan: *${formatRupiah(mSum.remaining)}*`, ``,
+        `Pembayaran dapat dilakukan melalui QRIS / Transfer pada Portal Wali:`,
+        `🔗 ${getPublicPortalBaseUrl()}?portal=wali&nis=${encodeURIComponent(st.nis)} (PIN: *${st.pin}*)`, ``,
+        `Jazakumullah khairan katsiran. — *${appState.settings.pesantrenName}*`
+      ].join('\n');
+      let cleanPhone = String(st.waliWa || '').replace(/[^0-9]/g, '');
+      if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
+      window.open(cleanPhone.length >= 9 ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
     function saveFeeVariablesConfig() {
@@ -6872,6 +7296,7 @@
       s.bendaharaPin = document.getElementById('cfg-bendahara-pin').value.trim() || '234567';
       s.jamSekolah = document.getElementById('cfg-jam-sekolah')?.value || s.jamSekolah;
       s.jamPondok = document.getElementById('cfg-jam-pondok')?.value || s.jamPondok;
+      s.sppDueDay = Math.min(28, Math.max(1, Number(document.getElementById('cfg-spp-due-day')?.value || 10)));
       s.qrisMerchant = document.getElementById('cfg-qris-merchant').value.trim() || s.pesantrenName;
       s.bankName = document.getElementById('cfg-bank-name').value.trim();
       s.bankAccount = document.getElementById('cfg-bank-account').value.trim();
@@ -6932,9 +7357,11 @@
       if (!student && supabaseClient) { await syncLatestFromCloudOnce(); student = appState.students.find(s => s.nis === nis && s.pin === pin); }
       if (!student) { showToast('NIS atau PIN Wali tidak sesuai!', 'error'); return; }
       loggedWaliNis = student.nis;
+      notifBaselineReady = false;
       document.getElementById('wali-landing-grid').classList.add('hidden');
       document.getElementById('wali-dashboard').classList.remove('hidden');
       renderWaliDashboard();
+      renderNotificationCenter(false);
       showToast(`Assalamu'alaikum, Wali dari ${student.name}`);
     }
 
@@ -6956,9 +7383,11 @@
 
     function logoutWali() {
       loggedWaliNis = null;
+      closeNotifDropdown();
       document.getElementById('wali-login-pin').value = '';
       document.getElementById('wali-dashboard').classList.add('hidden');
       document.getElementById('wali-landing-grid').classList.remove('hidden');
+      renderNotificationCenter(false);
     }
 
     function openWaliQrisModal(preferredMonth = null) {
@@ -7652,6 +8081,361 @@
       renderGuruLessonAttendance();
       renderAdminTeacherAttendanceTable();
       showToast(action === 'checkin' ? `Check-in dicatat pukul ${now}.` : `Check-out dicatat pukul ${now}.`);
+    }
+
+    // =========================================================================
+    // PUSAT NOTIFIKASI LONCENG (🔔) & NOTIFIKASI HP REAL-TIME (OPSI A)
+    // =========================================================================
+    const NOTIF_READ_KEY = 'sipontren_v48_read_notif_ids';
+    const NOTIF_PUSHED_KEY = 'sipontren_v48_pushed_notif_ids';
+    let notifBaselineReady = false;
+    let currentNotifItems = [];
+
+    function getStoredIdSet(key) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        return new Set(Array.isArray(arr) ? arr.slice(-300) : []);
+      } catch (e) { return new Set(); }
+    }
+
+    function saveStoredIdSet(key, setObj) {
+      try {
+        localStorage.setItem(key, JSON.stringify(Array.from(setObj).slice(-300)));
+      } catch (e) {}
+    }
+
+    function toggleNotifDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const panel = document.getElementById('notif-dropdown-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderNotificationCenter(false);
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function closeNotifDropdown() {
+      document.getElementById('notif-dropdown-panel')?.classList.add('hidden');
+    }
+
+    function updateBrowserNotifPermissionUI() {
+      const txt = document.getElementById('notif-perm-status-text');
+      const btn = document.getElementById('btn-enable-browser-notif');
+      if (!txt || !btn) return;
+      if (!('Notification' in window)) {
+        txt.textContent = 'Notifikasi dalam aplikasi aktif (lonceng 🔔)';
+        btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        txt.textContent = '✓ Pop-up notifikasi HP / Browser aktif';
+        btn.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        txt.textContent = 'Izin notif HP diblokir browser (aktifkan di Pengaturan HP)';
+        btn.classList.add('hidden');
+      } else {
+        txt.textContent = 'Aktifkan pop-up notifikasi HP saat ada info baru';
+        btn.classList.remove('hidden');
+      }
+    }
+
+    async function requestBrowserNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Perangkat ini mendukung notifikasi lonceng di dalam aplikasi.', 'warning');
+        return;
+      }
+      try {
+        const result = await Notification.requestPermission();
+        updateBrowserNotifPermissionUI();
+        if (result === 'granted') {
+          showToast('Alhamdulillah, notifikasi HP berhasil diaktifkan!');
+          fireNativeHpNotification('SIPONTREN Aktif 🔔', 'Notifikasi pembayaran, kehadiran santri & pengingat SPP kini aktif di perangkat ini.');
+        } else {
+          showToast('Izin notifikasi belum diberikan. Info tetap tampil di ikon lonceng 🔔.', 'warning');
+        }
+      } catch (e) {
+        showToast('Tidak dapat meminta izin notifikasi di browser ini.', 'warning');
+      }
+    }
+
+    function fireNativeHpNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(reg => {
+            if (reg && typeof reg.showNotification === 'function') {
+              reg.showNotification(title, { body, tag: 'sipontren-' + Date.now(), renotify: false });
+            } else {
+              new Notification(title, { body });
+            }
+          }).catch(() => { try { new Notification(title, { body }); } catch (e) {} });
+        } else {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    function buildNotificationsForCurrentUser() {
+      const items = [];
+      const curMonth = getCurrentIndonesianMonth();
+      const dueDay = Number(appState.settings?.sppDueDay || 10);
+      const todayDateNum = new Date().getDate();
+
+      // MODE 1: WALI SANTRI LOGIN
+      if (loggedWaliNis && !isAdminLoggedIn) {
+        const st = appState.students.find(s => s.nis === loggedWaliNis);
+        if (!st) return [];
+
+        // 1. Pengingat Belum Bayar / Jatuh Tempo Bulan Ini
+        const curSum = getStudentMonthSummary(st, curMonth);
+        const curPendingQris = (appState.pendingQrisPayments || []).some(q => q.nis === st.nis && q.month === curMonth && q.status === 'pending');
+        if (curSum.billed > 0 && !curSum.isPaid && !curPendingQris) {
+          const isOverdue = todayDateNum >= dueDay;
+          items.push({
+            id: `wali-rem-${st.nis}-${curMonth}-${isOverdue ? 'due' : 'open'}`,
+            kind: isOverdue ? 'danger' : 'warning',
+            icon: 'alert-circle',
+            title: isOverdue ? `⚠️ Pengingat Jatuh Tempo SPP ${curMonth}` : `💡 Tagihan SPP ${curMonth} Belum Lunas`,
+            body: `Sisa tagihan ${st.name}: ${formatRupiah(curSum.remaining)} (jatuh tempo tgl ${dueDay}). Klik untuk bayar via QRIS.`,
+            time: `Bulan ${curMonth}`,
+            actionType: 'wali-pay',
+            actionPayload: curMonth
+          });
+        }
+
+        // 2. Pengingat Tunggakan Bulan Sebelumnya
+        const curIdx = ACADEMIC_MONTHS.indexOf(curMonth);
+        const prevUnpaid = ACADEMIC_MONTHS.slice(0, Math.max(0, curIdx)).filter(m => {
+          const ms = getStudentMonthSummary(st, m);
+          const pq = (appState.pendingQrisPayments || []).some(q => q.nis === st.nis && q.month === m && q.status === 'pending');
+          return ms.billed > 0 && !ms.isPaid && !pq;
+        });
+        if (prevUnpaid.length) {
+          items.push({
+            id: `wali-prev-arrears-${st.nis}-${prevUnpaid.join('_')}`,
+            kind: 'danger',
+            icon: 'wallet',
+            title: `📌 ${prevUnpaid.length} Bulan SPP Sebelumnya Belum Lunas`,
+            body: `Periode: ${prevUnpaid.join(', ')}. Klik untuk melunasi via QRIS.`,
+            time: 'Tunggakan',
+            actionType: 'wali-pay',
+            actionPayload: prevUnpaid[0]
+          });
+        }
+
+        // 3. Notifikasi Pembayaran Diterima / Lunas (Terbaru)
+        appState.payments.filter(p => p.nis === st.nis).slice(0, 8).forEach(p => {
+          items.push({
+            id: `wali-pay-${p.id}`,
+            kind: 'success',
+            icon: 'check-circle-2',
+            title: `✅ Pembayaran Diterima (${p.month || '1x Bayar'})`,
+            body: `${p.varLabel} sebesar ${formatRupiah(p.amount)} telah lunas. Klik untuk lihat Kwitansi.`,
+            time: p.date || '',
+            actionType: 'wali-receipt',
+            actionPayload: p.id
+          });
+        });
+
+        // 4. Notifikasi Santri Masuk / Kehadiran (Terbaru)
+        appState.attendanceLogs.filter(a => a.nis === st.nis).slice(0, 8).forEach(a => {
+          const isPresent = ['Hadir', 'Tepat Waktu'].includes(a.status);
+          const sessionTitle = a.mode === 'mapel' ? `Mapel ${a.mapel || ''}` : a.mode === 'sekolah' ? 'Sekolah Formal' : 'Kegiatan Pondok';
+          items.push({
+            id: `wali-att-${a.id}`,
+            kind: isPresent ? 'success' : a.status === 'Alpa' ? 'danger' : 'info',
+            icon: 'calendar-check',
+            title: `${isPresent ? '🏫' : '📋'} Kehadiran: ${a.status}`,
+            body: `${st.name} tercatat ${a.status} pada ${sessionTitle} pukul ${a.time} WIB.${a.topic ? ' Materi: ' + a.topic : ''}`,
+            time: `${a.date} • ${a.time}`,
+            actionType: 'wali-attendance',
+            actionPayload: ''
+          });
+        });
+
+        // 5. Update Status Perizinan
+        (appState.permits || []).filter(p => p.nis === st.nis && p.status !== 'Menunggu Persetujuan').slice(0, 4).forEach(p => {
+          items.push({
+            id: `wali-prm-${p.id}-${p.status}`,
+            kind: p.status === 'Ditolak' ? 'danger' : 'info',
+            icon: 'file-check-2',
+            title: `Surat Izin: ${p.status}`,
+            body: `${p.type} (${p.letterNo}) • Keluar ${p.outDate}, Kembali ${p.returnDate}.`,
+            time: p.outDate,
+            actionType: 'wali-permit',
+            actionPayload: p.id
+          });
+        });
+
+        return items;
+      }
+
+      // MODE 2: ADMIN / PENGURUS LOGIN
+      if (isAdminLoggedIn) {
+        // 1. Konfirmasi QRIS Baru Menunggu
+        (appState.pendingQrisPayments || []).filter(q => q.status === 'pending').forEach(q => {
+          items.push({
+            id: `adm-qris-${q.id}`,
+            kind: 'warning',
+            icon: 'qr-code',
+            title: `💰 Konfirmasi QRIS Baru — ${q.studentName}`,
+            body: `Bulan ${q.month} • ${formatRupiah(q.amount)} (${q.senderNote}). Klik untuk verifikasi.`,
+            time: q.submittedAt || 'Baru',
+            actionType: 'admin-qris',
+            actionPayload: ''
+          });
+        });
+
+        // 2. Pengajuan Izin Pulang Menunggu
+        (appState.permits || []).filter(p => p.status === 'Menunggu Persetujuan').forEach(p => {
+          items.push({
+            id: `adm-prm-${p.id}`,
+            kind: 'info',
+            icon: 'file-check-2',
+            title: `🏠 Pengajuan Izin Pulang — ${p.studentName}`,
+            body: `${p.type} (${p.outDate} s.d. ${p.returnDate}). Menunggu persetujuan pengurus.`,
+            time: p.outDate,
+            actionType: 'admin-permit',
+            actionPayload: ''
+          });
+        });
+
+        // 3. Pendaftar PPDB Baru Menunggu
+        (appState.ppdbApplicants || []).filter(a => a.status === 'Menunggu Verifikasi').forEach(a => {
+          items.push({
+            id: `adm-ppdb-${a.id}`,
+            kind: 'info',
+            icon: 'user-plus',
+            title: `📝 Pendaftar PPDB Baru — ${a.name}`,
+            body: `${a.regNo} • ${a.jenjang} (${a.program}). Menunggu pemeriksaan berkas.`,
+            time: a.submittedAt || 'Baru',
+            actionType: 'admin-ppdb',
+            actionPayload: ''
+          });
+        });
+
+        // 4. Ringkasan Santri Belum Lunas Bulan Ini
+        const unpaidStudents = appState.students.filter(st => getStudentMonthSummary(st, curMonth).remaining > 0);
+        if (unpaidStudents.length) {
+          items.push({
+            id: `adm-arrears-${curMonth}-${unpaidStudents.length}`,
+            kind: todayDateNum >= dueDay ? 'danger' : 'warning',
+            icon: 'alert-circle',
+            title: `📌 ${unpaidStudents.length} Santri Belum Lunas (${curMonth})`,
+            body: todayDateNum >= dueDay
+              ? `Sudah memasuki/lewat jatuh tempo tgl ${dueDay}. Klik untuk kirim pengingat WA ke wali santri.`
+              : `Jatuh tempo tgl ${dueDay}. Klik untuk melihat daftar tunggakan.`,
+            time: `Bulan ${curMonth}`,
+            actionType: 'admin-arrears',
+            actionPayload: ''
+          });
+        }
+      }
+
+      return items;
+    }
+
+    function renderNotificationCenter(allowNativePush = false) {
+      const bellWrap = document.getElementById('notif-bell-wrap');
+      const badgeEl = document.getElementById('notif-unread-badge');
+      const listEl = document.getElementById('notif-dropdown-list');
+      const subEl = document.getElementById('notif-role-subtitle');
+      if (!bellWrap) return;
+
+      const isVisible = isAdminLoggedIn || Boolean(loggedWaliNis);
+      bellWrap.classList.toggle('hidden', !isVisible);
+      if (!isVisible) { closeNotifDropdown(); return; }
+
+      updateBrowserNotifPermissionUI();
+      if (subEl) subEl.textContent = isAdminLoggedIn ? 'Antrean verifikasi & pengingat SPP' : 'Kehadiran, pembayaran & pengingat SPP';
+
+      currentNotifItems = buildNotificationsForCurrentUser();
+      const readSet = getStoredIdSet(NOTIF_READ_KEY);
+      const pushedSet = getStoredIdSet(NOTIF_PUSHED_KEY);
+
+      // On first load of session, record existing IDs as baseline so no spam bursts on refresh
+      if (!notifBaselineReady) {
+        currentNotifItems.forEach(item => pushedSet.add(item.id));
+        saveStoredIdSet(NOTIF_PUSHED_KEY, pushedSet);
+        notifBaselineReady = true;
+      } else if (allowNativePush) {
+        const brandNew = currentNotifItems.filter(item => !pushedSet.has(item.id));
+        if (brandNew.length) {
+          brandNew.slice(0, 2).forEach(item => {
+            fireNativeHpNotification(item.title, item.body);
+            showToast(`${item.title} — ${item.body}`, item.kind === 'danger' ? 'warning' : 'success');
+          });
+          playBeep(true);
+          brandNew.forEach(item => pushedSet.add(item.id));
+          saveStoredIdSet(NOTIF_PUSHED_KEY, pushedSet);
+        }
+      }
+
+      const unreadCount = currentNotifItems.filter(i => !readSet.has(i.id)).length;
+      if (badgeEl) {
+        badgeEl.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+        badgeEl.classList.toggle('hidden', unreadCount === 0);
+      }
+
+      if (!listEl) return;
+      if (!currentNotifItems.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-slate-400">Belum ada notifikasi baru.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = currentNotifItems.map(item => {
+        const isUnread = !readSet.has(item.id);
+        const iconTone = item.kind === 'success'
+          ? 'bg-emerald-100 text-emerald-800'
+          : item.kind === 'danger'
+            ? 'bg-rose-100 text-rose-700'
+            : item.kind === 'warning'
+              ? 'bg-amber-100 text-amber-900'
+              : 'bg-sky-100 text-sky-800';
+        return `
+          <button type="button" onclick="handleNotifClick('${escapeHtml(item.id)}')"
+            class="w-full p-3.5 text-left flex items-start gap-3 hover:bg-slate-50 transition cursor-pointer ${isUnread ? 'bg-emerald-50/40' : 'bg-white'}">
+            <span class="w-8 h-8 rounded-xl ${iconTone} flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</p>
+                ${isUnread ? `<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(item.body)}</p>
+              <p class="text-[10px] text-slate-400 font-semibold">${escapeHtml(item.time)}</p>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function markAllNotificationsRead() {
+      const readSet = getStoredIdSet(NOTIF_READ_KEY);
+      currentNotifItems.forEach(i => readSet.add(i.id));
+      saveStoredIdSet(NOTIF_READ_KEY, readSet);
+      renderNotificationCenter(false);
+      showToast('Semua notifikasi ditandai sudah dibaca.');
+    }
+
+    function handleNotifClick(notifId) {
+      const item = currentNotifItems.find(i => i.id === notifId);
+      const readSet = getStoredIdSet(NOTIF_READ_KEY);
+      readSet.add(notifId);
+      saveStoredIdSet(NOTIF_READ_KEY, readSet);
+      closeNotifDropdown();
+      renderNotificationCenter(false);
+      if (!item) return;
+
+      if (item.actionType === 'wali-pay') openWaliQrisModal(item.actionPayload);
+      else if (item.actionType === 'wali-receipt') openSinglePaymentReceipt(item.actionPayload);
+      else if (item.actionType === 'wali-attendance') setWaliMobileTab('attendance');
+      else if (item.actionType === 'wali-permit') setWaliMobileTab('permit');
+      else if (item.actionType === 'admin-qris') { switchAdminTab('keuangan'); switchFinanceSubTab('qris'); }
+      else if (item.actionType === 'admin-arrears') { switchAdminTab('keuangan'); switchFinanceSubTab('tunggakan'); }
+      else if (item.actionType === 'admin-permit') switchAdminTab('perizinan');
+      else if (item.actionType === 'admin-ppdb') switchAdminTab('ppdb');
     }
 
     // =========================================================================
