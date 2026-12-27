@@ -2800,6 +2800,7 @@
                 </div>
                 <span id="pos-selected-count" class="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-white">0 item dipilih</span>
               </div>
+              <div id="pos-selected-preview" class="hidden flex-wrap gap-1.5 pt-2 border-t border-white/15 text-[11px]"></div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/15">
                 <div>
@@ -2820,6 +2821,16 @@
                   <div id="pos-cash-change" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white/15 border border-white/25 font-extrabold text-amber-300 text-sm flex items-center sip-kpi-value">Rp 0</div>
                 </div>
               </div>
+              <div id="pos-partial-warning" class="hidden p-3 rounded-xl bg-amber-400/20 border border-amber-300/60 text-amber-100 text-[11px] space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div id="pos-partial-warning-text" class="leading-relaxed"></div>
+                  <button type="button" onclick="applyPosPartialToChecklist()"
+                    class="px-2.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-emerald-950 font-extrabold text-[11px] shrink-0 cursor-pointer">
+                    ⚡ Terapkan ke Daftar Item
+                  </button>
+                </div>
+                <div id="pos-partial-alloc-preview" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -2837,18 +2848,22 @@
 
             <!-- Bar Notifikasi WA & Kwitansi Otomatis Setelah Pembayaran Tersimpan -->
             <div id="pos-last-tx-bar" class="hidden p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex flex-wrap items-center justify-between gap-2.5">
-              <div class="text-xs">
-                <p class="font-extrabold text-emerald-950">✅ Pembayaran Berhasil Disimpan!</p>
+              <div class="text-xs min-w-0 flex-1">
+                <p id="pos-last-tx-title" class="font-extrabold text-emerald-950">✅ Pembayaran Berhasil Disimpan!</p>
                 <p id="pos-last-tx-text" class="text-slate-600">-</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="sendLastPosPaymentWa()"
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="pos-last-tx-wa-btn" onclick="sendLastPosPaymentWa()"
                   class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">
                   📲 Kirim Bukti Lunas WA
                 </button>
                 <button type="button" onclick="printLastPosPaymentReceipt()"
                   class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold cursor-pointer">
                   🖨️ Cetak Kwitansi Ini
+                </button>
+                <button type="button" onclick="dismissLastPosTxBar()" title="Tutup notifikasi"
+                  class="px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-xs font-extrabold cursor-pointer">
+                  ✕
                 </button>
               </div>
             </div>
@@ -4044,6 +4059,7 @@
 
     let selectedFinanceMonth = getCurrentIndonesianMonth();
     let posCart = [];
+    let posDraftState = { nis: '', month: '', items: {} };
     let pendingDeleteStudentNis = null;
     let guruPresensiForceExpanded = false;
 
@@ -4398,8 +4414,9 @@
     }
 
     let isFetchingCloud = false;
+    let lastCloudSyncSignature = '';
 
-    async function fetchAllFromSupabase(seedIfEmpty = false) {
+    async function fetchAllFromSupabase(seedIfEmpty = false, forceRender = false) {
       if (!supabaseClient || isFetchingCloud) return false;
       isFetchingCloud = true;
       try {
@@ -4407,6 +4424,11 @@
         if (error) { updateCloudBadge(false); return false; }
         updateCloudBadge(true);
         if (Array.isArray(data) && data.length > 0) {
+          const sig = data.map(r => `${r.node_key}:${r.updated_at || ''}`).sort().join('|');
+          if (isInitialCloudSyncDone && !forceRender && sig === lastCloudSyncSignature) {
+            return true;
+          }
+          lastCloudSyncSignature = sig;
           const merged = { ...appState };
           data.forEach(row => {
             if (row && row.node_key && STATE_NODE_KEYS.includes(row.node_key)) merged[row.node_key] = row.payload;
@@ -4435,7 +4457,7 @@
     async function manualRefreshCloud(btnEl = null) {
       if (!supabaseClient) initSupabaseSync();
       if (btnEl) btnEl.disabled = true;
-      const ok = await fetchAllFromSupabase(false);
+      const ok = await fetchAllFromSupabase(false, true);
       if (btnEl) btnEl.disabled = false;
       showToast(ok ? 'Data terbaru berhasil ditarik dari Cloud.' : 'Gagal terhubung ke Supabase.', ok ? 'success' : 'warning');
     }
@@ -7246,16 +7268,24 @@
       if (countBadge) countBadge.textContent = `${filteredStudents.length} Santri`;
 
       const prevNis = sel.value;
-      if (!filteredStudents.length) sel.innerHTML = `<option value="">-- Tidak ada santri --</option>`;
-      else {
-        sel.innerHTML = filteredStudents.map(s => `<option value="${escapeHtml(s.nis)}">${escapeHtml(s.nis)} — ${escapeHtml(s.name)} (${escapeHtml(s.jenjang)})</option>`).join('');
+      const newOptionsHtml = !filteredStudents.length
+        ? `<option value="">-- Tidak ada santri --</option>`
+        : filteredStudents.map(s => `<option value="${escapeHtml(s.nis)}">${escapeHtml(s.nis)} — ${escapeHtml(s.name)} (${escapeHtml(s.jenjang)})</option>`).join('');
+      if (sel.dataset.lastOptionsHtml !== newOptionsHtml) {
+        sel.innerHTML = newOptionsHtml;
+        sel.dataset.lastOptionsHtml = newOptionsHtml;
         if (filteredStudents.some(s => s.nis === prevNis)) sel.value = prevNis;
       }
 
       const activeMonthSel = document.getElementById('fin-active-month');
-      if (activeMonthSel) { activeMonthSel.innerHTML = ACADEMIC_MONTHS.map(m => `<option value="${m}">${m}</option>`).join(''); activeMonthSel.value = selectedFinanceMonth; }
+      if (activeMonthSel) {
+        if (!activeMonthSel.options.length) activeMonthSel.innerHTML = ACADEMIC_MONTHS.map(m => `<option value="${m}">${m}</option>`).join('');
+        if (activeMonthSel.value !== selectedFinanceMonth) activeMonthSel.value = selectedFinanceMonth;
+      }
       const posMonthSel = document.getElementById('pos-month-select');
-      if (posMonthSel) { posMonthSel.innerHTML = ACADEMIC_MONTHS.map(m => `<option value="${m}">${m}</option>`).join('') + `<option value="1x Bayar">1x Bayar</option>`; posMonthSel.value = selectedFinanceMonth; }
+      if (posMonthSel) {
+        if (!posMonthSel.options.length) posMonthSel.innerHTML = ACADEMIC_MONTHS.map(m => `<option value="${m}">${m}</option>`).join('') + `<option value="1x Bayar">1x Bayar</option>`;
+      }
       const feeDatalist = document.getElementById('datalist-fee-vars');
       if (feeDatalist) feeDatalist.innerHTML = appState.feeVariables.map(v => `<option value="${escapeHtml(v.label)}"></option>`).join('');
 
@@ -7347,10 +7377,17 @@
       const nis = document.getElementById('fin-select-student')?.value;
       const student = appState.students.find(s => s.nis === nis);
       const histBox = document.getElementById('admin-student-payments');
+      const lastBar = document.getElementById('pos-last-tx-bar');
+      if (lastBar && (!lastPosCheckoutInfo || lastPosCheckoutInfo.nis !== nis)) {
+        lastBar.classList.add('hidden');
+      }
       if (!student) {
         if (histBox) histBox.innerHTML = '';
         const chkBox = document.getElementById('pos-checklist-container');
-        if (chkBox) chkBox.innerHTML = `<p class="text-slate-400 text-center py-4">Pilih santri di sebelah kiri.</p>`;
+        if (chkBox) {
+          chkBox.dataset.posSig = '';
+          chkBox.innerHTML = `<p class="text-slate-400 text-center py-4">Pilih santri di sebelah kiri.</p>`;
+        }
         return;
       }
 
@@ -7364,7 +7401,7 @@
       if (jenjangPill) jenjangPill.textContent = `🏫 ${unitName} (${student.jenjang})`;
       const catBadge = document.getElementById('fin-category-badge');
       if (catBadge) { catBadge.textContent = meta.shortLabel; catBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${meta.badgeClass}`; }
-      document.getElementById('fin-breakdown-title').textContent = `2️⃣ Checklist Tagihan — Bulan ${selectedFinanceMonth}`;
+      document.getElementById('fin-breakdown-title').textContent = `2️⃣ Checklist Tagihan — ${student.name} (${selectedFinanceMonth})`;
 
       const monthGrid = document.getElementById('fin-month-grid');
       if (monthGrid) {
@@ -7404,14 +7441,52 @@
             </div>`).join('')
         : `<p class="text-slate-400 py-3">Belum ada transaksi pembayaran.</p>`;
 
-      posCart = [];
-      renderPosChecklist(student);
+      const isSamePosContext = posDraftState.nis === nis && posDraftState.month === selectedFinanceMonth;
+      if (!isSamePosContext) {
+        posCart = [];
+        posDraftState = { nis, month: selectedFinanceMonth, items: {} };
+        const cashEl = document.getElementById('pos-cash-received');
+        if (cashEl) cashEl.value = '';
+        const noteEl = document.getElementById('pos-note-input');
+        if (noteEl) noteEl.value = '';
+        const chkBox = document.getElementById('pos-checklist-container');
+        if (chkBox) chkBox.dataset.posSig = '';
+      }
+      renderPosChecklist(student, !isSamePosContext);
     }
 
-    function renderPosChecklist(student) {
+    function updatePosRowVisual(row, isChecked, isPaidFull) {
+      if (!row) return;
+      row.classList.remove('bg-emerald-50/40', 'border-emerald-200/70', 'opacity-75', 'bg-emerald-50/70', 'border-emerald-300', 'bg-white', 'border-slate-200');
+      if (isChecked) {
+        row.classList.add('bg-emerald-50/70', 'border-emerald-300');
+      } else if (isPaidFull) {
+        row.classList.add('bg-emerald-50/40', 'border-emerald-200/70', 'opacity-75');
+      } else {
+        row.classList.add('bg-white', 'border-slate-200');
+      }
+    }
+
+    function renderPosChecklist(student, forceReset = false) {
       const box = document.getElementById('pos-checklist-container');
       if (!box || !student) return;
       const applicableVars = appState.feeVariables.filter(v => isFeeVarApplicableToStudent(student, v));
+      const relevantPaySig = appState.payments
+        .filter(p => p.nis === student.nis)
+        .map(p => `${p.id}:${p.varKey}:${p.month || ''}:${p.amount}`)
+        .join(',');
+      const varSig = applicableVars
+        .map(v => `${v.key}:${v.amount}:${v.cycle || 'bulanan'}:${v.isOptional ? 1 : 0}:${v.label}`)
+        .join(',');
+      const posSig = `${student.nis}|${selectedFinanceMonth}|${student.category}|${student.customMonthlyFee || 0}|${student.jenjang}|${student.pondokKelas || ''}|${varSig}|${relevantPaySig}`;
+
+      if (!forceReset && posDraftState.nis === student.nis && posDraftState.month === selectedFinanceMonth && box.dataset.posSig === posSig) {
+        return;
+      }
+
+      if (forceReset || posDraftState.nis !== student.nis || posDraftState.month !== selectedFinanceMonth) {
+        posDraftState = { nis: student.nis, month: selectedFinanceMonth, items: {} };
+      }
       const mandatoryMonthly = applicableVars.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional);
       const otherVars = applicableVars.filter(v => !((v.cycle || 'bulanan') === 'bulanan' && !v.isOptional));
 
@@ -7424,7 +7499,11 @@
         const rem = Math.max(eff - paid, 0);
         const isPaidFull = !v.isOptional && (eff === 0 || rem === 0);
         const defVal = v.isOptional ? Number(v.amount || 0) : (rem > 0 ? rem : eff);
-        const checked = autoCheckIfUnpaid && !isPaidFull && rem > 0;
+        const draft = posDraftState.items[v.key];
+        const useDraft = Boolean(draft) && (!isPaidFull || v.isOptional);
+        const checked = useDraft ? Boolean(draft.checked) : (autoCheckIfUnpaid && !isPaidFull && rem > 0);
+        const displayVal = useDraft ? Number(draft.amount || 0) : (isPaidFull ? 0 : defVal);
+        const halfVal = Math.round((rem > 0 ? rem : defVal) / 2);
         const statusChip = v.isOptional
           ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Opsional</span>`
           : eff === 0
@@ -7436,7 +7515,7 @@
                 : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">Belum</span>`;
 
         return `
-          <div class="pos-item-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl border ${isPaidFull ? 'bg-emerald-50/40 border-emerald-200/70 opacity-75' : checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200'}">
+          <div class="pos-item-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl border ${checked ? 'bg-emerald-50/70 border-emerald-300' : isPaidFull ? 'bg-emerald-50/40 border-emerald-200/70 opacity-75' : 'bg-white border-slate-200'}">
             <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
               <input type="checkbox" class="pos-chk rounded w-4 h-4 shrink-0"
                 data-varkey="${escapeHtml(v.key)}"
@@ -7444,8 +7523,11 @@
                 data-month="${escapeHtml(periodLabel)}"
                 data-mandatory="${!v.isOptional ? '1' : '0'}"
                 data-unpaid="${rem > 0 && !v.isOptional ? '1' : '0'}"
+                data-paidfull="${isPaidFull ? '1' : '0'}"
+                data-defaultamt="${defVal}"
+                data-remaining="${rem}"
                 ${checked ? 'checked' : ''}
-                onchange="recalculatePosChecklistTotal()" />
+                onchange="onPosCheckboxToggle(this)" />
               <div class="min-w-0">
                 <div class="font-extrabold text-slate-900 truncate">${escapeHtml(v.label)}</div>
                 <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
@@ -7455,10 +7537,11 @@
               </div>
             </label>
             <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+              ${(!isPaidFull && halfVal > 0) ? `<button type="button" onclick="setPosItemHalf(this, ${halfVal})" title="Isi setengah (${formatRupiah(halfVal)}) untuk bayar sebagian/cicil" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold cursor-pointer">50%</button>` : ''}
               <span class="text-[11px] font-bold text-slate-400">Rp</span>
-              <input type="number" min="0" value="${isPaidFull ? 0 : defVal}"
+              <input type="number" min="0" value="${displayVal}"
                 oninput="onPosItemAmountInput(this)"
-                class="pos-amt w-28 sm:w-32 px-2.5 py-1.5 text-right font-extrabold border bg-white" />
+                class="pos-amt w-24 sm:w-28 px-2.5 py-1.5 text-right font-extrabold border bg-white" />
             </div>
           </div>`;
       };
@@ -7473,26 +7556,79 @@
         html += `<div class="space-y-1.5 pt-1"><p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Pos 1x Bayar & Opsional (Centang Jika Sekalian Dibayar)</p>${otherVars.map(v => buildRow(v, (v.cycle || 'bulanan') === 'sekali' ? '1x Bayar' : selectedFinanceMonth, false)).join('')}</div>`;
       }
       box.innerHTML = html;
+      box.dataset.posSig = posSig;
       renderPosCustomItems();
+      recalculatePosChecklistTotal();
+    }
+
+    function savePosRowDraftFromDom(row) {
+      if (!row) return;
+      const chk = row.querySelector('.pos-chk');
+      const amt = row.querySelector('.pos-amt');
+      if (!chk) return;
+      const vk = chk.getAttribute('data-varkey');
+      if (!vk) return;
+      posDraftState.items[vk] = {
+        checked: Boolean(chk.checked),
+        amount: Math.max(0, Number(amt?.value || 0))
+      };
+      updatePosRowVisual(row, Boolean(chk.checked), chk.getAttribute('data-paidfull') === '1');
+    }
+
+    function onPosCheckboxToggle(chk) {
+      const row = chk.closest('.pos-item-row');
+      const amtInput = row?.querySelector('.pos-amt');
+      if (chk.checked && amtInput && Number(amtInput.value || 0) <= 0) {
+        const defAmt = Number(chk.getAttribute('data-defaultamt') || 0);
+        if (defAmt > 0) amtInput.value = defAmt;
+      }
+      savePosRowDraftFromDom(row);
+      recalculatePosChecklistTotal();
+    }
+
+    function setPosItemHalf(btn, halfVal) {
+      const row = btn.closest('.pos-item-row');
+      const chk = row?.querySelector('.pos-chk');
+      const amtInput = row?.querySelector('.pos-amt');
+      if (!amtInput || !chk) return;
+      amtInput.value = halfVal;
+      chk.checked = true;
+      savePosRowDraftFromDom(row);
       recalculatePosChecklistTotal();
     }
 
     function onPosItemAmountInput(amtInput) {
       const row = amtInput.closest('.pos-item-row');
       const chk = row?.querySelector('.pos-chk');
-      if (chk && Number(amtInput.value || 0) > 0 && !chk.checked) chk.checked = true;
+      const val = Math.max(0, Number(amtInput.value || 0));
+      if (chk) {
+        if (val > 0 && !chk.checked) chk.checked = true;
+        else if (val === 0 && chk.checked) chk.checked = false;
+      }
+      savePosRowDraftFromDom(row);
       recalculatePosChecklistTotal();
     }
 
     function posCheckAllUnpaidMandatory() {
       document.querySelectorAll('.pos-chk').forEach(chk => {
-        chk.checked = chk.getAttribute('data-unpaid') === '1';
+        const row = chk.closest('.pos-item-row');
+        if (chk.getAttribute('data-unpaid') === '1') {
+          chk.checked = true;
+          const amtInput = row?.querySelector('.pos-amt');
+          if (amtInput && Number(amtInput.value || 0) <= 0) {
+            amtInput.value = Number(chk.getAttribute('data-defaultamt') || 0);
+          }
+          savePosRowDraftFromDom(row);
+        }
       });
       recalculatePosChecklistTotal();
     }
 
     function posUncheckAll() {
-      document.querySelectorAll('.pos-chk').forEach(chk => { chk.checked = false; });
+      document.querySelectorAll('.pos-chk').forEach(chk => {
+        chk.checked = false;
+        savePosRowDraftFromDom(chk.closest('.pos-item-row'));
+      });
       posCart = [];
       const c = document.getElementById('pos-cash-received');
       if (c) c.value = '';
@@ -7526,9 +7662,21 @@
       const totEl = document.getElementById('pos-cart-total');
       const terbEl = document.getElementById('pos-cart-terbilang');
       const cntEl = document.getElementById('pos-selected-count');
+      const prevEl = document.getElementById('pos-selected-preview');
       if (totEl) totEl.textContent = formatRupiah(total);
       if (terbEl) terbEl.textContent = total > 0 ? `Terbilang: ${terbilangRupiah(total)}` : 'Pilih minimal 1 pos tagihan di atas';
       if (cntEl) cntEl.textContent = `${items.length} item dipilih`;
+      if (prevEl) {
+        if (items.length > 0) {
+          prevEl.classList.remove('hidden');
+          prevEl.classList.add('flex');
+          prevEl.innerHTML = items.map(it => `<span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-emerald-50 font-bold">${escapeHtml(it.varLabel)}: <strong class="text-amber-300">${formatRupiah(it.amount)}</strong></span>`).join('');
+        } else {
+          prevEl.classList.add('hidden');
+          prevEl.classList.remove('flex');
+          prevEl.innerHTML = '';
+        }
+      }
       updatePosChangeDisplay();
     }
 
@@ -7581,17 +7729,100 @@
         </div>`).join('');
     }
 
+    function allocatePosPartialPayment(items, budget) {
+      let rem = Math.max(0, Number(budget || 0));
+      const allocated = [];
+      items.forEach(item => {
+        const want = Math.max(0, Number(item.amount || 0));
+        if (rem <= 0 || want <= 0) return;
+        const pay = Math.min(want, rem);
+        if (pay > 0) {
+          allocated.push({ ...item, amount: pay, originalAmount: want });
+          rem -= pay;
+        }
+      });
+      return allocated;
+    }
+
+    function applyPosPartialToChecklist() {
+      const received = Math.max(0, Number(document.getElementById('pos-cash-received')?.value || 0));
+      const activeItems = getActivePosItems();
+      const total = activeItems.reduce((s, i) => s + Number(i.amount || 0), 0);
+      if (!received || received >= total) return;
+
+      let rem = received;
+      document.querySelectorAll('.pos-chk:checked').forEach(chk => {
+        const row = chk.closest('.pos-item-row');
+        const amtInput = row?.querySelector('.pos-amt');
+        if (!amtInput) return;
+        const want = Math.max(0, Number(amtInput.value || 0));
+        const pay = Math.min(want, rem);
+        rem -= pay;
+        if (pay > 0) {
+          amtInput.value = pay;
+          chk.checked = true;
+        } else {
+          amtInput.value = want;
+          chk.checked = false;
+        }
+        savePosRowDraftFromDom(row);
+      });
+      if (posCart.length) {
+        const updatedCart = [];
+        posCart.forEach(item => {
+          const want = Math.max(0, Number(item.amount || 0));
+          const pay = Math.min(want, rem);
+          rem -= pay;
+          if (pay > 0) updatedCart.push({ ...item, amount: pay });
+        });
+        posCart = updatedCart;
+        renderPosCustomItems();
+      }
+      const cashEl = document.getElementById('pos-cash-received');
+      if (cashEl) cashEl.value = '';
+      recalculatePosChecklistTotal();
+      showToast(`Nominal ${formatRupiah(received)} telah diterapkan ke daftar item. Anda bisa ubah tiap item jika perlu.`);
+    }
+
     function updatePosChangeDisplay() {
-      const total = getActivePosItems().reduce((s, i) => s + Number(i.amount || 0), 0);
-      const received = Number(document.getElementById('pos-cash-received')?.value || 0);
+      const activeItems = getActivePosItems();
+      const total = activeItems.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const received = Math.max(0, Number(document.getElementById('pos-cash-received')?.value || 0));
       const el = document.getElementById('pos-cash-change');
+      const warnBox = document.getElementById('pos-partial-warning');
+      const warnTxt = document.getElementById('pos-partial-warning-text');
+      const allocBox = document.getElementById('pos-partial-alloc-preview');
       if (!el) return;
-      if (!received) { el.textContent = 'Rp 0'; return; }
+      if (!received) {
+        el.textContent = 'Rp 0';
+        el.className = 'w-full min-h-[40px] px-3 py-2 rounded-xl bg-white/15 border border-white/25 font-extrabold text-amber-300 text-sm flex items-center sip-kpi-value';
+        if (warnBox) warnBox.classList.add('hidden');
+        return;
+      }
       const diff = received - total;
-      el.textContent = diff >= 0 ? formatRupiah(diff) : `Kurang ${formatRupiah(Math.abs(diff))}`;
+      if (diff >= 0) {
+        el.textContent = formatRupiah(diff);
+        el.className = 'w-full min-h-[40px] px-3 py-2 rounded-xl bg-white/15 border border-white/25 font-extrabold text-emerald-300 text-sm flex items-center sip-kpi-value';
+        if (warnBox) warnBox.classList.add('hidden');
+      } else {
+        const shortfall = Math.abs(diff);
+        el.textContent = `Kurang ${formatRupiah(shortfall)} (Cicil)`;
+        el.className = 'w-full min-h-[40px] px-3 py-2 rounded-xl bg-rose-500/25 border border-rose-300/60 font-extrabold text-amber-200 text-sm flex items-center sip-kpi-value';
+        if (warnBox && warnTxt && allocBox && total > 0) {
+          const allocated = allocatePosPartialPayment(activeItems, received);
+          warnBox.classList.remove('hidden');
+          warnTxt.innerHTML = `<strong>⚠️ Mode Bayar Sebagian (Cicilan):</strong> Uang diterima <strong>${formatRupiah(received)}</strong> dari total <strong>${formatRupiah(total)}</strong>. Yang dicatat hanya <strong>${formatRupiah(received)}</strong>, sisa <strong>${formatRupiah(shortfall)}</strong> tetap <strong>Belum Lunas</strong>.`;
+          allocBox.innerHTML = allocated.map(it => `<span class="px-2 py-0.5 rounded-md bg-emerald-950/60 border border-amber-300/40 text-amber-100 font-bold">${escapeHtml(it.varLabel)}: <strong>${formatRupiah(it.amount)}</strong>${it.amount < it.originalAmount ? ` <span class="text-rose-200">(sisa ${formatRupiah(it.originalAmount - it.amount)})</span>` : ' ✓'}</span>`).join('');
+        }
+      }
     }
 
     let lastPosCheckoutInfo = null;
+
+    function dismissLastPosTxBar() {
+      lastPosCheckoutInfo = null;
+      document.getElementById('pos-last-tx-bar')?.classList.add('hidden');
+    }
 
     function checkoutPosCart(andPrint = false) {
       const nis = document.getElementById('fin-select-student')?.value;
@@ -7600,16 +7831,42 @@
       if (!student || !activeItems.length) { showToast('Centang minimal 1 item pembayaran terlebih dahulu!', 'warning'); return; }
       const method = document.getElementById('pos-pay-method')?.value || 'Tunai';
       const rawNote = (document.getElementById('pos-note-input')?.value || '').trim();
-      const finalNote = rawNote ? `${method} — ${rawNote}` : method;
-      const batchTotal = activeItems.reduce((s, i) => s + Number(i.amount || 0), 0);
-      const cashReceived = Number(document.getElementById('pos-cash-received')?.value || 0);
+      const checkedTotal = activeItems.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const cashReceived = Math.max(0, Number(document.getElementById('pos-cash-received')?.value || 0));
+
+      let itemsToSave = activeItems;
+      let batchTotal = checkedTotal;
+      let isUnderpaidInput = false;
+
+      if (cashReceived > 0 && cashReceived < checkedTotal) {
+        const shortfall = checkedTotal - cashReceived;
+        const allocated = allocatePosPartialPayment(activeItems, cashReceived);
+        const allocLines = allocated.map(i => `• ${i.varLabel}: ${formatRupiah(i.amount)}${i.amount < i.originalAmount ? ` (sisa ${formatRupiah(i.originalAmount - i.amount)})` : ' (lunas)'}`).join('\n');
+        const ok = confirm(
+          `PEMBAYARAN SEBAGIAN / CICILAN\n\n` +
+          `Santri: ${student.name}\n` +
+          `Total Tagihan Dipilih: ${formatRupiah(checkedTotal)}\n` +
+          `Uang Diterima (Dicatat): ${formatRupiah(cashReceived)}\n` +
+          `Sisa Belum Lunas: ${formatRupiah(shortfall)}\n\n` +
+          `Alokasi pencatatan otomatis:\n${allocLines}\n\n` +
+          `Lanjutkan simpan pembayaran sebesar ${formatRupiah(cashReceived)}?`
+        );
+        if (!ok) return;
+        itemsToSave = allocated;
+        batchTotal = cashReceived;
+        isUnderpaidInput = true;
+      }
+
+      const finalNote = rawNote
+        ? `${method} — ${rawNote}`
+        : (isUnderpaidInput ? `${method} — Cicilan / Bayar Sebagian` : method);
       const changeAmount = cashReceived > 0 ? Math.max(cashReceived - batchTotal, 0) : 0;
       const todayStr = new Date().toLocaleDateString('id-ID');
       const txGroupId = 'tx-' + Date.now();
       const createdIds = [];
-      const itemsSummary = activeItems.map(i => `${i.varLabel}${i.month ? ' (' + i.month + ')' : ''}: ${formatRupiah(i.amount)}`);
+      const itemsSummary = itemsToSave.map(i => `${i.varLabel}${i.month ? ' (' + i.month + ')' : ''}: ${formatRupiah(i.amount)}`);
 
-      activeItems.forEach((item, idx) => {
+      itemsToSave.forEach((item, idx) => {
         const payId = `pay-${Date.now()}-${idx}`;
         createdIds.push(payId);
         appState.payments.unshift({
@@ -7620,25 +7877,56 @@
         });
       });
 
+      const updatedMonthSum = getStudentMonthSummary(student, selectedFinanceMonth);
+      const hasUnpaidSavedItem = itemsToSave.some(it => {
+        const fv = appState.feeVariables.find(v => v.key === it.varKey);
+        if (!fv || fv.isOptional) return false;
+        const isMonthly = (fv.cycle || 'bulanan') === 'bulanan';
+        const eff = getEffectiveVarAmount(student, fv);
+        const totalPaidItem = appState.payments
+          .filter(x => x.nis === student.nis && x.varKey === fv.key && (!isMonthly || (x.month || '') === (it.month || '')))
+          .reduce((s, x) => s + Number(x.amount || 0), 0);
+        return eff > 0 && totalPaidItem < eff;
+      });
+      const isPartialResult = !updatedMonthSum.isPaid || hasUnpaidSavedItem;
+
       lastPosCheckoutInfo = {
         nis, paymentIds: createdIds, total: batchTotal, itemsSummary,
         note: finalNote, method, cashReceived, changeAmount,
-        month: selectedFinanceMonth, date: todayStr
+        month: selectedFinanceMonth, date: todayStr,
+        isPartial: isPartialResult, monthRemaining: updatedMonthSum.remaining
       };
       posCart = [];
+      posDraftState = { nis: '', month: '', items: {} };
+      const chkBox = document.getElementById('pos-checklist-container');
+      if (chkBox) chkBox.dataset.posSig = '';
       document.getElementById('pos-note-input').value = '';
       document.getElementById('pos-cash-received').value = '';
       persistNode('payments');
       renderAll();
 
       const lastBar = document.getElementById('pos-last-tx-bar');
+      const lastTitle = document.getElementById('pos-last-tx-title');
       const lastTxt = document.getElementById('pos-last-tx-text');
+      const lastWaBtn = document.getElementById('pos-last-tx-wa-btn');
       if (lastBar && lastTxt) {
-        lastBar.classList.remove('hidden');
-        lastTxt.textContent = `${student.name} • Total ${formatRupiah(batchTotal)} (${method}, ${itemsSummary.length} item)`;
+        lastBar.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300');
+        if (isPartialResult) {
+          lastBar.classList.add('bg-amber-50', 'border-amber-300');
+          if (lastTitle) lastTitle.textContent = '✅ Pembayaran Sebagian (Cicilan) Tersimpan!';
+          lastTxt.textContent = `${student.name} • Dibayar ${formatRupiah(batchTotal)} (${method}, ${itemsSummary.length} item) • Sisa ${selectedFinanceMonth}: ${formatRupiah(updatedMonthSum.remaining)}`;
+          if (lastWaBtn) lastWaBtn.textContent = '📲 Kirim Bukti Cicilan WA';
+        } else {
+          lastBar.classList.add('bg-emerald-50', 'border-emerald-300');
+          if (lastTitle) lastTitle.textContent = '✅ Pembayaran Berhasil Disimpan!';
+          lastTxt.textContent = `${student.name} • Total ${formatRupiah(batchTotal)} (${method}, ${itemsSummary.length} item)`;
+          if (lastWaBtn) lastWaBtn.textContent = '📲 Kirim Bukti Lunas WA';
+        }
       }
 
-      showToast(`Pembayaran ${student.name} (${formatRupiah(batchTotal)}) tersimpan.`);
+      showToast(isPartialResult
+        ? `Cicilan ${student.name} (${formatRupiah(batchTotal)}) tersimpan. Sisa ${selectedFinanceMonth}: ${formatRupiah(updatedMonthSum.remaining)}.`
+        : `Pembayaran ${student.name} (${formatRupiah(batchTotal)}) tersimpan.`);
       if (andPrint) openBatchPaymentReceipt(nis, createdIds, { method, cashReceived, changeAmount, month: selectedFinanceMonth });
     }
 
@@ -7647,12 +7935,19 @@
       const st = appState.students.find(s => s.nis === lastPosCheckoutInfo.nis);
       if (!st) return;
       const summary = getStudentFinancialSummary(st);
+      const mSum = getStudentMonthSummary(st, lastPosCheckoutInfo.month || selectedFinanceMonth);
+      const statusMonthLine = mSum.billed === 0
+        ? `Status Bulan ${lastPosCheckoutInfo.month}: *Bebas*`
+        : mSum.isPaid
+          ? `Status Bulan ${lastPosCheckoutInfo.month}: *✓ LUNAS*`
+          : `Sisa Tagihan Bulan ${lastPosCheckoutInfo.month}: *${formatRupiah(mSum.remaining)}* (Cicilan / Sebagian)`;
       const msg = [
         `Assalamu'alaikum Wr. Wb. Bapak/Ibu *${st.waliName}*,`, ``,
         `Alhamdulillah, pembayaran pendidikan ananda *${st.name}* (NIS: ${st.nis}) telah kami terima pada ${lastPosCheckoutInfo.date}:`,
         ...lastPosCheckoutInfo.itemsSummary.map(line => `• ${line}`),
         `Total Dibayarkan: *${formatRupiah(lastPosCheckoutInfo.total)}* (${lastPosCheckoutInfo.method || 'Tunai'})`,
         lastPosCheckoutInfo.note ? `Keterangan: _${lastPosCheckoutInfo.note}_` : '',
+        statusMonthLine,
         `Sisa Tagihan Wajib 1 Tahun: *${formatRupiah(summary.totalRemaining)}*`, ``,
         `Kwitansi resmi dapat dilihat/dicetak kapan saja di Portal Wali:`,
         `🔗 ${getPublicPortalBaseUrl()}?portal=wali&nis=${encodeURIComponent(st.nis)}`, ``,
@@ -7732,6 +8027,7 @@
         if (checkedJenjang.length > 0) v.jenjangScope = checkedJenjang;
         if (mukim) v.mukimOnly = Boolean(mukim.checked);
       });
+      posDraftState = { nis: '', month: '', items: {} };
       persistNode('feeVariables');
       renderAll();
       showToast('Tarif & aturan jenjang biaya berhasil disimpan.');
@@ -7752,6 +8048,7 @@
       });
       document.getElementById('new-fee-label').value = '';
       document.getElementById('new-fee-amount').value = '';
+      posDraftState = { nis: '', month: '', items: {} };
       persistNode('feeVariables');
       renderAll();
       showToast(`Variabel "${label}" ditambahkan.`);
@@ -7759,6 +8056,7 @@
 
     function deleteCustomFeeVariable(key) {
       appState.feeVariables = appState.feeVariables.filter(v => v.key !== key);
+      posDraftState = { nis: '', month: '', items: {} };
       persistNode('feeVariables');
       renderAll();
       showToast('Variabel biaya dihapus.');
@@ -7767,6 +8065,7 @@
     function deletePayment(id) {
       if (!confirm('Hapus transaksi pembayaran ini?')) return;
       appState.payments = appState.payments.filter(p => p.id !== id);
+      posDraftState = { nis: '', month: '', items: {} };
       persistNode('payments');
       renderAll();
       showToast('Transaksi pembayaran dihapus.');
@@ -8126,7 +8425,17 @@
 
       const stampEl = document.getElementById('rcp-status-stamp');
       if (stampEl) {
-        const isFullyPaid = isTxReceipt ? monthSum.isPaid : summary.totalRemaining === 0;
+        const hasUnpaidTxItem = isTxReceipt && itemsToPrint.some(p => {
+          const fv = appState.feeVariables.find(v => v.key === p.varKey);
+          if (!fv || fv.isOptional) return false;
+          const isMonthly = (fv.cycle || 'bulanan') === 'bulanan';
+          const eff = getEffectiveVarAmount(st, fv);
+          const totalPaidItem = appState.payments
+            .filter(x => x.nis === st.nis && x.varKey === fv.key && (!isMonthly || (x.month || '') === (p.month || '')))
+            .reduce((s, x) => s + Number(x.amount || 0), 0);
+          return eff > 0 && totalPaidItem < eff;
+        });
+        const isFullyPaid = isTxReceipt ? (monthSum.isPaid && !hasUnpaidTxItem) : summary.totalRemaining === 0;
         stampEl.textContent = isFullyPaid ? '✓ LUNAS' : '⏳ SEBAGIAN / CICILAN';
         stampEl.className = isFullyPaid
           ? 'px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider'
