@@ -416,6 +416,8 @@
         box-shadow: 0 12px 32px rgba(4, 58, 44, 0.18);
         backdrop-filter: blur(16px);
       }
+      .sip-mobile-hybrid.hidden { display: none !important; }
+      .sip-mobile-hybrid.is-bendahara-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .sip-mobile-nav-item {
         min-height: 48px;
         display: flex;
@@ -945,7 +947,7 @@
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-300"></i>
             <span class="hidden md:inline">Segarkan</span>
           </button>
-          <button type="button" onclick="previewParentPortal()"
+          <button type="button" id="btn-admin-preview-wali" onclick="previewParentPortal()"
             class="sip-header-glass-btn px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" title="Pratinjau Portal Wali Santri">
             <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-300"></i>
             <span class="hidden md:inline">Portal Wali</span>
@@ -1865,46 +1867,62 @@
         </span>
       </div>
 
-      <span class="sip-nav-section-label">Utama</span>
-      <button type="button" onclick="switchAdminTab('ringkasan')" data-tab="ringkasan" class="admin-tab sip-nav-item is-active">
+      <span class="sip-nav-section-label pengasuh-only-nav">Utama</span>
+      <button type="button" onclick="switchAdminTab('ringkasan')" data-tab="ringkasan" class="admin-tab pengasuh-only-nav sip-nav-item is-active">
         <i data-lucide="layout-dashboard"></i><span>Beranda</span>
       </button>
-      <button type="button" onclick="switchAdminTab('santri')" data-tab="santri" class="admin-tab sip-nav-item">
+      <button type="button" onclick="switchAdminTab('santri')" data-tab="santri" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="users"></i><span>Data Santri</span>
       </button>
-      <button type="button" onclick="switchAdminTab('ppdb')" data-tab="ppdb" class="admin-tab sip-nav-item">
+      <button type="button" onclick="switchAdminTab('ppdb')" data-tab="ppdb" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="user-plus"></i><span>PPDB Baru</span>
         <span id="badge-pending-ppdb" class="hidden sip-nav-badge">0</span>
       </button>
 
-      <span class="sip-nav-section-label">Operasional</span>
-      <button type="button" onclick="switchAdminTab('absensi')" data-tab="absensi" class="admin-tab sip-nav-item">
+      <span class="sip-nav-section-label pengasuh-only-nav">Operasional</span>
+      <button type="button" onclick="switchAdminTab('absensi')" data-tab="absensi" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="scan-line"></i><span>Absensi</span>
       </button>
-      <button type="button" onclick="switchAdminTab('perizinan')" data-tab="perizinan" class="admin-tab sip-nav-item">
+      <button type="button" onclick="switchAdminTab('perizinan')" data-tab="perizinan" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="file-check-2"></i><span>Perizinan</span>
         <span id="badge-pending-permits" class="hidden sip-nav-badge">0</span>
       </button>
-      <button type="button" onclick="switchAdminTab('guru')" data-tab="guru" class="admin-tab sip-nav-item">
+      <button type="button" onclick="switchAdminTab('guru')" data-tab="guru" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="graduation-cap"></i><span>Akun Guru</span>
       </button>
 
-      <span class="sip-nav-section-label">Keuangan & Sistem</span>
-      <button type="button" onclick="switchAdminTab('keuangan')" data-tab="keuangan" class="admin-tab sip-nav-item">
+      <span class="sip-nav-section-label pengasuh-only-nav">Keuangan & Sistem</span>
+      <button type="button" onclick="switchAdminTab('keuangan')" data-tab="keuangan" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="wallet"></i><span>Keuangan & POS</span>
         <span id="badge-pending-qris" class="hidden sip-nav-badge">0</span>
       </button>
-      <button type="button" onclick="switchAdminTab('pengaturan')" data-tab="pengaturan" class="admin-tab sip-nav-item">
+      <button type="button" onclick="switchAdminTab('pengaturan')" data-tab="pengaturan" class="admin-tab pengasuh-only-nav sip-nav-item">
         <i data-lucide="settings"></i><span>Pengaturan</span>
       </button>
 
-      <button type="button" onclick="openKioskMode()" class="sip-nav-item sip-nav-kiosk">
+      <button type="button" onclick="openKioskMode()" class="pengasuh-only-nav sip-nav-item sip-nav-kiosk">
         <i data-lucide="monitor"></i><span>Mode Layar Piket</span>
+      </button>
+
+      <!-- Menu Sidebar Khusus Bendahara (Terisolasi 100% Keuangan) -->
+      <span class="sip-nav-section-label bendahara-only-nav hidden">Ruang Kerja Bendahara</span>
+      <button type="button" onclick="switchFinanceSubTab('kasir')" data-bendahara-subtab="kasir" class="bendahara-only-nav bendahara-subtab-btn hidden sip-nav-item is-active">
+        <i data-lucide="calculator"></i><span>Kasir POS & SPP</span>
+      </button>
+      <button type="button" onclick="switchFinanceSubTab('bukukas')" data-bendahara-subtab="bukukas" class="bendahara-only-nav bendahara-subtab-btn hidden sip-nav-item">
+        <i data-lucide="book-open-check"></i><span>Buku Kas (Masuk/Keluar)</span>
+      </button>
+      <button type="button" onclick="switchFinanceSubTab('qris')" data-bendahara-subtab="qris" class="bendahara-only-nav bendahara-subtab-btn hidden sip-nav-item">
+        <i data-lucide="qr-code"></i><span>Verifikasi QRIS</span>
+        <span id="badge-bendahara-qris" class="hidden sip-nav-badge">0</span>
+      </button>
+      <button type="button" onclick="switchFinanceSubTab('tunggakan')" data-bendahara-subtab="tunggakan" class="bendahara-only-nav bendahara-subtab-btn hidden sip-nav-item">
+        <i data-lucide="alert-circle"></i><span>Daftar Tunggakan</span>
       </button>
     </nav>
 
-    <!-- Hybrid Mobile Bottom Nav (Auto-Closes Drawer on Selection) -->
-    <div class="sip-mobile-hybrid" aria-label="Navigasi cepat admin">
+    <!-- Hybrid Mobile Bottom Nav (Pengasuh / Admin) -->
+    <div id="mobile-nav-pengasuh" class="sip-mobile-hybrid" aria-label="Navigasi cepat admin">
       <button type="button" data-mobile-tab="ringkasan" class="sip-mobile-nav-item is-active" onclick="switchAdminTab('ringkasan')">
         <i data-lucide="layout-dashboard"></i><span>Beranda</span>
       </button>
@@ -1940,6 +1958,22 @@
           <button type="button" class="sip-mobile-drawer-item" data-mobile-tab="pengaturan" onclick="switchAdminTab('pengaturan')"><i data-lucide="settings"></i>Pengaturan & Cloud</button>
         </div>
       </details>
+    </div>
+
+    <!-- Mobile Bottom Nav Khusus Bendahara (4 Menu Keuangan Saja) -->
+    <div id="mobile-nav-bendahara" class="sip-mobile-hybrid is-bendahara-nav hidden" aria-label="Navigasi khusus bendahara">
+      <button type="button" data-bendahara-subtab="kasir" class="bendahara-subtab-btn sip-mobile-nav-item is-active" onclick="switchFinanceSubTab('kasir')">
+        <i data-lucide="calculator"></i><span>Kasir</span>
+      </button>
+      <button type="button" data-bendahara-subtab="bukukas" class="bendahara-subtab-btn sip-mobile-nav-item" onclick="switchFinanceSubTab('bukukas')">
+        <i data-lucide="book-open-check"></i><span>Buku Kas</span>
+      </button>
+      <button type="button" data-bendahara-subtab="qris" class="bendahara-subtab-btn sip-mobile-nav-item" onclick="switchFinanceSubTab('qris')">
+        <i data-lucide="qr-code"></i><span>QRIS</span>
+      </button>
+      <button type="button" data-bendahara-subtab="tunggakan" class="bendahara-subtab-btn sip-mobile-nav-item" onclick="switchFinanceSubTab('tunggakan')">
+        <i data-lucide="alert-circle"></i><span>Tunggakan</span>
+      </button>
     </div>
 
     <!-- =================================================================== -->
@@ -2543,14 +2577,60 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 5: KEUANGAN (4 CLEAN SUB-TABS: KASIR, QRIS, TUNGGAKAN, TARIF)   -->
+    <!-- TAB 5: KEUANGAN (KASIR POS, BUKU KAS, QRIS, TUNGGAKAN, TARIF)       -->
     <!-- =================================================================== -->
     <div id="panel-keuangan" class="admin-panel hidden space-y-4">
+      <!-- 4 Kartu Ringkasan Arus Kas (Langsung Terlihat untuk Bendahara & Pengasuh) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <article class="sip-kpi-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 grid place-items-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+            <span id="fin-kpi-month-pill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">BULAN INI</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Total Pemasukan</p>
+          <p id="fin-kpi-income" class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-0.5 sip-kpi-value">Rp 0</p>
+          <p id="fin-kpi-income-sub" class="text-[10.5px] text-slate-500 mt-1 truncate">SPP: Rp 0 • Lain: Rp 0</p>
+        </article>
+
+        <article class="sip-kpi-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 grid place-items-center"><i data-lucide="trending-down" class="w-4 h-4"></i></span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold">PENGELUARAN</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Total Pengeluaran</p>
+          <p id="fin-kpi-expense" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-0.5 sip-kpi-value">Rp 0</p>
+          <p id="fin-kpi-expense-sub" class="text-[10.5px] text-slate-500 mt-1 truncate">0 transaksi operasional</p>
+        </article>
+
+        <article class="sip-kpi-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 grid place-items-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-extrabold">SALDO KAS</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Saldo Bersih Bulan Ini</p>
+          <p id="fin-kpi-balance" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5 sip-kpi-value">Rp 0</p>
+          <p id="fin-kpi-balance-sub" class="text-[10.5px] text-slate-500 mt-1 truncate">Kumulatif: Rp 0</p>
+        </article>
+
+        <article class="sip-kpi-card cursor-pointer" onclick="switchFinanceSubTab('qris')">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 grid place-items-center"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">ANTREAN</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase">QRIS & Tunggakan</p>
+          <p id="fin-kpi-pending" class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-0.5 sip-kpi-value">0 QRIS</p>
+          <p id="fin-kpi-pending-sub" class="text-[10.5px] text-slate-500 mt-1 truncate">0 santri belum lunas</p>
+        </article>
+      </section>
+
       <!-- Sub-Tab Navigation -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button type="button" data-fin-subtab="kasir" onclick="switchFinanceSubTab('kasir')" class="fin-subtab-btn is-active">
             <i data-lucide="calculator" class="w-4 h-4"></i><span>Kasir POS & Tagihan</span>
+          </button>
+          <button type="button" data-fin-subtab="bukukas" onclick="switchFinanceSubTab('bukukas')" class="fin-subtab-btn">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i><span>Buku Kas (Masuk/Keluar)</span>
           </button>
           <button type="button" data-fin-subtab="qris" onclick="switchFinanceSubTab('qris')" class="fin-subtab-btn">
             <i data-lucide="qr-code" class="w-4 h-4"></i><span>Verifikasi QRIS</span>
@@ -2559,13 +2639,13 @@
           <button type="button" data-fin-subtab="tunggakan" onclick="switchFinanceSubTab('tunggakan')" class="fin-subtab-btn">
             <i data-lucide="alert-circle" class="w-4 h-4"></i><span>Daftar Tunggakan</span>
           </button>
-          <button type="button" data-fin-subtab="tarif" onclick="switchFinanceSubTab('tarif')" class="fin-subtab-btn">
+          <button type="button" id="btn-fin-subtab-tarif" data-fin-subtab="tarif" onclick="switchFinanceSubTab('tarif')" class="fin-subtab-btn">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Atur Tarif Biaya</span>
           </button>
         </div>
 
         <button type="button" onclick="exportFinanceCsv()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold cursor-pointer">
-          Ekspor Rekap CSV
+          Ekspor Rekap SPP (CSV)
         </button>
       </div>
 
@@ -2579,26 +2659,50 @@
             </div>
 
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Saring Kelas</label>
-              <select id="fin-filter-kelas" onchange="onFinanceKelasFilterChange()" class="w-full px-3 py-2 font-bold border bg-slate-50">
-                <option value="all">Semua Kelas (1 – 12 & Pondok)</option>
-                <option value="Kelas 1">Kelas 1 (SD/MI)</option><option value="Kelas 2">Kelas 2 (SD/MI)</option><option value="Kelas 3">Kelas 3 (SD/MI)</option>
-                <option value="Kelas 4">Kelas 4 (SD/MI)</option><option value="Kelas 5">Kelas 5 (SD/MI)</option><option value="Kelas 6">Kelas 6 (SD/MI)</option>
-                <option value="Kelas 7">Kelas 7 (SMP/MTs)</option><option value="Kelas 8">Kelas 8 (SMP/MTs)</option><option value="Kelas 9">Kelas 9 (SMP/MTs)</option>
-                <option value="Kelas 10 SMK">Kelas 10 SMK / SMA / MA</option><option value="Kelas 11 SMK">Kelas 11 SMK / SMA / MA</option><option value="Kelas 12 SMK">Kelas 12 SMK / SMA / MA</option>
-                <option value="Kelas 1 Pondok">Kelas 1 Pondok</option><option value="Kelas 2 Pondok">Kelas 2 Pondok</option><option value="Kelas 3 Pondok">Kelas 3 Pondok</option>
-                <option value="Kelas 4 Pondok">Kelas 4 Pondok</option><option value="Kelas 5 Pondok">Kelas 5 Pondok</option><option value="Kelas 6 Pondok">Kelas 6 Pondok</option>
-                <option value="Non-Mukim">Non-Mukim (Sekolah Saja)</option>
-              </select>
+              <label class="block font-bold text-slate-700 mb-1">Cari Cepat Nama / NIS</label>
+              <input type="text" id="fin-search-student" oninput="renderFinanceTab()" placeholder="Ketik nama atau NIS santri..."
+                class="w-full px-3 py-2 border bg-white font-semibold" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Jenjang</label>
+                <select id="fin-filter-jenjang" onchange="onFinanceJenjangChange()" class="w-full px-2.5 py-2 font-bold border bg-slate-50">
+                  <option value="all">Semua Jenjang</option>
+                  <option value="SD">SD</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SMK">SMK</option>
+                  <option value="SMA">SMA</option>
+                  <option value="Pondok">Pondok</option>
+                  <option value="Non-Mukim">Non-Mukim</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Kelas</label>
+                <select id="fin-filter-kelas" onchange="onFinanceKelasFilterChange()" class="w-full px-2.5 py-2 font-bold border bg-slate-50">
+                  <option value="all">Semua Kelas</option>
+                  <option value="Kelas 1">Kelas 1</option><option value="Kelas 2">Kelas 2</option><option value="Kelas 3">Kelas 3</option>
+                  <option value="Kelas 4">Kelas 4</option><option value="Kelas 5">Kelas 5</option><option value="Kelas 6">Kelas 6</option>
+                  <option value="Kelas 7">Kelas 7</option><option value="Kelas 8">Kelas 8</option><option value="Kelas 9">Kelas 9</option>
+                  <option value="Kelas 10 SMK">Kelas 10 SMK</option><option value="Kelas 11 SMK">Kelas 11 SMK</option><option value="Kelas 12 SMK">Kelas 12 SMK</option>
+                  <option value="Kelas 10 SMA">Kelas 10 SMA</option><option value="Kelas 11 SMA">Kelas 11 SMA</option><option value="Kelas 12 SMA">Kelas 12 SMA</option>
+                  <option value="Kelas 1 Pondok">Kelas 1 Pondok</option><option value="Kelas 2 Pondok">Kelas 2 Pondok</option><option value="Kelas 3 Pondok">Kelas 3 Pondok</option>
+                  <option value="Kelas 4 Pondok">Kelas 4 Pondok</option><option value="Kelas 5 Pondok">Kelas 5 Pondok</option><option value="Kelas 6 Pondok">Kelas 6 Pondok</option>
+                  <option value="Non-Mukim">Non-Mukim (Sekolah Saja)</option>
+                </select>
+              </div>
             </div>
 
             <select id="fin-select-student" onchange="onFinanceStudentChange()"
               class="w-full px-3 py-2.5 font-extrabold border-2 border-emerald-600 bg-white"></select>
 
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Klasifikasi Biaya Santri</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block font-bold text-slate-700">Klasifikasi Biaya Santri</label>
+                <span id="fin-category-lock-note" class="hidden text-[10px] font-bold text-slate-400">🔒 Khusus Pengasuh</span>
+              </div>
               <select id="fin-student-category" onchange="updateSelectedStudentCategory()"
-                class="w-full px-3 py-2 font-bold border border-amber-300 bg-amber-50/50">
+                class="w-full px-3 py-2 font-bold border border-amber-300 bg-amber-50/50 disabled:opacity-75 disabled:cursor-not-allowed">
                 <option value="mandiri">Mandiri (Bayar 100% Tarif Penuh)</option>
                 <option value="dhuafa">Pondok / Dhuafa / SKTM (Potongan 50%)</option>
                 <option value="custom">SKTM / Kesepakatan Khusus (Nominal)</option>
@@ -2607,7 +2711,7 @@
               <div id="fin-custom-monthly-wrap" class="hidden mt-2 flex items-center gap-1.5">
                 <input type="number" id="fin-custom-monthly-input" min="0" placeholder="Nominal / bln"
                   class="flex-1 px-2.5 py-1.5 font-extrabold border border-purple-300 bg-purple-50/40" />
-                <button type="button" onclick="saveSelectedStudentCustomFee()"
+                <button type="button" id="btn-save-custom-fee" onclick="saveSelectedStudentCustomFee()"
                   class="px-3 py-2 rounded-xl bg-purple-700 text-white font-extrabold cursor-pointer">Simpan</button>
               </div>
             </div>
@@ -2617,7 +2721,7 @@
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button type="button" onclick="openReceiptModal(document.getElementById('fin-select-student').value)"
                 class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold cursor-pointer">
-                🖨️ Kwitansi
+                📄 Rekap 1 Tahun
               </button>
               <button type="button" onclick="sendMonthArrearsReminderWa(document.getElementById('fin-select-student').value)"
                 class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
@@ -2632,8 +2736,8 @@
           <div class="sip-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-extrabold text-slate-900">Kartu Kontrol SPP 12 Bulan</h3>
-                <p class="text-xs text-slate-500">Klik bulan di bawah untuk memilih periode aktif Kasir POS.</p>
+                <h3 class="text-base font-extrabold text-slate-900">1️⃣ Kartu Kontrol SPP 12 Bulan (Juli – Juni)</h3>
+                <p class="text-xs text-slate-500">Klik bulan yang akan dibayar. Tagihan otomatis menyesuaikan Jenjang santri.</p>
               </div>
               <div class="flex items-center gap-2 text-xs">
                 <span class="font-bold text-slate-600">Bulan Aktif:</span>
@@ -2644,86 +2748,97 @@
             <div id="fin-month-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
           </div>
 
-          <!-- Kasir POS -->
-          <div class="sip-card p-5 space-y-3.5 text-xs border-emerald-200">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <h3 id="fin-breakdown-title" class="text-sm font-extrabold text-emerald-950">Kasir POS Pembayaran SPP</h3>
+          <!-- Kasir Pembayaran 3 Langkah (Checklist Otomatis Anti-Pusing) -->
+          <div class="sip-card p-5 space-y-4 text-xs border-emerald-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="fin-breakdown-title" class="text-sm font-extrabold text-emerald-950">2️⃣ Checklist Tagihan — Bulan Ini</h3>
+                <span id="fin-jenjang-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-extrabold">-</span>
                 <span id="fin-category-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">-</span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="quickAddAllUnpaidMonthToPos()"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
-                  + Tagihan Wajib Bulan Ini
+                <button type="button" onclick="posCheckAllUnpaidMandatory()"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-extrabold cursor-pointer">
+                  ✓ Centang Semua Wajib
                 </button>
-                <button type="button" onclick="clearPosCart()" class="text-rose-600 hover:underline font-bold cursor-pointer">Kosongkan</button>
+                <button type="button" onclick="posUncheckAll()" class="text-rose-600 hover:underline font-bold cursor-pointer">Reset</button>
               </div>
             </div>
 
-            <form onsubmit="handleAddToPosCart(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-5">
-                <input type="text" id="pos-var-input" list="datalist-fee-vars" onchange="autofillPosAmount()" required
-                  placeholder="Pilih / ketik pos biaya..." class="w-full px-3 py-2 border font-bold" />
-              </div>
-              <div class="sm:col-span-3">
-                <select id="pos-month-select" class="w-full px-2.5 py-2 border font-bold"></select>
-              </div>
-              <div class="sm:col-span-2">
-                <input type="number" id="pos-amount-input" required min="0" placeholder="Nominal Rp"
-                  class="w-full px-2.5 py-2 border font-extrabold" />
-              </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">+ Tambah</button>
-              </div>
-            </form>
+            <!-- Daftar Checklist Pos Tagihan Sesuai Jenjang Santri -->
+            <div id="pos-checklist-container" class="space-y-3"></div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-              <table class="w-full text-left">
-                <thead>
-                  <tr class="text-[11px] uppercase border-b border-slate-200">
-                    <th class="py-2 px-3">Item Pembayaran</th>
-                    <th class="py-2 px-3">Periode</th>
-                    <th class="py-2 px-3 text-right">Nominal</th>
-                    <th class="py-2 px-3 text-right">Hapus</th>
-                  </tr>
-                </thead>
-                <tbody id="pos-cart-tbody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+            <!-- Item Tambahan Bebas (Opsional) -->
+            <details class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+              <summary class="font-extrabold text-slate-700 cursor-pointer select-none">+ Tambah Item Pembayaran Khusus / Di Luar Daftar</summary>
+              <form onsubmit="handleAddToPosCart(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mt-3">
+                <div class="sm:col-span-4">
+                  <input type="text" id="pos-var-input" list="datalist-fee-vars" onchange="autofillPosAmount()" required
+                    placeholder="Nama pembayaran lain..." class="w-full px-3 py-2 border bg-white font-bold" />
+                </div>
+                <div class="sm:col-span-3">
+                  <select id="pos-month-select" class="w-full px-2.5 py-2 border bg-white font-bold"></select>
+                </div>
+                <div class="sm:col-span-3">
+                  <input type="number" id="pos-amount-input" required min="1" placeholder="Nominal Rp"
+                    class="w-full px-3 py-2 border bg-white font-extrabold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">+ Tambah</button>
+                </div>
+              </form>
+              <div id="pos-custom-items-list" class="mt-2 space-y-1.5"></div>
+            </details>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 items-center">
-              <div>
-                <span class="text-slate-600">Total Bayar POS:</span>
-                <p id="pos-cart-total" class="text-lg font-extrabold text-emerald-900 sip-kpi-value">Rp 0</p>
+            <!-- Langkah 3: Ringkasan Total Bayar, Metode & Uang Diterima -->
+            <div class="p-4 rounded-2xl bg-emerald-950 text-white space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">3️⃣ Total Jumlah Dibayar</span>
+                  <p id="pos-cart-total" class="text-2xl sm:text-3xl font-extrabold text-amber-300 sip-kpi-value leading-tight">Rp 0</p>
+                  <p id="pos-cart-terbilang" class="text-[11px] italic text-emerald-100/90 mt-0.5">Nol Rupiah</p>
+                </div>
+                <span id="pos-selected-count" class="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-white">0 item dipilih</span>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Uang Diterima (Opsional)</label>
-                <input type="number" id="pos-cash-received" oninput="updatePosChangeDisplay()" placeholder="Cth: 1000000"
-                  class="w-full px-2.5 py-1.5 border bg-white font-bold" />
-              </div>
-              <div>
-                <span class="text-slate-600">Kembalian:</span>
-                <p id="pos-cash-change" class="text-sm font-extrabold text-slate-900 sip-kpi-value">Rp 0</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/15">
+                <div>
+                  <label class="block text-[11px] font-bold text-emerald-100 mb-1">Metode Pembayaran</label>
+                  <select id="pos-pay-method" class="w-full px-3 py-2 font-extrabold text-slate-900 bg-white border-0">
+                    <option value="Tunai">💵 Tunai (Cash)</option>
+                    <option value="Transfer Bank">🏦 Transfer Bank</option>
+                    <option value="QRIS">📱 QRIS</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-emerald-100 mb-1">Uang Diterima (Rp — Opsional)</label>
+                  <input type="number" id="pos-cash-received" oninput="updatePosChangeDisplay()" placeholder="Cth: 1000000"
+                    class="w-full px-3 py-2 font-extrabold text-slate-900 bg-white border-0" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-emerald-100 mb-1">Kembalian</label>
+                  <div id="pos-cash-change" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white/15 border border-white/25 font-extrabold text-amber-300 text-sm flex items-center sip-kpi-value">Rp 0</div>
+                </div>
               </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="pos-note-input" placeholder="Catatan kwitansi (cth: Tunai / Transfer BSI)..."
-                class="flex-1 min-w-[200px] px-3 py-2 border" />
+              <input type="text" id="pos-note-input" placeholder="Catatan tambahan di kwitansi (opsional)..."
+                class="flex-1 min-w-[200px] px-3 py-2 border bg-white" />
               <button type="button" onclick="checkoutPosCart(false)"
                 class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
-                Simpan Pembayaran
+                ✅ Simpan Pembayaran
               </button>
               <button type="button" onclick="checkoutPosCart(true)"
-                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold cursor-pointer">
-                Simpan & Cetak Kwitansi
+                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold shadow-xs cursor-pointer">
+                🖨️ Simpan & Cetak Kwitansi
               </button>
             </div>
 
-            <!-- Bar Notifikasi WA Otomatis Setelah Pembayaran POS Tersimpan -->
+            <!-- Bar Notifikasi WA & Kwitansi Otomatis Setelah Pembayaran Tersimpan -->
             <div id="pos-last-tx-bar" class="hidden p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex flex-wrap items-center justify-between gap-2.5">
               <div class="text-xs">
-                <p class="font-extrabold text-emerald-950">✅ Pembayaran Tersimpan!</p>
+                <p class="font-extrabold text-emerald-950">✅ Pembayaran Berhasil Disimpan!</p>
                 <p id="pos-last-tx-text" class="text-slate-600">-</p>
               </div>
               <div class="flex items-center gap-2">
@@ -2732,8 +2847,8 @@
                   📲 Kirim Bukti Lunas WA
                 </button>
                 <button type="button" onclick="printLastPosPaymentReceipt()"
-                  class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold cursor-pointer">
-                  🖨️ Kwitansi
+                  class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold cursor-pointer">
+                  🖨️ Cetak Kwitansi Ini
                 </button>
               </div>
             </div>
@@ -2743,6 +2858,127 @@
           <div class="sip-card p-5 space-y-2 text-xs">
             <h3 class="text-sm font-extrabold text-slate-900">Riwayat Pembayaran Santri Terpilih</h3>
             <div id="admin-student-payments" class="divide-y divide-slate-100 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1B: BUKU KAS UMUM (PEMASUKAN & PENGELUARAN PESANTREN) -->
+      <div id="fin-subpanel-bukukas" class="fin-subpanel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+        <!-- Form Input Pemasukan Lain / Pengeluaran Operasional -->
+        <div class="lg:col-span-4 space-y-4">
+          <form onsubmit="handleAddCashbookEntry(event)" class="sip-card p-5 space-y-3.5">
+            <div class="border-b border-slate-100 pb-2.5">
+              <h3 class="text-sm font-extrabold text-slate-900">Catat Pemasukan / Pengeluaran</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Pembayaran SPP otomatis masuk buku kas. Gunakan form ini untuk pengeluaran operasional atau pemasukan non-SPP.</p>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jenis Transaksi *</label>
+              <select id="cb-type" onchange="onCashbookTypeChange()" class="w-full px-3 py-2.5 font-extrabold border-2 border-rose-300 bg-rose-50/40">
+                <option value="out">📤 Pengeluaran Operasional</option>
+                <option value="in">📥 Pemasukan Lain (Non-SPP)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal *</label>
+                <input type="date" id="cb-date" required class="w-full px-2.5 py-2 font-bold border bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Metode *</label>
+                <select id="cb-method" class="w-full px-2.5 py-2 font-bold border bg-white">
+                  <option value="Tunai">Tunai</option>
+                  <option value="Transfer Bank">Transfer Bank</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kategori *</label>
+              <select id="cb-category" required class="w-full px-3 py-2 font-bold border bg-white"></select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
+              <input type="number" id="cb-amount" required min="1" placeholder="Cth: 500000" class="w-full px-3 py-2.5 text-sm font-extrabold border bg-white" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Keterangan / Penerima / Sumber *</label>
+              <textarea id="cb-desc" rows="2" required placeholder="Cth: Belanja beras & lauk dapur santri / Bayar tagihan listrik..." class="w-full p-2.5 border bg-white"></textarea>
+            </div>
+
+            <button type="submit" id="cb-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shadow-xs cursor-pointer">
+              📤 Simpan Pengeluaran
+            </button>
+          </form>
+        </div>
+
+        <!-- Tabel Buku Kas & Laporan Arus Kas -->
+        <div class="lg:col-span-8 sip-card overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">Buku Kas & Laporan Arus Kas Pesantren</h3>
+                <p class="text-xs text-slate-500">Rekap terpadu Pemasukan (SPP + Donasi/Lainnya) & Pengeluaran Operasional.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportCashbookCsv()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">CSV</button>
+                <button type="button" onclick="printCashbookReport()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold cursor-pointer">🖨️ Cetak Laporan A4</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <input type="month" id="cb-filter-month" onchange="renderCashbookTable()" class="px-2.5 py-1.5 font-bold border bg-white" />
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="cb-filter-all-time" onchange="renderCashbookTable()" class="rounded" />
+                <span>Semua Periode</span>
+              </label>
+              <select id="cb-filter-source" onchange="renderCashbookTable()" class="px-2.5 py-1.5 font-bold border bg-white">
+                <option value="combined">Gabungan (SPP + Kas Umum)</option>
+                <option value="cashbook">Kas Umum Saja</option>
+                <option value="spp">SPP Santri Saja</option>
+              </select>
+              <select id="cb-filter-type" onchange="renderCashbookTable()" class="px-2.5 py-1.5 font-bold border bg-white">
+                <option value="all">Semua Jenis</option>
+                <option value="in">📥 Pemasukan</option>
+                <option value="out">📤 Pengeluaran</option>
+              </select>
+              <input type="text" id="cb-filter-search" oninput="renderCashbookTable()" placeholder="Cari keterangan / kategori..." class="flex-1 min-w-[140px] px-2.5 py-1.5 border bg-white" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <p class="text-[10.5px] font-bold text-emerald-700 uppercase">Total Masuk</p>
+                <p id="cb-sum-in" class="text-sm font-extrabold text-emerald-900 sip-kpi-value">Rp 0</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                <p class="text-[10.5px] font-bold text-rose-700 uppercase">Total Keluar</p>
+                <p id="cb-sum-out" class="text-sm font-extrabold text-rose-800 sip-kpi-value">Rp 0</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                <p class="text-[10.5px] font-bold text-amber-800 uppercase">Saldo Filter</p>
+                <p id="cb-sum-net" class="text-sm font-extrabold text-slate-900 sip-kpi-value">Rp 0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[28rem]">
+            <table class="w-full text-left min-w-[660px]">
+              <thead>
+                <tr class="text-[11px] uppercase border-b border-slate-200">
+                  <th class="py-2.5 px-3">Tanggal & Bukti</th>
+                  <th class="py-2.5 px-3">Kategori</th>
+                  <th class="py-2.5 px-3">Keterangan</th>
+                  <th class="py-2.5 px-3 text-right">Masuk (+)</th>
+                  <th class="py-2.5 px-3 text-right">Keluar (-)</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cashbook" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2793,15 +3029,15 @@
           <div class="lg:col-span-8 sip-card p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-extrabold text-slate-900">Daftar Variabel Biaya Pendidikan</h3>
-                <p class="text-xs text-slate-500">Atur nominal, siklus (Bulanan/1x Bayar), dan status Wajib/Opsional. Otomatis sinkron ke Portal Wali.</p>
+                <h3 class="text-base font-extrabold text-slate-900">Daftar Variabel Biaya Pendidikan (Per Jenjang)</h3>
+                <p class="text-xs text-slate-500">Atur nominal, siklus, sifat Wajib/Opsional, dan centang Jenjang yang dikenakan biaya (misal: hapus centang <strong>SD</strong> pada SPP Sekolah).</p>
               </div>
               <button type="button" onclick="saveFeeVariablesConfig()"
                 class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
                 Simpan Perubahan Tarif
               </button>
             </div>
-            <div id="fee-vars-config-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="fee-vars-config-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
           <div class="lg:col-span-4 sip-card p-5 space-y-3.5 h-fit">
@@ -2809,7 +3045,7 @@
             <form onsubmit="handleAddCustomFeeVariable(event)" class="space-y-3">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Nama Pos Biaya</label>
-                <input type="text" id="new-fee-label" required placeholder="Cth: 14. Buku Paket / Seragam" class="w-full px-3 py-2 border" />
+                <input type="text" id="new-fee-label" required placeholder="Cth: 14. Buku Paket / Ekskul" class="w-full px-3 py-2 border" />
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -2830,6 +3066,20 @@
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Nominal Standar (Rp)</label>
                 <input type="number" id="new-fee-amount" required min="0" placeholder="100000" class="w-full px-3 py-2 border font-bold" />
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label class="block font-bold text-slate-700 text-[11px]">Berlaku Untuk Jenjang:</label>
+                <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="new-fee-jenjang" value="SD" checked /><span>SD</span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="new-fee-jenjang" value="SMP" checked /><span>SMP</span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="new-fee-jenjang" value="SMK" checked /><span>SMK</span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="new-fee-jenjang" value="SMA" checked /><span>SMA</span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="new-fee-jenjang" value="Pondok" checked /><span>Pondok</span></label>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-900 cursor-pointer pt-1 border-t border-slate-200 w-full">
+                  <input type="checkbox" id="new-fee-mukim-only" />
+                  <span>Khusus Santri Mukim (Non-Mukim bebas)</span>
+                </label>
               </div>
               <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
                 + Tambah Variabel Biaya
@@ -3597,22 +3847,23 @@
     </div>
   </div>
 
-  <!-- Modal: Kwitansi Pembayaran -->
-  <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-6">
-      <div class="islamic-header p-4 text-white flex items-center justify-between">
-        <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-amber-300"></i><span>Pratinjau & Cetak Kwitansi</span></h3>
-        <button type="button" onclick="closeModal('modal-receipt')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- Modal: Kwitansi Pembayaran Resmi (Dengan Jumlah Bayar, Terbilang & Cetak Bersih) -->
+  <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
+      <div class="islamic-header p-4 text-white flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-amber-300"></i><span>Pratinjau & Cetak Kwitansi Resmi</span></h3>
+        <button type="button" onclick="closeModal('modal-receipt')" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-5 space-y-4">
-        <div id="receipt-print-box" class="printable-receipt border-2 border-emerald-800 rounded-2xl p-6 bg-white text-slate-900 space-y-4">
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+        <div id="receipt-print-box" class="printable-receipt border-2 border-emerald-800 rounded-2xl p-5 sm:p-6 bg-white text-slate-900 space-y-4">
           <div class="border-b-2 border-double border-emerald-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <div id="rcp-logo-wrap" class="hidden w-14 h-14 rounded-xl border border-emerald-200 bg-white p-1 flex items-center justify-center shrink-0"><img id="rcp-logo-img" src="" alt="Logo" class="max-w-full max-h-full object-contain" /></div>
               <div><h4 id="rcp-pesantren-name" class="text-base font-extrabold text-emerald-950 uppercase">-</h4><p id="rcp-school-name" class="text-xs font-bold text-emerald-800">-</p><p id="rcp-address" class="text-[11px] text-slate-500">-</p></div>
             </div>
-            <div class="sm:text-right"><span class="inline-block px-3 py-1 rounded-lg bg-emerald-900 text-amber-300 text-xs font-extrabold uppercase">KWITANSI RESMI</span><p id="rcp-no" class="text-[11px] font-mono font-bold text-slate-700 mt-1">-</p><p id="rcp-date" class="text-[11px] text-slate-500">-</p></div>
+            <div class="sm:text-right"><span id="rcp-badge-title" class="inline-block px-3 py-1 rounded-lg bg-emerald-900 text-amber-300 text-xs font-extrabold uppercase">KWITANSI PEMBAYARAN</span><p id="rcp-no" class="text-[11px] font-mono font-bold text-slate-700 mt-1">-</p><p id="rcp-date" class="text-[11px] text-slate-500">-</p></div>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
             <div class="space-y-1">
               <div><span class="text-slate-500">Diterima dari:</span> <strong id="rcp-wali-name">-</strong></div>
@@ -3622,34 +3873,71 @@
             <div class="space-y-1">
               <div><span class="text-slate-500">Jenjang / Kelas:</span> <strong id="rcp-kelas">-</strong></div>
               <div><span class="text-slate-500">Klasifikasi:</span> <strong id="rcp-category" class="text-emerald-900">-</strong></div>
-              <div><span class="text-slate-500">Jenis Bukti:</span> <strong id="rcp-type-label">-</strong></div>
+              <div><span class="text-slate-500">Metode & Jenis:</span> <strong id="rcp-type-label">-</strong></div>
             </div>
           </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead><tr class="bg-emerald-900 text-white text-[11px] uppercase"><th class="py-2 px-3">No</th><th class="py-2 px-3">Uraian Pembayaran</th><th class="py-2 px-3">Tanggal & Ket.</th><th class="py-2 px-3 text-right">Nominal</th></tr></thead>
               <tbody id="rcp-items-tbody" class="divide-y divide-slate-200 border-b border-slate-300"></tbody>
+              <tfoot>
+                <tr class="bg-emerald-50 font-extrabold text-emerald-950">
+                  <td colspan="3" class="py-2.5 px-3 text-right uppercase text-[11px]">Total Jumlah Dibayar</td>
+                  <td id="rcp-table-total" class="py-2.5 px-3 text-right text-sm">Rp 0</td>
+                </tr>
+              </tfoot>
             </table>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-2 items-end">
-            <div class="sm:col-span-7 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-              <div class="flex justify-between"><span class="text-slate-600">Total Tagihan Wajib:</span><strong id="rcp-total-billed">Rp 0</strong></div>
-              <div class="flex justify-between text-emerald-800"><span>Nominal Kwitansi Ini:</span><strong id="rcp-receipt-total" class="text-sm">Rp 0</strong></div>
-              <div class="flex justify-between text-slate-700"><span>Akumulasi Terbayar:</span><strong id="rcp-total-paid">Rp 0</strong></div>
-              <div class="flex justify-between text-rose-700 border-t border-slate-200 pt-1"><span>Sisa Tunggakan:</span><strong id="rcp-total-remaining">Rp 0</strong></div>
+
+          <!-- Kotak Sorotan Jumlah Pembayaran + Terbilang + Kembalian + Status -->
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border-2 border-emerald-700 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-800">Jumlah Yang Dibayarkan</p>
+                <p id="rcp-receipt-total" class="text-2xl font-extrabold text-emerald-950 sip-kpi-value leading-tight">Rp 0</p>
+                <p id="rcp-terbilang" class="text-[11px] italic font-bold text-slate-700 mt-0.5">Terbilang: Nol Rupiah</p>
+              </div>
+              <span id="rcp-status-stamp" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider">✓ LUNAS</span>
             </div>
-            <div class="sm:col-span-5 text-center text-xs space-y-1">
-              <p class="text-slate-600">Bendahara Pesantren / Sekolah,</p>
-              <div id="rcp-sign-img-wrap" class="min-h-[80px] flex items-center justify-center my-1"><span class="text-[10px] text-slate-300 italic">( TTD & Stempel )</span></div>
-              <p id="rcp-bendahara-name" class="font-extrabold text-slate-900 underline">Bagian Keuangan</p>
-              <p class="text-[10px] text-slate-500">Sah dicetak melalui SIPONTREN v4.8</p>
+            <div id="rcp-cash-row" class="hidden grid grid-cols-3 gap-2 pt-2 border-t border-emerald-200 text-[11px]">
+              <div><span class="text-slate-500">Metode:</span> <strong id="rcp-pay-method">-</strong></div>
+              <div><span class="text-slate-500">Uang Diterima:</span> <strong id="rcp-cash-received">-</strong></div>
+              <div class="text-right"><span class="text-slate-500">Kembalian:</span> <strong id="rcp-cash-change" class="text-emerald-800">-</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1 items-end">
+            <div class="sm:col-span-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <p class="text-[10.5px] font-extrabold uppercase text-slate-500 mb-1">Status Tagihan Wajib Santri</p>
+              <div id="rcp-month-rem-row" class="flex justify-between"><span id="rcp-month-rem-label" class="text-slate-600">Sisa Bulan Ini:</span><strong id="rcp-month-rem-val" class="text-rose-700">Rp 0</strong></div>
+              <div class="flex justify-between"><span class="text-slate-600">Total Wajib 1 Tahun:</span><strong id="rcp-total-billed">Rp 0</strong></div>
+              <div class="flex justify-between text-slate-700"><span>Terbayar Wajib:</span><strong id="rcp-total-paid" class="text-emerald-700">Rp 0</strong></div>
+              <div class="flex justify-between text-rose-700 border-t border-slate-200 pt-1"><span>Sisa Wajib 1 Tahun:</span><strong id="rcp-total-remaining">Rp 0</strong></div>
+            </div>
+            <div class="sm:col-span-6 grid grid-cols-2 gap-2 text-center text-xs items-end">
+              <div class="space-y-1">
+                <p class="text-slate-600 text-[11px]">Wali / Penyerah,</p>
+                <div class="min-h-[66px]"></div>
+                <p id="rcp-sign-wali" class="font-bold text-slate-800 underline truncate">-</p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-slate-600 text-[11px]">Bendahara,</p>
+                <div id="rcp-sign-img-wrap" class="min-h-[66px] flex items-center justify-center"><span class="text-[10px] text-slate-300 italic">( TTD & Stempel )</span></div>
+                <p id="rcp-bendahara-name" class="font-extrabold text-slate-900 underline truncate">Bagian Keuangan</p>
+              </div>
             </div>
           </div>
         </div>
-        <div class="flex flex-wrap justify-end gap-2">
-          <button type="button" onclick="swapLogoAndSignatureAndRefreshReceipt()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold cursor-pointer">🔄 Tukar Logo ↔ TTD</button>
-          <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Cetak / PDF</button>
-          <button type="button" onclick="closeModal('modal-receipt')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Tutup</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-rcp-switch-full" onclick="switchReceiptToFullYear()" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">📄 Lihat Rekap 1 Tahun</button>
+            <button type="button" onclick="swapLogoAndSignatureAndRefreshReceipt()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold cursor-pointer">🔄 Tukar Logo ↔ TTD</button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="printReceiptDocument()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs cursor-pointer">🖨️ Cetak / Simpan PDF</button>
+            <button type="button" onclick="closeModal('modal-receipt')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">Tutup</button>
+          </div>
         </div>
       </div>
     </div>
@@ -3717,7 +4005,7 @@
     const STATE_NODE_KEYS = [
       'settings', 'feeVariables', 'subjects', 'students',
       'teachers', 'attendanceLogs', 'payments', 'permits',
-      'ppdbApplicants', 'pendingQrisPayments', 'announcements', 'teacherAttendanceLogs'
+      'ppdbApplicants', 'pendingQrisPayments', 'announcements', 'teacherAttendanceLogs', 'cashbook'
     ];
 
     const DEFAULT_FEE_VARIABLES = [
@@ -3843,6 +4131,7 @@
         ],
         ppdbApplicants: [],
         pendingQrisPayments: [],
+        cashbook: [],
         announcements: [
           {
             id: 'ann-seed-1',
@@ -3871,10 +4160,14 @@
         .filter(v => v && typeof v === 'object' && v.key !== 'seragam' && !String(v.label || '').toLowerCase().includes('seragam'))
         .map(v => {
           const defMatch = DEFAULT_FEE_VARIABLES.find(d => d.key === v.key);
+          const isSppSekolah = v.key === 'spp_sekolah' || /spp\s*sekolah/i.test(String(v.label || ''));
+          const defaultScope = isSppSekolah ? ['SMP', 'SMK', 'SMA'] : ['SD', 'SMP', 'SMK', 'SMA', 'Pondok'];
           return {
             ...v,
             cycle: v.cycle || (defMatch ? defMatch.cycle : 'bulanan'),
-            isOptional: typeof v.isOptional === 'boolean' ? v.isOptional : Boolean(defMatch?.isOptional)
+            isOptional: typeof v.isOptional === 'boolean' ? v.isOptional : Boolean(defMatch?.isOptional),
+            jenjangScope: Array.isArray(v.jenjangScope) && v.jenjangScope.length > 0 ? v.jenjangScope : defaultScope,
+            mukimOnly: Boolean(v.mukimOnly)
           };
         });
       const normalizedStudents = toSafeArray(raw.students)
@@ -3915,6 +4208,7 @@
         permits: raw.permits !== undefined ? toSafeArray(raw.permits).filter(x => x && typeof x === 'object') : base.permits,
         ppdbApplicants: toSafeArray(raw.ppdbApplicants).filter(x => x && typeof x === 'object'),
         pendingQrisPayments: toSafeArray(raw.pendingQrisPayments).filter(x => x && typeof x === 'object'),
+        cashbook: toSafeArray(raw.cashbook).filter(x => x && typeof x === 'object'),
         announcements: raw.announcements !== undefined ? toSafeArray(raw.announcements).filter(x => x && typeof x === 'object') : base.announcements
       };
     }
@@ -4375,27 +4669,53 @@
     }
 
     function applyAdminRolePermissions() {
+      const isBendahara = adminRole === 'bendahara';
       const badge = document.getElementById('admin-role-badge');
-      if (badge) badge.textContent = adminRole === 'bendahara' ? '💰 Bendahara' : '🕌 Pengasuh / Admin';
+      if (badge) badge.textContent = isBendahara ? '💰 Bendahara' : '🕌 Pengasuh / Admin';
 
       const allowedTabsByRole = {
         pengasuh: ['ringkasan', 'santri', 'ppdb', 'absensi', 'perizinan', 'guru', 'keuangan', 'pengaturan'],
-        bendahara: ['ringkasan', 'keuangan', 'santri', 'ppdb']
+        bendahara: ['keuangan']
       };
       const allowed = allowedTabsByRole[adminRole] || allowedTabsByRole.pengasuh;
 
-      document.querySelectorAll('.admin-tab').forEach(btn => {
-        const tabName = btn.getAttribute('data-tab');
-        btn.classList.toggle('hidden', !allowed.includes(tabName));
-      });
-      document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
-        const tabName = btn.getAttribute('data-mobile-tab');
-        btn.classList.toggle('hidden', !allowed.includes(tabName));
-      });
+      document.querySelectorAll('.pengasuh-only-nav').forEach(el => el.classList.toggle('hidden', isBendahara));
+      document.querySelectorAll('.bendahara-only-nav').forEach(el => el.classList.toggle('hidden', !isBendahara));
+
+      document.getElementById('mobile-nav-pengasuh')?.classList.toggle('hidden', isBendahara);
+      document.getElementById('mobile-nav-bendahara')?.classList.toggle('hidden', !isBendahara);
+      document.getElementById('btn-admin-preview-wali')?.classList.toggle('hidden', isBendahara);
+      document.getElementById('btn-fin-subtab-tarif')?.classList.toggle('hidden', isBendahara);
+
+      // Kunci perubahan klasifikasi biaya santri untuk Bendahara (kebijakan khusus Pengasuh/Admin)
+      const catSel = document.getElementById('fin-student-category');
+      const customInp = document.getElementById('fin-custom-monthly-input');
+      const customBtn = document.getElementById('btn-save-custom-fee');
+      const lockNote = document.getElementById('fin-category-lock-note');
+      if (catSel) catSel.disabled = isBendahara;
+      if (customInp) customInp.disabled = isBendahara;
+      if (customBtn) customBtn.classList.toggle('hidden', isBendahara);
+      if (lockNote) lockNote.classList.toggle('hidden', !isBendahara);
+
+      if (!isBendahara) {
+        document.querySelectorAll('.admin-tab').forEach(btn => {
+          const tabName = btn.getAttribute('data-tab');
+          btn.classList.toggle('hidden', !allowed.includes(tabName));
+        });
+        document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+          const tabName = btn.getAttribute('data-mobile-tab');
+          btn.classList.toggle('hidden', !allowed.includes(tabName));
+        });
+      }
 
       const activePanel = Array.from(document.querySelectorAll('.admin-panel')).find(p => !p.classList.contains('hidden'));
       const activeTabName = activePanel ? activePanel.id.replace('panel-', '') : '';
       if (!allowed.includes(activeTabName)) switchAdminTab(allowed[0]);
+
+      if (isBendahara) {
+        const activeFinSub = Array.from(document.querySelectorAll('.fin-subpanel')).find(p => !p.classList.contains('hidden'));
+        if (!activeFinSub || activeFinSub.id === 'fin-subpanel-tarif') switchFinanceSubTab('kasir');
+      }
     }
 
     function logoutAdmin() {
@@ -4428,6 +4748,7 @@
     // ADMIN TAB & FINANCE SUB-TAB SWITCHERS (Preserves Sidebar & Auto-Closes Drawer)
     // =========================================================================
     function switchAdminTab(tab) {
+      if (adminRole === 'bendahara' && tab !== 'keuangan') tab = 'keuangan';
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`panel-${tab}`)?.classList.remove('hidden');
 
@@ -4448,16 +4769,27 @@
         try { renderAdminScheduleTable(); } catch (e) {}
         try { renderAdminTeacherAttendanceTable(); } catch (e) {}
       }
+      if (tab === 'keuangan') {
+        try { renderCashbookTable(); } catch (e) {}
+        try { updateFinanceKpiCards(); } catch (e) {}
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.lucide) lucide.createIcons();
     }
 
     function switchFinanceSubTab(subtab) {
+      if (adminRole === 'bendahara' && subtab === 'tarif') subtab = 'kasir';
       document.querySelectorAll('.fin-subpanel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`fin-subpanel-${subtab}`)?.classList.remove('hidden');
       document.querySelectorAll('.fin-subtab-btn').forEach(btn => {
         btn.classList.toggle('is-active', btn.getAttribute('data-fin-subtab') === subtab);
       });
+      document.querySelectorAll('.bendahara-subtab-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-bendahara-subtab') === subtab);
+      });
+      if (subtab === 'bukukas') {
+        try { renderCashbookTable(); } catch (e) {}
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4587,6 +4919,7 @@
       safeRun(renderAdminPermitsTable);
       safeRun(renderAdminPpdbTable);
       safeRun(renderFinanceTab);
+      safeRun(renderCashbookTable);
       safeRun(renderPendingQrisQueue);
 
       if (loggedGuruCode) safeRun(renderGuruDashboard);
@@ -6743,11 +7076,25 @@
       return { key: 'mandiri', multiplier: 1, shortLabel: 'Mandiri (100%)', fullLabel: 'Santri Mandiri — 100% Tarif Penuh', badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-200' };
     }
 
+    const FEE_JENJANG_OPTIONS = ['SD', 'SMP', 'SMK', 'SMA', 'Pondok'];
+
+    function isFeeVarApplicableToStudent(student, feeVar) {
+      if (!student || !feeVar) return false;
+      const scope = Array.isArray(feeVar.jenjangScope) && feeVar.jenjangScope.length > 0 ? feeVar.jenjangScope : FEE_JENJANG_OPTIONS;
+      const unit = detectJenjangUnitFromKelas(student.jenjang);
+      if (!scope.includes(unit)) return false;
+      if (feeVar.mukimOnly && String(student.pondokKelas || '').toLowerCase().includes('non-mukim')) return false;
+      return true;
+    }
+
     function getEffectiveVarAmount(student, feeVar) {
       if (!student || !feeVar) return 0;
+      if (!isFeeVarApplicableToStudent(student, feeVar)) return 0;
       const meta = getCategoryMeta(student.category, student.customMonthlyFee);
       if (student.category === 'custom') {
-        return ((feeVar.cycle || 'bulanan') === 'bulanan' && feeVar.key === 'spp_pondok') ? Number(student.customMonthlyFee || 0) : 0;
+        const mandatoryMonthly = appState.feeVariables.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional && isFeeVarApplicableToStudent(student, v));
+        const primaryVar = mandatoryMonthly.find(v => v.key === 'spp_pondok') || mandatoryMonthly[0];
+        return (primaryVar && feeVar.key === primaryVar.key) ? Number(student.customMonthlyFee || 0) : 0;
       }
       return Math.round(Number(feeVar.amount || 0) * meta.multiplier);
     }
@@ -6755,27 +7102,41 @@
     function getStudentMonthSummary(student, monthName) {
       if (!student) return { billed: 0, paid: 0, remaining: 0, isPaid: true };
       let billed = 0, paid = 0;
-      appState.feeVariables.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional).forEach(v => {
-        const eff = getEffectiveVarAmount(student, v);
-        const p = appState.payments.filter(item => item.nis === student.nis && item.varKey === v.key && (item.month || '') === monthName).reduce((sum, item) => sum + Number(item.amount || 0), 0);
-        billed += eff;
-        paid += Math.min(p, eff);
-      });
+      appState.feeVariables
+        .filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional && isFeeVarApplicableToStudent(student, v))
+        .forEach(v => {
+          const eff = getEffectiveVarAmount(student, v);
+          const p = appState.payments.filter(item => item.nis === student.nis && item.varKey === v.key && (item.month || '') === monthName).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+          billed += eff;
+          paid += Math.min(p, eff);
+        });
       const remaining = Math.max(billed - paid, 0);
       return { billed, paid, remaining, isPaid: billed === 0 || remaining === 0 };
     }
 
     function getStudentFinancialSummary(student) {
-      if (!student) return { totalBilled: 0, totalPaid: 0, totalRemaining: 0, yearlyBilled: 0, oneTimeBilled: 0 };
-      let yearlyBilled = 0, oneTimeBilled = 0;
-      appState.feeVariables.filter(v => !v.isOptional).forEach(v => {
-        const eff = getEffectiveVarAmount(student, v);
-        if ((v.cycle || 'bulanan') === 'bulanan') yearlyBilled += eff * 12;
-        else oneTimeBilled += eff;
-      });
+      if (!student) return { totalBilled: 0, totalPaid: 0, totalPaidWajib: 0, totalPaidOptional: 0, totalRemaining: 0, yearlyBilled: 0, oneTimeBilled: 0 };
+      let yearlyBilled = 0, oneTimeBilled = 0, totalPaidWajib = 0;
+      appState.feeVariables
+        .filter(v => !v.isOptional && isFeeVarApplicableToStudent(student, v))
+        .forEach(v => {
+          const eff = getEffectiveVarAmount(student, v);
+          if ((v.cycle || 'bulanan') === 'bulanan') {
+            yearlyBilled += eff * 12;
+            ACADEMIC_MONTHS.forEach(m => {
+              const p = appState.payments.filter(item => item.nis === student.nis && item.varKey === v.key && (item.month || '') === m).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+              totalPaidWajib += Math.min(p, eff);
+            });
+          } else {
+            oneTimeBilled += eff;
+            const p = appState.payments.filter(item => item.nis === student.nis && item.varKey === v.key).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            totalPaidWajib += Math.min(p, eff);
+          }
+        });
       const totalBilled = yearlyBilled + oneTimeBilled;
       const totalPaid = appState.payments.filter(p => p.nis === student.nis).reduce((sum, p) => sum + Number(p.amount || 0), 0);
-      return { yearlyBilled, oneTimeBilled, totalBilled, totalPaid, totalRemaining: Math.max(totalBilled - totalPaid, 0) };
+      const totalPaidOptional = Math.max(totalPaid - totalPaidWajib, 0);
+      return { yearlyBilled, oneTimeBilled, totalBilled, totalPaid, totalPaidWajib, totalPaidOptional, totalRemaining: Math.max(totalBilled - totalPaidWajib, 0) };
     }
 
     function getMonthlyCashCollected(monthName) {
@@ -6793,12 +7154,68 @@
     function updateFinanceKpiCards() {
       const totalAllPayments = appState.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
       const activeMonth = selectedFinanceMonth || getCurrentIndonesianMonth();
+      const sppMonthCollected = getMonthlyCashCollected(activeMonth);
       const monthLblEl = document.getElementById('stat-fin-month-label');
       const monthValEl = document.getElementById('stat-fin-month-collected');
       const totalValEl = document.getElementById('stat-fin-collected');
       if (monthLblEl) monthLblEl.textContent = `Kas Bulan ${activeMonth}`;
-      if (monthValEl) monthValEl.textContent = formatRupiah(getMonthlyCashCollected(activeMonth));
+      if (monthValEl) monthValEl.textContent = formatRupiah(sppMonthCollected);
       if (totalValEl) totalValEl.textContent = formatRupiah(totalAllPayments);
+
+      // Update 4 Cashflow KPI Cards in Finance / Bendahara Workspace
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const targetMonthIdx = monthNames.indexOf(activeMonth) + 1;
+      const cbList = Array.isArray(appState.cashbook) ? appState.cashbook : [];
+      const cbMonth = cbList.filter(c => {
+        const parts = parseIndonesianDateParts(c.date);
+        return parts ? parts.month === targetMonthIdx : true;
+      });
+      const otherInMonth = cbMonth.filter(c => c.type === 'in').reduce((s, c) => s + Number(c.amount || 0), 0);
+      const outMonthList = cbMonth.filter(c => c.type === 'out');
+      const outMonth = outMonthList.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const totalInMonth = sppMonthCollected + otherInMonth;
+      const netMonth = totalInMonth - outMonth;
+
+      const allOtherIn = cbList.filter(c => c.type === 'in').reduce((s, c) => s + Number(c.amount || 0), 0);
+      const allOut = cbList.filter(c => c.type === 'out').reduce((s, c) => s + Number(c.amount || 0), 0);
+      const allNet = (totalAllPayments + allOtherIn) - allOut;
+
+      const pendingQrisCount = (appState.pendingQrisPayments || []).filter(q => q.status === 'pending').length;
+      const unpaidCount = appState.students.filter(st => getStudentMonthSummary(st, activeMonth).remaining > 0).length;
+
+      const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setEl('fin-kpi-month-pill', activeMonth.toUpperCase());
+      setEl('fin-kpi-income', formatRupiah(totalInMonth));
+      setEl('fin-kpi-income-sub', `SPP: ${formatRupiah(sppMonthCollected)} • Lain: ${formatRupiah(otherInMonth)}`);
+      setEl('fin-kpi-expense', formatRupiah(outMonth));
+      setEl('fin-kpi-expense-sub', `${outMonthList.length} transaksi operasional`);
+      const balEl = document.getElementById('fin-kpi-balance');
+      if (balEl) {
+        balEl.textContent = formatRupiah(netMonth);
+        balEl.className = `text-xl sm:text-2xl font-extrabold mt-0.5 sip-kpi-value ${netMonth < 0 ? 'text-rose-700' : 'text-slate-900'}`;
+      }
+      setEl('fin-kpi-balance-sub', `Saldo Kumulatif: ${formatRupiah(allNet)}`);
+      setEl('fin-kpi-pending', `${pendingQrisCount} QRIS`);
+      setEl('fin-kpi-pending-sub', `${unpaidCount} santri belum lunas (${activeMonth})`);
+    }
+
+    function onFinanceJenjangChange() {
+      const jVal = document.getElementById('fin-filter-jenjang')?.value || 'all';
+      const kSel = document.getElementById('fin-filter-kelas');
+      if (kSel) {
+        const optionsMap = {
+          all: [['all', 'Semua Kelas'], ['Kelas 1', 'Kelas 1'], ['Kelas 2', 'Kelas 2'], ['Kelas 3', 'Kelas 3'], ['Kelas 4', 'Kelas 4'], ['Kelas 5', 'Kelas 5'], ['Kelas 6', 'Kelas 6'], ['Kelas 7', 'Kelas 7'], ['Kelas 8', 'Kelas 8'], ['Kelas 9', 'Kelas 9'], ['Kelas 10 SMK', 'Kelas 10 SMK'], ['Kelas 11 SMK', 'Kelas 11 SMK'], ['Kelas 12 SMK', 'Kelas 12 SMK'], ['Kelas 10 SMA', 'Kelas 10 SMA'], ['Kelas 11 SMA', 'Kelas 11 SMA'], ['Kelas 12 SMA', 'Kelas 12 SMA'], ['Kelas 1 Pondok', 'Kelas 1 Pondok'], ['Kelas 2 Pondok', 'Kelas 2 Pondok'], ['Kelas 3 Pondok', 'Kelas 3 Pondok'], ['Kelas 4 Pondok', 'Kelas 4 Pondok'], ['Kelas 5 Pondok', 'Kelas 5 Pondok'], ['Kelas 6 Pondok', 'Kelas 6 Pondok'], ['Non-Mukim', 'Non-Mukim (Sekolah Saja)']],
+          SD: [['all', 'Semua Kelas SD'], ['Kelas 1', 'Kelas 1'], ['Kelas 2', 'Kelas 2'], ['Kelas 3', 'Kelas 3'], ['Kelas 4', 'Kelas 4'], ['Kelas 5', 'Kelas 5'], ['Kelas 6', 'Kelas 6']],
+          SMP: [['all', 'Semua Kelas SMP'], ['Kelas 7', 'Kelas 7'], ['Kelas 8', 'Kelas 8'], ['Kelas 9', 'Kelas 9']],
+          SMK: [['all', 'Semua Kelas SMK'], ['Kelas 10 SMK', 'Kelas 10'], ['Kelas 11 SMK', 'Kelas 11'], ['Kelas 12 SMK', 'Kelas 12']],
+          SMA: [['all', 'Semua Kelas SMA'], ['Kelas 10 SMA', 'Kelas 10'], ['Kelas 11 SMA', 'Kelas 11'], ['Kelas 12 SMA', 'Kelas 12']],
+          Pondok: [['all', 'Semua Kelas Pondok'], ['Kelas 1 Pondok', 'Kelas 1 Pondok'], ['Kelas 2 Pondok', 'Kelas 2 Pondok'], ['Kelas 3 Pondok', 'Kelas 3 Pondok'], ['Kelas 4 Pondok', 'Kelas 4 Pondok'], ['Kelas 5 Pondok', 'Kelas 5 Pondok'], ['Kelas 6 Pondok', 'Kelas 6 Pondok']],
+          'Non-Mukim': [['Non-Mukim', 'Non-Mukim (Sekolah Saja)']]
+        };
+        const list = optionsMap[jVal] || optionsMap.all;
+        kSel.innerHTML = list.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+      }
+      renderFinanceTab();
     }
 
     function onFinanceKelasFilterChange() { renderFinanceTab(); }
@@ -6806,8 +7223,20 @@
     function renderFinanceTab() {
       const sel = document.getElementById('fin-select-student');
       if (!sel) return;
+      const jenjangFilter = document.getElementById('fin-filter-jenjang')?.value || 'all';
       const kelasFilter = (document.getElementById('fin-filter-kelas')?.value || 'all').toLowerCase().trim();
+      const searchQ = (document.getElementById('fin-search-student')?.value || '').toLowerCase().trim();
       const filteredStudents = appState.students.filter(s => {
+        if (!matchStudentJenjang(s, jenjangFilter)) return false;
+        if (searchQ) {
+          const hit = String(s.name || '').toLowerCase().includes(searchQ) ||
+            String(s.nis || '').toLowerCase().includes(searchQ) ||
+            String(s.kelas || '').toLowerCase().includes(searchQ) ||
+            String(s.jenjang || '').toLowerCase().includes(searchQ) ||
+            String(s.pondokKelas || '').toLowerCase().includes(searchQ) ||
+            String(s.kamar || '').toLowerCase().includes(searchQ);
+          if (!hit) return false;
+        }
         if (kelasFilter === 'all') return true;
         if (kelasFilter.includes('pondok') || kelasFilter.includes('non-mukim')) return String(s.pondokKelas || '').toLowerCase().includes(kelasFilter);
         const f = String(s.jenjang || '').toLowerCase().trim();
@@ -6832,7 +7261,14 @@
 
       const cfgList = document.getElementById('fee-vars-config-list');
       if (cfgList) {
-        cfgList.innerHTML = appState.feeVariables.map(v => `
+        cfgList.innerHTML = appState.feeVariables.map(v => {
+          const scope = Array.isArray(v.jenjangScope) && v.jenjangScope.length > 0 ? v.jenjangScope : FEE_JENJANG_OPTIONS;
+          const jenjangChecks = FEE_JENJANG_OPTIONS.map(j => `
+            <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border ${scope.includes(j) ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-400'} text-[10.5px] font-bold cursor-pointer">
+              <input type="checkbox" class="fee-jenjang-${v.key}" value="${j}" ${scope.includes(j) ? 'checked' : ''} />
+              <span>${j}</span>
+            </label>`).join('');
+          return `
           <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-slate-800 truncate">${escapeHtml(v.label)}</span>
@@ -6843,7 +7279,15 @@
               <select id="fee-req-${v.key}" class="px-2 py-1 text-[11px] font-bold border bg-white"><option value="wajib" ${!v.isOptional ? 'selected' : ''}>Wajib</option><option value="opsional" ${v.isOptional ? 'selected' : ''}>Opsional</option></select>
               <input type="number" id="fee-cfg-${v.key}" value="${v.amount}" min="0" class="flex-1 min-w-0 px-2 py-1 text-right font-extrabold border bg-white" />
             </div>
-          </div>`).join('');
+            <div class="pt-1.5 border-t border-slate-200/80 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1">${jenjangChecks}</div>
+              <label class="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-amber-900 cursor-pointer">
+                <input type="checkbox" id="fee-mukim-${v.key}" ${v.mukimOnly ? 'checked' : ''} />
+                <span>Khusus Mukim (Non-Mukim bebas)</span>
+              </label>
+            </div>
+          </div>`;
+        }).join('');
       }
       onFinanceStudentChange();
       renderArrearsReportTable();
@@ -6870,6 +7314,7 @@
     }
 
     function updateSelectedStudentCategory() {
+      if (adminRole === 'bendahara') { showToast('Perubahan klasifikasi biaya khusus Pengasuh / Admin.', 'warning'); return; }
       const nis = document.getElementById('fin-select-student')?.value;
       const newCat = document.getElementById('fin-student-category')?.value;
       document.getElementById('fin-custom-monthly-wrap')?.classList.toggle('hidden', newCat !== 'custom');
@@ -6886,6 +7331,7 @@
     }
 
     function saveSelectedStudentCustomFee() {
+      if (adminRole === 'bendahara') { showToast('Nominal khusus diatur oleh Pengasuh / Admin.', 'warning'); return; }
       const nis = document.getElementById('fin-select-student')?.value;
       const customVal = Number(document.getElementById('fin-custom-monthly-input')?.value || 0);
       const idx = appState.students.findIndex(s => s.nis === nis);
@@ -6901,23 +7347,31 @@
       const nis = document.getElementById('fin-select-student')?.value;
       const student = appState.students.find(s => s.nis === nis);
       const histBox = document.getElementById('admin-student-payments');
-      if (!student) { if (histBox) histBox.innerHTML = ''; return; }
+      if (!student) {
+        if (histBox) histBox.innerHTML = '';
+        const chkBox = document.getElementById('pos-checklist-container');
+        if (chkBox) chkBox.innerHTML = `<p class="text-slate-400 text-center py-4">Pilih santri di sebelah kiri.</p>`;
+        return;
+      }
 
       const meta = getCategoryMeta(student.category, student.customMonthlyFee);
+      const unitName = detectJenjangUnitFromKelas(student.jenjang);
       document.getElementById('fin-student-category').value = meta.key;
       document.getElementById('fin-custom-monthly-wrap')?.classList.toggle('hidden', meta.key !== 'custom');
       if (meta.key === 'custom') document.getElementById('fin-custom-monthly-input').value = student.customMonthlyFee || '';
 
+      const jenjangPill = document.getElementById('fin-jenjang-pill');
+      if (jenjangPill) jenjangPill.textContent = `🏫 ${unitName} (${student.jenjang})`;
       const catBadge = document.getElementById('fin-category-badge');
       if (catBadge) { catBadge.textContent = meta.shortLabel; catBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${meta.badgeClass}`; }
-      document.getElementById('fin-breakdown-title').textContent = `Kasir POS — Bulan ${selectedFinanceMonth}`;
+      document.getElementById('fin-breakdown-title').textContent = `2️⃣ Checklist Tagihan — Bulan ${selectedFinanceMonth}`;
 
       const monthGrid = document.getElementById('fin-month-grid');
       if (monthGrid) {
         monthGrid.innerHTML = ACADEMIC_MONTHS.map(m => {
           const mSum = getStudentMonthSummary(student, m);
           const selCls = m === selectedFinanceMonth ? 'border-2 border-emerald-700 ring-2 ring-emerald-200' : 'border border-slate-200';
-          const bgCls = mSum.isPaid ? 'bg-emerald-50 text-emerald-950' : mSum.paid > 0 ? 'bg-amber-50 text-amber-950' : 'bg-rose-50/70 text-rose-950';
+          const bgCls = mSum.billed === 0 ? 'bg-sky-50 text-sky-900' : mSum.isPaid ? 'bg-emerald-50 text-emerald-950' : mSum.paid > 0 ? 'bg-amber-50 text-amber-950' : 'bg-rose-50/70 text-rose-950';
           return `<button type="button" onclick="selectFinanceMonth('${m}')" class="p-2.5 rounded-xl text-left cursor-pointer ${selCls} ${bgCls}"><div class="font-extrabold text-xs">${m}</div><div class="text-[10.5px] font-bold mt-0.5">${mSum.billed === 0 ? 'Bebas' : mSum.isPaid ? '✓ Lunas' : mSum.paid > 0 ? 'Sebagian' : 'Belum'}</div></button>`;
         }).join('');
       }
@@ -6925,51 +7379,157 @@
       const finSummary = getStudentFinancialSummary(student);
       const mSum = getStudentMonthSummary(student, selectedFinanceMonth);
       document.getElementById('fin-student-summary').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-600">Tagihan ${selectedFinanceMonth}:</span><strong>${formatRupiah(mSum.billed)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-600">Sisa ${selectedFinanceMonth}:</span><strong class="text-rose-600">${formatRupiah(mSum.remaining)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-600">Tagihan ${selectedFinanceMonth} (${unitName}):</span><strong>${formatRupiah(mSum.billed)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-600">Sisa ${selectedFinanceMonth}:</span><strong class="${mSum.remaining > 0 ? 'text-rose-600' : 'text-emerald-700'}">${mSum.billed === 0 ? 'Bebas' : mSum.remaining === 0 ? '✓ Lunas' : formatRupiah(mSum.remaining)}</strong></div>
         <div class="border-t border-slate-200 my-1"></div>
-        <div class="flex justify-between"><span class="text-slate-600">Total 1 Tahun:</span><strong>${formatRupiah(finSummary.totalBilled)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-600">Terbayar:</span><strong class="text-emerald-700">${formatRupiah(finSummary.totalPaid)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-600">Sisa Total:</span><strong class="text-rose-600">${formatRupiah(finSummary.totalRemaining)}</strong></div>`;
+        <div class="flex justify-between"><span class="text-slate-600">Total Wajib 1 Tahun:</span><strong>${formatRupiah(finSummary.totalBilled)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-600">Terbayar Wajib:</span><strong class="text-emerald-700">${formatRupiah(finSummary.totalPaidWajib)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-600">Sisa Wajib 1 Tahun:</span><strong class="${finSummary.totalRemaining > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRupiah(finSummary.totalRemaining)}</strong></div>
+        ${finSummary.totalPaidOptional > 0 ? `<div class="flex justify-between text-[11px] text-slate-500 pt-0.5"><span>Bayar Opsional / Lain:</span><strong>${formatRupiah(finSummary.totalPaidOptional)}</strong></div>` : ''}`;
 
       const studentPays = appState.payments.filter(p => p.nis === nis);
       histBox.innerHTML = studentPays.length
         ? studentPays.map(p => `
             <div class="py-2.5 flex items-center justify-between gap-2">
-              <div><span class="font-bold text-slate-900">${escapeHtml(p.varLabel)}</span>${p.month ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold text-[10px]">${escapeHtml(p.month)}</span>` : ''}<span class="text-slate-400 ml-1">(${escapeHtml(p.date)})</span></div>
-              <div class="flex items-center gap-2">
+              <div class="min-w-0">
+                <span class="font-bold text-slate-900">${escapeHtml(p.varLabel)}</span>
+                ${p.month ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold text-[10px]">${escapeHtml(p.month)}</span>` : ''}
+                <span class="text-slate-400 ml-1">(${escapeHtml(p.date)}${p.method ? ' • ' + escapeHtml(p.method) : ''})</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
                 <span class="font-extrabold text-emerald-700">${formatRupiah(p.amount)}</span>
                 <button type="button" onclick="openSinglePaymentReceipt('${p.id}')" class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold text-[11px] cursor-pointer">Kwitansi</button>
                 <button type="button" onclick="deletePayment('${p.id}')" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
               </div>
             </div>`).join('')
         : `<p class="text-slate-400 py-3">Belum ada transaksi pembayaran.</p>`;
-      renderPosCart();
+
+      posCart = [];
+      renderPosChecklist(student);
     }
 
-    function quickAddAllUnpaidMonthToPos() {
-      const nis = document.getElementById('fin-select-student')?.value;
-      const student = appState.students.find(s => s.nis === nis);
-      if (!student) return;
-      let added = 0;
-      appState.feeVariables.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional).forEach(v => {
+    function renderPosChecklist(student) {
+      const box = document.getElementById('pos-checklist-container');
+      if (!box || !student) return;
+      const applicableVars = appState.feeVariables.filter(v => isFeeVarApplicableToStudent(student, v));
+      const mandatoryMonthly = applicableVars.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional);
+      const otherVars = applicableVars.filter(v => !((v.cycle || 'bulanan') === 'bulanan' && !v.isOptional));
+
+      const buildRow = (v, periodLabel, autoCheckIfUnpaid) => {
+        const isMonthly = (v.cycle || 'bulanan') === 'bulanan';
         const eff = getEffectiveVarAmount(student, v);
-        const paid = appState.payments.filter(p => p.nis === nis && p.varKey === v.key && (p.month || '') === selectedFinanceMonth).reduce((s, p) => s + Number(p.amount || 0), 0);
+        const paid = appState.payments
+          .filter(p => p.nis === student.nis && p.varKey === v.key && (!isMonthly || (p.month || '') === selectedFinanceMonth))
+          .reduce((s, p) => s + Number(p.amount || 0), 0);
         const rem = Math.max(eff - paid, 0);
-        if (rem > 0) { addVarToPosCart(v.key, selectedFinanceMonth, rem, true); added++; }
-      });
-      showToast(added ? `${added} item tagihan wajib masuk keranjang POS.` : `Semua pos wajib bulan ${selectedFinanceMonth} sudah lunas.`, added ? 'success' : 'warning');
+        const isPaidFull = !v.isOptional && (eff === 0 || rem === 0);
+        const defVal = v.isOptional ? Number(v.amount || 0) : (rem > 0 ? rem : eff);
+        const checked = autoCheckIfUnpaid && !isPaidFull && rem > 0;
+        const statusChip = v.isOptional
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Opsional</span>`
+          : eff === 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Bebas</span>`
+            : isPaidFull
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ Lunas</span>`
+              : paid > 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[10px] font-extrabold">Sisa ${formatRupiah(rem)}</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">Belum</span>`;
+
+        return `
+          <div class="pos-item-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl border ${isPaidFull ? 'bg-emerald-50/40 border-emerald-200/70 opacity-75' : checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200'}">
+            <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+              <input type="checkbox" class="pos-chk rounded w-4 h-4 shrink-0"
+                data-varkey="${escapeHtml(v.key)}"
+                data-varlabel="${escapeHtml(v.label)}"
+                data-month="${escapeHtml(periodLabel)}"
+                data-mandatory="${!v.isOptional ? '1' : '0'}"
+                data-unpaid="${rem > 0 && !v.isOptional ? '1' : '0'}"
+                ${checked ? 'checked' : ''}
+                onchange="recalculatePosChecklistTotal()" />
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 truncate">${escapeHtml(v.label)}</div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                  <span class="text-[10.5px] text-slate-500">${escapeHtml(periodLabel)}${paid > 0 ? ` • Terbayar ${formatRupiah(paid)}` : ''}</span>
+                  ${statusChip}
+                </div>
+              </div>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+              <span class="text-[11px] font-bold text-slate-400">Rp</span>
+              <input type="number" min="0" value="${isPaidFull ? 0 : defVal}"
+                oninput="onPosItemAmountInput(this)"
+                class="pos-amt w-28 sm:w-32 px-2.5 py-1.5 text-right font-extrabold border bg-white" />
+            </div>
+          </div>`;
+      };
+
+      let html = '';
+      if (mandatoryMonthly.length) {
+        html += `<div class="space-y-1.5"><p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Pos Bulanan Wajib — ${escapeHtml(selectedFinanceMonth)}</p>${mandatoryMonthly.map(v => buildRow(v, selectedFinanceMonth, true)).join('')}</div>`;
+      } else {
+        html += `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-bold">Jenjang santri ini bebas dari tagihan bulanan wajib. Anda tetap bisa mencentang pos 1x Bayar / Opsional di bawah jika ada.</div>`;
+      }
+      if (otherVars.length) {
+        html += `<div class="space-y-1.5 pt-1"><p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Pos 1x Bayar & Opsional (Centang Jika Sekalian Dibayar)</p>${otherVars.map(v => buildRow(v, (v.cycle || 'bulanan') === 'sekali' ? '1x Bayar' : selectedFinanceMonth, false)).join('')}</div>`;
+      }
+      box.innerHTML = html;
+      renderPosCustomItems();
+      recalculatePosChecklistTotal();
     }
 
-    function addVarToPosCart(varKey, monthLabel, amount, silent = false) {
-      const feeVar = appState.feeVariables.find(v => v.key === varKey);
-      const nom = Number(amount || 0);
-      if (!feeVar || nom <= 0) return;
-      const idx = posCart.findIndex(item => item.varKey === varKey && item.month === monthLabel);
-      if (idx !== -1) posCart[idx].amount = nom;
-      else posCart.push({ id: 'pos-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), varKey: feeVar.key, varLabel: feeVar.label, month: monthLabel, amount: nom });
-      renderPosCart();
-      if (!silent) showToast(`${feeVar.label} masuk keranjang.`);
+    function onPosItemAmountInput(amtInput) {
+      const row = amtInput.closest('.pos-item-row');
+      const chk = row?.querySelector('.pos-chk');
+      if (chk && Number(amtInput.value || 0) > 0 && !chk.checked) chk.checked = true;
+      recalculatePosChecklistTotal();
+    }
+
+    function posCheckAllUnpaidMandatory() {
+      document.querySelectorAll('.pos-chk').forEach(chk => {
+        chk.checked = chk.getAttribute('data-unpaid') === '1';
+      });
+      recalculatePosChecklistTotal();
+    }
+
+    function posUncheckAll() {
+      document.querySelectorAll('.pos-chk').forEach(chk => { chk.checked = false; });
+      posCart = [];
+      const c = document.getElementById('pos-cash-received');
+      if (c) c.value = '';
+      renderPosCustomItems();
+      recalculatePosChecklistTotal();
+    }
+
+    function getActivePosItems() {
+      const items = [];
+      document.querySelectorAll('.pos-chk:checked').forEach(chk => {
+        const row = chk.closest('.pos-item-row');
+        const amt = Math.max(0, Number(row?.querySelector('.pos-amt')?.value || 0));
+        if (amt > 0) {
+          items.push({
+            varKey: chk.getAttribute('data-varkey') || 'custom',
+            varLabel: chk.getAttribute('data-varlabel') || 'Pembayaran',
+            month: chk.getAttribute('data-month') || selectedFinanceMonth,
+            amount: amt
+          });
+        }
+      });
+      posCart.forEach(item => {
+        if (Number(item.amount || 0) > 0) items.push(item);
+      });
+      return items;
+    }
+
+    function recalculatePosChecklistTotal() {
+      const items = getActivePosItems();
+      const total = items.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const totEl = document.getElementById('pos-cart-total');
+      const terbEl = document.getElementById('pos-cart-terbilang');
+      const cntEl = document.getElementById('pos-selected-count');
+      if (totEl) totEl.textContent = formatRupiah(total);
+      if (terbEl) terbEl.textContent = total > 0 ? `Terbilang: ${terbilangRupiah(total)}` : 'Pilih minimal 1 pos tagihan di atas';
+      if (cntEl) cntEl.textContent = `${items.length} item dipilih`;
+      updatePosChangeDisplay();
     }
 
     function autofillPosAmount() {
@@ -6978,7 +7538,7 @@
       const typed = (document.getElementById('pos-var-input')?.value || '').trim().toLowerCase();
       const matched = appState.feeVariables.find(v => v.label.toLowerCase() === typed);
       if (matched && student) {
-        document.getElementById('pos-amount-input').value = getEffectiveVarAmount(student, matched);
+        document.getElementById('pos-amount-input').value = getEffectiveVarAmount(student, matched) || Number(matched.amount || 0);
         document.getElementById('pos-month-select').value = (matched.cycle || 'bulanan') === 'sekali' ? '1x Bayar' : selectedFinanceMonth;
       }
     }
@@ -6988,7 +7548,7 @@
       const typedLabel = (document.getElementById('pos-var-input')?.value || '').trim();
       const monthVal = document.getElementById('pos-month-select')?.value || selectedFinanceMonth;
       const amount = Number(document.getElementById('pos-amount-input')?.value || 0);
-      if (!typedLabel || amount < 0) return;
+      if (!typedLabel || amount <= 0) return;
       const matched = appState.feeVariables.find(v => v.label.toLowerCase() === typedLabel.toLowerCase());
       posCart.push({
         id: 'pos-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -6998,25 +7558,31 @@
       });
       document.getElementById('pos-var-input').value = '';
       document.getElementById('pos-amount-input').value = '';
-      renderPosCart();
+      renderPosCustomItems();
+      recalculatePosChecklistTotal();
     }
 
-    function removePosCartItem(id) { posCart = posCart.filter(i => i.id !== id); renderPosCart(); }
-    function clearPosCart() { posCart = []; const c = document.getElementById('pos-cash-received'); if (c) c.value = ''; renderPosCart(); }
+    function removePosCartItem(id) {
+      posCart = posCart.filter(i => i.id !== id);
+      renderPosCustomItems();
+      recalculatePosChecklistTotal();
+    }
 
-    function renderPosCart() {
-      const tbody = document.getElementById('pos-cart-tbody');
-      if (!tbody) return;
-      const total = posCart.reduce((s, i) => s + Number(i.amount || 0), 0);
-      document.getElementById('pos-cart-total').textContent = formatRupiah(total);
-      updatePosChangeDisplay();
-      tbody.innerHTML = posCart.length
-        ? posCart.map(i => `<tr><td class="py-2 px-3 font-bold">${escapeHtml(i.varLabel)}</td><td class="py-2 px-3 text-slate-600">${escapeHtml(i.month)}</td><td class="py-2 px-3 text-right font-extrabold text-emerald-800">${formatRupiah(i.amount)}</td><td class="py-2 px-3 text-right"><button type="button" onclick="removePosCartItem('${i.id}')" class="text-rose-600 font-bold cursor-pointer">Hapus</button></td></tr>`).join('')
-        : `<tr><td colspan="4" class="py-4 text-center text-slate-400">Keranjang POS kosong. Klik "+ Tagihan Wajib Bulan Ini" atau tambah manual.</td></tr>`;
+    function renderPosCustomItems() {
+      const box = document.getElementById('pos-custom-items-list');
+      if (!box) return;
+      box.innerHTML = posCart.map(i => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white border border-emerald-200">
+          <span><strong>${escapeHtml(i.varLabel)}</strong> <span class="text-slate-500">(${escapeHtml(i.month)})</span></span>
+          <div class="flex items-center gap-2">
+            <strong class="text-emerald-800">${formatRupiah(i.amount)}</strong>
+            <button type="button" onclick="removePosCartItem('${i.id}')" class="text-rose-600 font-bold cursor-pointer">Hapus</button>
+          </div>
+        </div>`).join('');
     }
 
     function updatePosChangeDisplay() {
-      const total = posCart.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const total = getActivePosItems().reduce((s, i) => s + Number(i.amount || 0), 0);
       const received = Number(document.getElementById('pos-cash-received')?.value || 0);
       const el = document.getElementById('pos-cash-change');
       if (!el) return;
@@ -7030,18 +7596,35 @@
     function checkoutPosCart(andPrint = false) {
       const nis = document.getElementById('fin-select-student')?.value;
       const student = appState.students.find(s => s.nis === nis);
-      if (!student || !posCart.length) { showToast('Keranjang POS masih kosong!', 'warning'); return; }
-      const note = (document.getElementById('pos-note-input')?.value || '').trim();
+      const activeItems = getActivePosItems();
+      if (!student || !activeItems.length) { showToast('Centang minimal 1 item pembayaran terlebih dahulu!', 'warning'); return; }
+      const method = document.getElementById('pos-pay-method')?.value || 'Tunai';
+      const rawNote = (document.getElementById('pos-note-input')?.value || '').trim();
+      const finalNote = rawNote ? `${method} — ${rawNote}` : method;
+      const batchTotal = activeItems.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const cashReceived = Number(document.getElementById('pos-cash-received')?.value || 0);
+      const changeAmount = cashReceived > 0 ? Math.max(cashReceived - batchTotal, 0) : 0;
       const todayStr = new Date().toLocaleDateString('id-ID');
+      const txGroupId = 'tx-' + Date.now();
       const createdIds = [];
-      const itemsSummary = posCart.map(i => `${i.varLabel}${i.month ? ' (' + i.month + ')' : ''}: ${formatRupiah(i.amount)}`);
-      posCart.forEach((item, idx) => {
+      const itemsSummary = activeItems.map(i => `${i.varLabel}${i.month ? ' (' + i.month + ')' : ''}: ${formatRupiah(i.amount)}`);
+
+      activeItems.forEach((item, idx) => {
         const payId = `pay-${Date.now()}-${idx}`;
         createdIds.push(payId);
-        appState.payments.unshift({ id: payId, nis, varKey: item.varKey, varLabel: item.varLabel, month: item.month, amount: Number(item.amount || 0), date: todayStr, note });
+        appState.payments.unshift({
+          id: payId, txGroupId, nis,
+          varKey: item.varKey, varLabel: item.varLabel, month: item.month,
+          amount: Number(item.amount || 0), date: todayStr, note: finalNote,
+          method, cashReceived: idx === 0 ? cashReceived : 0, changeAmount: idx === 0 ? changeAmount : 0
+        });
       });
-      const batchTotal = posCart.reduce((s, i) => s + Number(i.amount || 0), 0);
-      lastPosCheckoutInfo = { nis, paymentIds: createdIds, total: batchTotal, itemsSummary, note, date: todayStr };
+
+      lastPosCheckoutInfo = {
+        nis, paymentIds: createdIds, total: batchTotal, itemsSummary,
+        note: finalNote, method, cashReceived, changeAmount,
+        month: selectedFinanceMonth, date: todayStr
+      };
       posCart = [];
       document.getElementById('pos-note-input').value = '';
       document.getElementById('pos-cash-received').value = '';
@@ -7052,11 +7635,11 @@
       const lastTxt = document.getElementById('pos-last-tx-text');
       if (lastBar && lastTxt) {
         lastBar.classList.remove('hidden');
-        lastTxt.textContent = `${student.name} • Total ${formatRupiah(batchTotal)} (${itemsSummary.length} item)`;
+        lastTxt.textContent = `${student.name} • Total ${formatRupiah(batchTotal)} (${method}, ${itemsSummary.length} item)`;
       }
 
       showToast(`Pembayaran ${student.name} (${formatRupiah(batchTotal)}) tersimpan.`);
-      if (andPrint) openBatchPaymentReceipt(nis, createdIds);
+      if (andPrint) openBatchPaymentReceipt(nis, createdIds, { method, cashReceived, changeAmount, month: selectedFinanceMonth });
     }
 
     function sendLastPosPaymentWa() {
@@ -7068,10 +7651,10 @@
         `Assalamu'alaikum Wr. Wb. Bapak/Ibu *${st.waliName}*,`, ``,
         `Alhamdulillah, pembayaran pendidikan ananda *${st.name}* (NIS: ${st.nis}) telah kami terima pada ${lastPosCheckoutInfo.date}:`,
         ...lastPosCheckoutInfo.itemsSummary.map(line => `• ${line}`),
-        `Total Dibayarkan: *${formatRupiah(lastPosCheckoutInfo.total)}*`,
+        `Total Dibayarkan: *${formatRupiah(lastPosCheckoutInfo.total)}* (${lastPosCheckoutInfo.method || 'Tunai'})`,
         lastPosCheckoutInfo.note ? `Keterangan: _${lastPosCheckoutInfo.note}_` : '',
-        `Sisa Tagihan Tahun Ajaran: *${formatRupiah(summary.totalRemaining)}*`, ``,
-        `Kwitansi resmi juga dapat dilihat/dicetak kapan saja di Portal Wali:`,
+        `Sisa Tagihan Wajib 1 Tahun: *${formatRupiah(summary.totalRemaining)}*`, ``,
+        `Kwitansi resmi dapat dilihat/dicetak kapan saja di Portal Wali:`,
         `🔗 ${getPublicPortalBaseUrl()}?portal=wali&nis=${encodeURIComponent(st.nis)}`, ``,
         `Jazakumullah khairan katsiran. — *${appState.settings.pesantrenName}*`
       ].filter(Boolean).join('\n');
@@ -7082,7 +7665,12 @@
 
     function printLastPosPaymentReceipt() {
       if (!lastPosCheckoutInfo) return;
-      openBatchPaymentReceipt(lastPosCheckoutInfo.nis, lastPosCheckoutInfo.paymentIds);
+      openBatchPaymentReceipt(lastPosCheckoutInfo.nis, lastPosCheckoutInfo.paymentIds, {
+        method: lastPosCheckoutInfo.method,
+        cashReceived: lastPosCheckoutInfo.cashReceived,
+        changeAmount: lastPosCheckoutInfo.changeAmount,
+        month: lastPosCheckoutInfo.month
+      });
     }
 
     function renderArrearsReportTable() {
@@ -7101,8 +7689,11 @@
     }
 
     function selectStudentForFinance(nis) {
-      document.getElementById('fin-filter-kelas').value = 'all';
-      renderFinanceTab();
+      const searchEl = document.getElementById('fin-search-student');
+      if (searchEl) searchEl.value = '';
+      const jenjangEl = document.getElementById('fin-filter-jenjang');
+      if (jenjangEl) jenjangEl.value = 'all';
+      onFinanceJenjangChange();
       document.getElementById('fin-select-student').value = nis;
       onFinanceStudentChange();
       switchFinanceSubTab('kasir');
@@ -7133,24 +7724,31 @@
         const inp = document.getElementById(`fee-cfg-${v.key}`);
         const cyc = document.getElementById(`fee-cycle-${v.key}`);
         const req = document.getElementById(`fee-req-${v.key}`);
+        const mukim = document.getElementById(`fee-mukim-${v.key}`);
+        const checkedJenjang = Array.from(document.querySelectorAll(`.fee-jenjang-${v.key}:checked`)).map(el => el.value);
         if (inp) v.amount = Math.max(0, Number(inp.value || 0));
         if (cyc) v.cycle = cyc.value === 'sekali' ? 'sekali' : 'bulanan';
         if (req) v.isOptional = req.value === 'opsional';
+        if (checkedJenjang.length > 0) v.jenjangScope = checkedJenjang;
+        if (mukim) v.mukimOnly = Boolean(mukim.checked);
       });
       persistNode('feeVariables');
       renderAll();
-      showToast('Tarif variabel biaya berhasil disimpan.');
+      showToast('Tarif & aturan jenjang biaya berhasil disimpan.');
     }
 
     function handleAddCustomFeeVariable(e) {
       e.preventDefault();
       const label = (document.getElementById('new-fee-label')?.value || '').trim();
       if (!label) return;
+      const jenjangScope = Array.from(document.querySelectorAll('.new-fee-jenjang:checked')).map(el => el.value);
       appState.feeVariables.push({
         key: 'var_' + Date.now(), label,
         cycle: document.getElementById('new-fee-cycle')?.value || 'bulanan',
         isOptional: (document.getElementById('new-fee-required')?.value || 'wajib') === 'opsional',
-        amount: Math.max(0, Number(document.getElementById('new-fee-amount')?.value || 0))
+        amount: Math.max(0, Number(document.getElementById('new-fee-amount')?.value || 0)),
+        jenjangScope: jenjangScope.length ? jenjangScope : [...FEE_JENJANG_OPTIONS],
+        mukimOnly: Boolean(document.getElementById('new-fee-mukim-only')?.checked)
       });
       document.getElementById('new-fee-label').value = '';
       document.getElementById('new-fee-amount').value = '';
@@ -7175,33 +7773,327 @@
     }
 
     // =========================================================================
-    // RECEIPTS
+    // BUKU KAS UMUM (PEMASUKAN NON-SPP & PENGELUARAN OPERASIONAL + LAPORAN A4)
     // =========================================================================
-    let lastReceiptContext = { nis: null, paymentIds: null };
+    const CASHBOOK_CATEGORIES = {
+      out: [
+        'Belanja Dapur / Konsumsi Santri',
+        'Listrik, Air & Internet',
+        'Honor / Gaji Guru & Ustadz',
+        'ATK & Perlengkapan Sekolah',
+        'Perawatan & Bangunan Pondok',
+        'Kegiatan Santri & Ekstrakurikuler',
+        'Kesehatan & Obat-obatan',
+        'Operasional Lainnya'
+      ],
+      in: [
+        'Donasi / Infaq / Shodaqoh',
+        'Wakaf / Pembangunan',
+        'Bantuan BOS / Yayasan / Pemerintah',
+        'Usaha Kantin / Koperasi Pondok',
+        'Biaya Pendaftaran / PPDB',
+        'Pemasukan Lainnya'
+      ]
+    };
+
+    function onCashbookTypeChange() {
+      const typeSel = document.getElementById('cb-type');
+      const catSel = document.getElementById('cb-category');
+      const btn = document.getElementById('cb-submit-btn');
+      const kind = typeSel?.value === 'in' ? 'in' : 'out';
+      if (typeSel) {
+        typeSel.className = kind === 'in'
+          ? 'w-full px-3 py-2.5 font-extrabold border-2 border-emerald-400 bg-emerald-50/50'
+          : 'w-full px-3 py-2.5 font-extrabold border-2 border-rose-300 bg-rose-50/40';
+      }
+      if (catSel) {
+        const list = CASHBOOK_CATEGORIES[kind] || CASHBOOK_CATEGORIES.out;
+        catSel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+      if (btn) {
+        btn.className = kind === 'in'
+          ? 'w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shadow-xs cursor-pointer'
+          : 'w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shadow-xs cursor-pointer';
+        btn.textContent = kind === 'in' ? '📥 Simpan Pemasukan' : '📤 Simpan Pengeluaran';
+      }
+    }
+
+    function handleAddCashbookEntry(e) {
+      e.preventDefault();
+      const type = document.getElementById('cb-type')?.value === 'in' ? 'in' : 'out';
+      const rawDate = document.getElementById('cb-date')?.value || new Date().toISOString().slice(0, 10);
+      const method = document.getElementById('cb-method')?.value || 'Tunai';
+      const category = (document.getElementById('cb-category')?.value || '').trim();
+      const amount = Math.max(0, Number(document.getElementById('cb-amount')?.value || 0));
+      const description = (document.getElementById('cb-desc')?.value || '').trim();
+      if (!amount || amount <= 0 || !description) {
+        showToast('Isi nominal dan keterangan transaksi dengan lengkap.', 'warning');
+        return;
+      }
+
+      if (!Array.isArray(appState.cashbook)) appState.cashbook = [];
+      const prefix = type === 'in' ? 'KM' : 'KK';
+      const year = rawDate.slice(0, 4) || String(new Date().getFullYear());
+      const seq = String(appState.cashbook.filter(c => c.type === type).length + 1).padStart(3, '0');
+      const refNo = `${prefix}-${year}-${seq}`;
+
+      appState.cashbook.unshift({
+        id: 'cb-' + Date.now(),
+        refNo,
+        type,
+        date: rawDate,
+        category: category || (type === 'in' ? 'Pemasukan Lainnya' : 'Operasional Lainnya'),
+        method,
+        amount,
+        description,
+        recordedBy: adminRole === 'bendahara' ? 'Bendahara' : 'Pengasuh / Admin'
+      });
+
+      document.getElementById('cb-amount').value = '';
+      document.getElementById('cb-desc').value = '';
+      persistNode('cashbook');
+      renderAll();
+      showToast(`${type === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${formatRupiah(amount)} (${refNo}) dicatat.`);
+    }
+
+    function deleteCashbookEntry(id) {
+      if (!confirm('Hapus catatan transaksi Buku Kas ini?')) return;
+      appState.cashbook = (appState.cashbook || []).filter(c => c.id !== id);
+      persistNode('cashbook');
+      renderAll();
+      showToast('Catatan kas dihapus.');
+    }
+
+    function normalizeDateToIso(dateStr) {
+      const p = parseIndonesianDateParts(dateStr);
+      if (!p) return '';
+      return `${String(p.year).padStart(4, '0')}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+    }
+
+    function getFilteredCashbookRows() {
+      const monthPicker = document.getElementById('cb-filter-month');
+      if (monthPicker && !monthPicker.value) monthPicker.value = new Date().toISOString().slice(0, 7);
+      const dateInput = document.getElementById('cb-date');
+      if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+      const catSel = document.getElementById('cb-category');
+      if (catSel && !catSel.options.length) onCashbookTypeChange();
+
+      const ym = monthPicker?.value || new Date().toISOString().slice(0, 7);
+      const allTime = Boolean(document.getElementById('cb-filter-all-time')?.checked);
+      const sourceFilter = document.getElementById('cb-filter-source')?.value || 'combined';
+      const typeFilter = document.getElementById('cb-filter-type')?.value || 'all';
+      const q = (document.getElementById('cb-filter-search')?.value || '').toLowerCase().trim();
+
+      const rows = [];
+      if (sourceFilter === 'combined' || sourceFilter === 'cashbook') {
+        (appState.cashbook || []).forEach(c => {
+          const iso = normalizeDateToIso(c.date) || c.date || '';
+          rows.push({
+            id: c.id,
+            source: 'cashbook',
+            refNo: c.refNo || 'KAS',
+            isoDate: iso,
+            displayDate: iso ? iso.split('-').reverse().join('/') : String(c.date || '-'),
+            type: c.type === 'in' ? 'in' : 'out',
+            category: c.category || '-',
+            description: c.description || '-',
+            method: c.method || 'Tunai',
+            amount: Number(c.amount || 0),
+            recordedBy: c.recordedBy || 'Bendahara'
+          });
+        });
+      }
+
+      if (sourceFilter === 'combined' || sourceFilter === 'spp') {
+        (appState.payments || []).forEach(p => {
+          const st = appState.students.find(s => s.nis === p.nis);
+          const iso = normalizeDateToIso(p.date) || '';
+          const noteStr = String(p.note || '');
+          const methodGuess = /qris/i.test(noteStr) ? 'QRIS' : /transfer|bsi|bri|bca|mandiri|bank/i.test(noteStr) ? 'Transfer Bank' : 'Tunai';
+          rows.push({
+            id: p.id,
+            source: 'spp',
+            refNo: 'SPP-' + String(p.nis || ''),
+            isoDate: iso,
+            displayDate: String(p.date || '-'),
+            type: 'in',
+            category: `SPP / ${p.varLabel || 'Biaya Pendidikan'}`,
+            description: `${st ? st.name : 'NIS ' + p.nis}${p.month ? ' • Bulan ' + p.month : ''}${p.note ? ' (' + p.note + ')' : ''}`,
+            method: methodGuess,
+            amount: Number(p.amount || 0),
+            recordedBy: 'Kasir SPP'
+          });
+        });
+      }
+
+      const filtered = rows
+        .filter(r => {
+          if (!allTime && ym && r.isoDate && !r.isoDate.startsWith(ym)) return false;
+          if (typeFilter !== 'all' && r.type !== typeFilter) return false;
+          if (q) {
+            const hay = `${r.refNo} ${r.category} ${r.description} ${r.method}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => String(b.isoDate || '').localeCompare(String(a.isoDate || '')));
+
+      const totalIn = filtered.filter(r => r.type === 'in').reduce((s, r) => s + r.amount, 0);
+      const totalOut = filtered.filter(r => r.type === 'out').reduce((s, r) => s + r.amount, 0);
+      return { ym, allTime, sourceFilter, typeFilter, rows: filtered, totalIn, totalOut, net: totalIn - totalOut };
+    }
+
+    function renderCashbookTable() {
+      const tbody = document.getElementById('tbody-cashbook');
+      if (!tbody) return;
+      const { rows, totalIn, totalOut, net } = getFilteredCashbookRows();
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('cb-sum-in', formatRupiah(totalIn));
+      setTxt('cb-sum-out', formatRupiah(totalOut));
+      const netEl = document.getElementById('cb-sum-net');
+      if (netEl) {
+        netEl.textContent = formatRupiah(net);
+        netEl.className = `text-sm font-extrabold sip-kpi-value ${net < 0 ? 'text-rose-700' : 'text-emerald-900'}`;
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada transaksi kas pada filter periode ini. Catat pengeluaran/pemasukan di formulir sebelah kiri.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-800">${escapeHtml(r.displayDate)}</div>
+            <div class="font-mono text-[10.5px] text-slate-500">${escapeHtml(r.refNo)} • ${escapeHtml(r.method)}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded-md text-[10.5px] font-extrabold ${r.source === 'spp' ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : r.type === 'in' ? 'bg-sky-50 text-sky-900 border border-sky-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+              ${r.source === 'spp' ? '🎓 ' : r.type === 'in' ? '📥 ' : '📤 '}${escapeHtml(r.category)}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-700 max-w-xs">${escapeHtml(r.description)}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">${r.type === 'in' ? formatRupiah(r.amount) : '-'}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-rose-700 whitespace-nowrap">${r.type === 'out' ? formatRupiah(r.amount) : '-'}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            ${r.source === 'cashbook'
+              ? `<button type="button" onclick="deleteCashbookEntry('${escapeHtml(r.id)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Hapus</button>`
+              : `<button type="button" onclick="openSinglePaymentReceipt('${escapeHtml(r.id)}')" class="text-emerald-700 hover:underline font-bold cursor-pointer">Kwitansi</button>`}
+          </td>
+        </tr>`).join('');
+    }
+
+    function exportCashbookCsv() {
+      const { ym, allTime, rows } = getFilteredCashbookRows();
+      if (!rows.length) { showToast('Belum ada data buku kas untuk diekspor.', 'warning'); return; }
+      const csvRows = [['Tanggal', 'NoBukti', 'Sumber', 'Jenis', 'Kategori', 'Keterangan', 'Metode', 'Pemasukan', 'Pengeluaran']];
+      rows.forEach(r => csvRows.push([
+        `"${r.displayDate}"`, `"${r.refNo}"`, `"${r.source === 'spp' ? 'SPP Santri' : 'Kas Umum'}"`,
+        `"${r.type === 'in' ? 'Pemasukan' : 'Pengeluaran'}"`, `"${r.category}"`, `"${r.description.replace(/"/g, '""')}"`,
+        `"${r.method}"`, r.type === 'in' ? r.amount : 0, r.type === 'out' ? r.amount : 0
+      ]));
+      downloadCsv(csvRows, `buku-kas-sipontren-${allTime ? 'semua' : ym}.csv`);
+      showToast(`${rows.length} baris Buku Kas diekspor ke CSV.`);
+    }
+
+    function printCashbookReport() {
+      const { ym, allTime, sourceFilter, rows, totalIn, totalOut, net } = getFilteredCashbookRows();
+      const s = appState.settings;
+      const periodLabel = allTime ? 'Semua Periode' : `Periode ${ym}`;
+      const sourceLabel = sourceFilter === 'combined' ? 'Gabungan (SPP Santri + Kas Umum)' : sourceFilter === 'spp' ? 'SPP Santri Saja' : 'Kas Umum (Non-SPP & Pengeluaran)';
+      const logoHtml = s.logoImageData ? `<div style="width:52px;height:52px;border:1px solid #d1fae5;border-radius:10px;padding:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><img src="${s.logoImageData}" style="max-width:100%;max-height:100%;object-fit:contain;"/></div>` : '';
+      const signHtml = s.signatureImageData ? `<img src="${s.signatureImageData}" style="max-height:64px;max-width:150px;object-fit:contain;margin:4px auto;display:block;"/>` : `<div style="height:56px;"></div>`;
+      const tbodyHtml = rows.length
+        ? rows.map((r, idx) => `<tr><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${idx + 1}</td><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(r.displayDate)}<br/><span style="font-size:9px;color:#64748b;font-family:monospace;">${escapeHtml(r.refNo)}</span></td><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(r.category)}</strong></td><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(r.description)} <span style="font-size:9px;color:#64748b;">(${escapeHtml(r.method)})</span></td><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#047857;white-space:nowrap;">${r.type === 'in' ? formatRupiah(r.amount) : '-'}</td><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#be123c;white-space:nowrap;">${r.type === 'out' ? formatRupiah(r.amount) : '-'}</td></tr>`).join('')
+        : `<tr><td colspan="6" style="padding:18px;text-align:center;color:#94a3b8;">Tidak ada transaksi pada periode ini.</td></tr>`;
+
+      try {
+        const w = window.open('', '_blank', 'width=940,height=900');
+        if (w) {
+          w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/><title>Laporan Arus Kas — ${escapeHtml(s.pesantrenName)}</title><style>@page{size:A4 portrait;margin:12mm;}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}body{font-family:system-ui,-apple-system,sans-serif;font-size:11px;color:#0f172a;margin:0;padding:0;background:#fff;}.wrap{border:2px solid #065f46;border-radius:12px;padding:18px;}.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px double #065f46;padding-bottom:10px;margin-bottom:12px;}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}.kpi{padding:10px;border-radius:10px;border:1px solid #cbd5e1;text-align:center;}table{width:100%;border-collapse:collapse;font-size:10.5px;}thead th{background:#064e3b;color:#fff;padding:7px 8px;text-align:left;font-size:10px;text-transform:uppercase;}tr{break-inside:avoid;page-break-inside:avoid;}.signs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;text-align:center;}</style></head><body><div class="wrap"><div class="hdr"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-size:14px;font-weight:900;color:#043a2c;text-transform:uppercase;">${escapeHtml(s.pesantrenName)}</div><div style="font-weight:700;color:#065f46;">${escapeHtml(s.schoolName)}</div><div style="font-size:9.5px;color:#64748b;">${escapeHtml(s.address || '')}</div></div></div><div style="text-align:right;"><span style="display:inline-block;padding:4px 10px;border-radius:6px;background:#064e3b;color:#fde68a;font-weight:900;font-size:11px;">LAPORAN ARUS KAS</span><div style="margin-top:4px;font-weight:700;">${escapeHtml(periodLabel)}</div><div style="font-size:9.5px;color:#64748b;">${escapeHtml(sourceLabel)} • Dicetak ${new Date().toLocaleDateString('id-ID')}</div></div></div><div class="kpis"><div class="kpi" style="background:#ecfdf5;border-color:#a7f3d0;"><div style="font-size:9.5px;color:#047857;font-weight:700;">TOTAL PEMASUKAN</div><div style="font-size:14px;font-weight:900;color:#064e3b;margin-top:2px;">${formatRupiah(totalIn)}</div></div><div class="kpi" style="background:#fff1f2;border-color:#fecdd3;"><div style="font-size:9.5px;color:#be123c;font-weight:700;">TOTAL PENGELUARAN</div><div style="font-size:14px;font-weight:900;color:#9f1239;margin-top:2px;">${formatRupiah(totalOut)}</div></div><div class="kpi" style="background:#fffbeb;border-color:#fde68a;"><div style="font-size:9.5px;color:#92400e;font-weight:700;">SALDO BERSIH</div><div style="font-size:14px;font-weight:900;color:#0f172a;margin-top:2px;">${formatRupiah(net)}</div></div></div><table><thead><tr><th>No</th><th>Tanggal & Bukti</th><th>Kategori</th><th>Keterangan</th><th style="text-align:right;">Masuk (+)</th><th style="text-align:right;">Keluar (-)</th></tr></thead><tbody>${tbodyHtml}</tbody><tfoot><tr style="background:#f8fafc;font-weight:900;"><td colspan="4" style="padding:8px;text-align:right;border-top:2px solid #065f46;">TOTAL (${rows.length} Transaksi)</td><td style="padding:8px;text-align:right;color:#047857;border-top:2px solid #065f46;">${formatRupiah(totalIn)}</td><td style="padding:8px;text-align:right;color:#be123c;border-top:2px solid #065f46;">${formatRupiah(totalOut)}</td></tr></tfoot></table><div class="signs"><div><p>Mengetahui,<br/>Pengasuh / Pimpinan Pondok Pesantren</p><div style="height:56px;"></div><p style="font-weight:800;text-decoration:underline;">( .............................................. )</p></div><div><p>Dibuat Oleh,<br/>Bendahara / Tata Usaha</p>${signHtml}<p style="font-weight:800;text-decoration:underline;">${escapeHtml(s.bendaharaName || 'Bagian Keuangan & Tata Usaha')}</p></div></div></div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>`);
+          w.document.close();
+          return;
+        }
+      } catch (e) {}
+      window.print();
+    }
+
+    // =========================================================================
+    // RECEIPTS (KWITANSI RESMI + TERBILANG + PRINT POPUP BERSIH)
+    // =========================================================================
+    function terbilangNumber(n) {
+      n = Math.floor(Math.abs(Number(n || 0)));
+      const words = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      if (n < 12) return words[n];
+      if (n < 20) return terbilangNumber(n - 10) + ' Belas';
+      if (n < 100) return terbilangNumber(Math.floor(n / 10)) + ' Puluh' + (n % 10 ? ' ' + terbilangNumber(n % 10) : '');
+      if (n < 200) return 'Seratus' + (n - 100 ? ' ' + terbilangNumber(n - 100) : '');
+      if (n < 1000) return terbilangNumber(Math.floor(n / 100)) + ' Ratus' + (n % 100 ? ' ' + terbilangNumber(n % 100) : '');
+      if (n < 2000) return 'Seribu' + (n - 1000 ? ' ' + terbilangNumber(n - 1000) : '');
+      if (n < 1000000) return terbilangNumber(Math.floor(n / 1000)) + ' Ribu' + (n % 1000 ? ' ' + terbilangNumber(n % 1000) : '');
+      if (n < 1000000000) return terbilangNumber(Math.floor(n / 1000000)) + ' Juta' + (n % 1000000 ? ' ' + terbilangNumber(n % 1000000) : '');
+      return terbilangNumber(Math.floor(n / 1000000000)) + ' Miliar' + (n % 1000000000 ? ' ' + terbilangNumber(n % 1000000000) : '');
+    }
+
+    function terbilangRupiah(num) {
+      const val = Math.floor(Math.abs(Number(num || 0)));
+      return (val === 0 ? 'Nol' : terbilangNumber(val)) + ' Rupiah';
+    }
+
+    let lastReceiptContext = { nis: null, paymentIds: null, meta: null };
     function swapLogoAndSignatureAndRefreshReceipt() {
       const s = appState.settings;
       if (!s.logoImageData && !s.signatureImageData) { showToast('Belum ada Logo atau TTD.', 'warning'); return; }
       [s.logoImageData, s.signatureImageData] = [s.signatureImageData || '', s.logoImageData || ''];
       persistNode('settings');
       renderAll();
-      if (lastReceiptContext.nis) renderReceiptModal(lastReceiptContext.nis, lastReceiptContext.paymentIds);
+      if (lastReceiptContext.nis) renderReceiptModal(lastReceiptContext.nis, lastReceiptContext.paymentIds, lastReceiptContext.meta);
       showToast('Posisi Logo & TTD ditukar.');
     }
-    function openReceiptModal(nis) { if (!nis) return; renderReceiptModal(nis, null); }
-    function openSinglePaymentReceipt(paymentId) { const p = appState.payments.find(x => x.id === paymentId); if (p) renderReceiptModal(p.nis, [paymentId]); }
-    function openBatchPaymentReceipt(nis, ids) { renderReceiptModal(nis, ids); }
+    function openReceiptModal(nis) { if (!nis) return; renderReceiptModal(nis, null, null); }
+    function openSinglePaymentReceipt(paymentId) {
+      const p = appState.payments.find(x => x.id === paymentId);
+      if (!p) return;
+      // If part of a batch transaction, show the whole transaction group!
+      const groupIds = p.txGroupId
+        ? appState.payments.filter(x => x.txGroupId === p.txGroupId && x.nis === p.nis).map(x => x.id)
+        : [paymentId];
+      renderReceiptModal(p.nis, groupIds, {
+        method: p.method || '',
+        cashReceived: Number(p.cashReceived || 0),
+        changeAmount: Number(p.changeAmount || 0),
+        month: p.month || ''
+      });
+    }
+    function openBatchPaymentReceipt(nis, ids, meta = null) { renderReceiptModal(nis, ids, meta); }
+    function switchReceiptToFullYear() {
+      if (lastReceiptContext.nis) renderReceiptModal(lastReceiptContext.nis, null, null);
+    }
 
-    function renderReceiptModal(nis, paymentIds = null) {
-      lastReceiptContext = { nis, paymentIds };
+    function renderReceiptModal(nis, paymentIds = null, txMeta = null) {
+      lastReceiptContext = { nis, paymentIds, meta: txMeta };
       const st = appState.students.find(s => s.nis === nis);
       if (!st) return;
       const s = appState.settings;
       const meta = getCategoryMeta(st.category, st.customMonthlyFee);
       const summary = getStudentFinancialSummary(st);
       const studentPayments = appState.payments.filter(p => p.nis === nis);
-      const itemsToPrint = Array.isArray(paymentIds) && paymentIds.length ? studentPayments.filter(p => paymentIds.includes(p.id)) : studentPayments;
+      const isTxReceipt = Array.isArray(paymentIds) && paymentIds.length > 0;
+      const itemsToPrint = isTxReceipt ? studentPayments.filter(p => paymentIds.includes(p.id)) : studentPayments;
       const receiptSubtotal = itemsToPrint.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-      const receiptNo = Array.isArray(paymentIds) && paymentIds.length === 1 ? `KWT-${new Date().getFullYear()}-${paymentIds[0].slice(-4).toUpperCase()}` : `KWT-${new Date().getFullYear()}-${st.nis}-${String(itemsToPrint.length || 1).padStart(3, '0')}`;
+      const receiptNo = isTxReceipt
+        ? `KWT-${new Date().getFullYear()}-${String(paymentIds[0]).slice(-4).toUpperCase()}`
+        : `RKP-${new Date().getFullYear()}-${st.nis}`;
+
+      const firstItem = itemsToPrint[0] || {};
+      const payMethod = (txMeta && txMeta.method) || firstItem.method || (/qris/i.test(firstItem.note || '') ? 'QRIS' : /transfer|bsi|bri|bca|bank/i.test(firstItem.note || '') ? 'Transfer Bank' : 'Tunai');
+      const cashReceived = Number((txMeta && txMeta.cashReceived) || itemsToPrint.find(x => Number(x.cashReceived || 0) > 0)?.cashReceived || 0);
+      const changeAmount = cashReceived > 0 ? Math.max(cashReceived - receiptSubtotal, 0) : 0;
+      const refMonth = (txMeta && txMeta.month && ACADEMIC_MONTHS.includes(txMeta.month))
+        ? txMeta.month
+        : (itemsToPrint.find(x => x.month && ACADEMIC_MONTHS.includes(x.month))?.month || getCurrentIndonesianMonth());
+      const monthSum = getStudentMonthSummary(st, refMonth);
 
       const logoWrap = document.getElementById('rcp-logo-wrap');
       const logoImg = document.getElementById('rcp-logo-img');
@@ -7211,26 +8103,79 @@
       document.getElementById('rcp-pesantren-name').textContent = s.pesantrenName;
       document.getElementById('rcp-school-name').textContent = s.schoolName;
       document.getElementById('rcp-address').textContent = s.address;
+      const badgeTitle = document.getElementById('rcp-badge-title');
+      if (badgeTitle) badgeTitle.textContent = isTxReceipt ? 'KWITANSI PEMBAYARAN' : 'REKAP PEMBAYARAN 1 TAHUN';
       document.getElementById('rcp-no').textContent = `No: ${receiptNo}`;
-      document.getElementById('rcp-date').textContent = `Tanggal: ${new Date().toLocaleDateString('id-ID')}`;
+      document.getElementById('rcp-date').textContent = `Tanggal: ${firstItem.date || new Date().toLocaleDateString('id-ID')}`;
       document.getElementById('rcp-wali-name').textContent = st.waliName;
       document.getElementById('rcp-student-name').textContent = st.name;
       document.getElementById('rcp-nis').textContent = st.nis;
       document.getElementById('rcp-kelas').textContent = `${st.jenjang} (${st.kelas}) • ${st.pondokKelas || ''}`;
       document.getElementById('rcp-category').textContent = meta.shortLabel;
-      document.getElementById('rcp-type-label').textContent = Array.isArray(paymentIds) && paymentIds.length ? 'Bukti Transaksi' : 'Rekap Pembayaran';
+      document.getElementById('rcp-type-label').textContent = isTxReceipt ? `${payMethod} • Bukti Transaksi` : 'Rekap 1 Tahun Ajaran';
 
       document.getElementById('rcp-items-tbody').innerHTML = itemsToPrint.length
         ? itemsToPrint.map((p, i) => `<tr><td class="py-2 px-3">${i + 1}</td><td class="py-2 px-3 font-bold">${escapeHtml(p.varLabel)} ${p.month ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px]">${escapeHtml(p.month)}</span>` : ''}</td><td class="py-2 px-3 text-slate-600">${escapeHtml(p.date)}${p.note ? ' — ' + escapeHtml(p.note) : ''}</td><td class="py-2 px-3 text-right font-extrabold text-emerald-800">${formatRupiah(p.amount)}</td></tr>`).join('')
         : `<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada transaksi.</td></tr>`;
 
-      document.getElementById('rcp-total-billed').textContent = formatRupiah(summary.totalBilled);
+      const tblTotal = document.getElementById('rcp-table-total');
+      if (tblTotal) tblTotal.textContent = formatRupiah(receiptSubtotal);
       document.getElementById('rcp-receipt-total').textContent = formatRupiah(receiptSubtotal);
-      document.getElementById('rcp-total-paid').textContent = formatRupiah(summary.totalPaid);
+      const terbEl = document.getElementById('rcp-terbilang');
+      if (terbEl) terbEl.textContent = `Terbilang: ${terbilangRupiah(receiptSubtotal)}`;
+
+      const stampEl = document.getElementById('rcp-status-stamp');
+      if (stampEl) {
+        const isFullyPaid = isTxReceipt ? monthSum.isPaid : summary.totalRemaining === 0;
+        stampEl.textContent = isFullyPaid ? '✓ LUNAS' : '⏳ SEBAGIAN / CICILAN';
+        stampEl.className = isFullyPaid
+          ? 'px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider'
+          : 'px-3.5 py-1.5 rounded-xl bg-amber-400 text-emerald-950 font-extrabold text-xs uppercase tracking-wider';
+      }
+
+      const cashRow = document.getElementById('rcp-cash-row');
+      if (cashRow) {
+        if (isTxReceipt && cashReceived > 0) {
+          cashRow.classList.remove('hidden');
+          document.getElementById('rcp-pay-method').textContent = payMethod;
+          document.getElementById('rcp-cash-received').textContent = formatRupiah(cashReceived);
+          document.getElementById('rcp-cash-change').textContent = formatRupiah(changeAmount);
+        } else {
+          cashRow.classList.add('hidden');
+        }
+      }
+
+      const mLbl = document.getElementById('rcp-month-rem-label');
+      const mVal = document.getElementById('rcp-month-rem-val');
+      if (mLbl && mVal) {
+        mLbl.textContent = `Sisa Bulan ${refMonth}:`;
+        mVal.textContent = monthSum.billed === 0 ? 'Bebas' : monthSum.remaining === 0 ? '✓ Lunas' : formatRupiah(monthSum.remaining);
+        mVal.className = monthSum.remaining === 0 ? 'text-emerald-700 font-extrabold' : 'text-rose-700 font-extrabold';
+      }
+
+      document.getElementById('rcp-total-billed').textContent = formatRupiah(summary.totalBilled);
+      document.getElementById('rcp-total-paid').textContent = formatRupiah(summary.totalPaidWajib);
       document.getElementById('rcp-total-remaining').textContent = formatRupiah(summary.totalRemaining);
-      document.getElementById('rcp-sign-img-wrap').innerHTML = s.signatureImageData ? `<img src="${s.signatureImageData}" alt="TTD" class="max-h-20 max-w-[170px] object-contain mx-auto" />` : `<span class="text-[10px] text-slate-300 italic">( Tanda Tangan & Stempel )</span>`;
+      const signWali = document.getElementById('rcp-sign-wali');
+      if (signWali) signWali.textContent = st.waliName || '( ........................ )';
+      document.getElementById('rcp-sign-img-wrap').innerHTML = s.signatureImageData ? `<img src="${s.signatureImageData}" alt="TTD" class="max-h-16 max-w-[150px] object-contain mx-auto" />` : `<span class="text-[10px] text-slate-300 italic">( Tanda Tangan & Stempel )</span>`;
       document.getElementById('rcp-bendahara-name').textContent = s.bendaharaName || 'Bagian Keuangan & Tata Usaha';
+      document.getElementById('btn-rcp-switch-full')?.classList.toggle('hidden', !isTxReceipt);
       openModal('modal-receipt');
+    }
+
+    function printReceiptDocument() {
+      const box = document.getElementById('receipt-print-box');
+      if (!box) { window.print(); return; }
+      try {
+        const w = window.open('', '_blank', 'width=840,height=920');
+        if (w) {
+          w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/><title>Kwitansi Resmi — ${escapeHtml(appState.settings.pesantrenName)}</title><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A4 portrait;margin:12mm;}*{box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}body{font-family:system-ui,-apple-system,sans-serif;background:#fff;margin:0;padding:0;}.printable-receipt{max-width:740px;margin:0 auto;}</style></head><body>${box.outerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},500);};<\/script></body></html>`);
+          w.document.close();
+          return;
+        }
+      } catch (e) {}
+      window.print();
     }
 
     // =========================================================================
@@ -7435,7 +8380,8 @@
       if (!st) return;
       const selectedMonth = document.getElementById('wq-month-select')?.value || getCurrentIndonesianMonth();
       const isOneTime = selectedMonth === '1x Bayar';
-      document.getElementById('wq-optional-checklist').innerHTML = appState.feeVariables.map(v => {
+      const applicableVars = appState.feeVariables.filter(v => isFeeVarApplicableToStudent(st, v));
+      document.getElementById('wq-optional-checklist').innerHTML = applicableVars.map(v => {
         const isMonthly = (v.cycle || 'bulanan') === 'bulanan';
         const eff = getEffectiveVarAmount(st, v);
         const paid = appState.payments.filter(p => p.nis === st.nis && p.varKey === v.key && (!isMonthly || (p.month || '') === selectedMonth)).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -7512,9 +8458,10 @@
       const countEl = document.getElementById('fin-qris-queue-count');
       const listEl = document.getElementById('fin-qris-queue-list');
       const sidebarBadge = document.getElementById('badge-pending-qris');
+      const bendaharaBadge = document.getElementById('badge-bendahara-qris');
       const subtabBadge = document.getElementById('fin-subtab-qris-badge');
 
-      [sidebarBadge, subtabBadge].forEach(b => {
+      [sidebarBadge, bendaharaBadge, subtabBadge].forEach(b => {
         if (b) { b.textContent = pending.length; b.classList.toggle('hidden', pending.length === 0); }
       });
       if (countEl) countEl.textContent = `${pending.length} Menunggu`;
@@ -7544,7 +8491,7 @@
       if (!req || !st) return;
       let remainingFund = Number(req.amount || 0);
       const todayStr = new Date().toLocaleDateString('id-ID');
-      appState.feeVariables.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional).forEach((v, idx) => {
+      appState.feeVariables.filter(v => (v.cycle || 'bulanan') === 'bulanan' && !v.isOptional && isFeeVarApplicableToStudent(st, v)).forEach((v, idx) => {
         if (remainingFund <= 0) return;
         const eff = getEffectiveVarAmount(st, v);
         const alreadyPaid = appState.payments.filter(p => p.nis === st.nis && p.varKey === v.key && (p.month || '') === req.month).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -7654,7 +8601,7 @@
       if (progBar) progBar.style.width = `${pctMonths}%`;
 
       document.getElementById('wali-fin-total').textContent = formatRupiah(summary.totalBilled);
-      document.getElementById('wali-fin-paid').textContent = formatRupiah(summary.totalPaid);
+      document.getElementById('wali-fin-paid').textContent = formatRupiah(summary.totalPaidWajib);
       document.getElementById('wali-fin-unpaid').textContent = formatRupiah(summary.totalRemaining);
 
       // Interactive 12-Month SPP Grid (Shows ✓ Lunas, ⏳ Dicek Bendahara, or clickable Bayar)
@@ -7682,7 +8629,8 @@
         </button>`;
       }).join('');
 
-      document.getElementById('wali-fee-list').innerHTML = appState.feeVariables.map(v => {
+      const applicableWaliVars = appState.feeVariables.filter(v => isFeeVarApplicableToStudent(st, v));
+      document.getElementById('wali-fee-list').innerHTML = applicableWaliVars.map(v => {
         const isMonthly = (v.cycle || 'bulanan') === 'bulanan';
         const eff = getEffectiveVarAmount(st, v);
         const paid = appState.payments.filter(p => p.nis === st.nis && p.varKey === v.key && (!isMonthly || (p.month || '') === curMonth)).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -7691,7 +8639,7 @@
           : (eff === 0 || rem === 0) ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10.5px]">Lunas</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10.5px]">Sisa ${formatRupiah(rem)}</span>`;
         return `<div class="py-2.5 flex items-center justify-between gap-2"><div><span class="font-bold text-slate-800">${escapeHtml(v.label)}</span> <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${isMonthly ? curMonth : '1x Bayar'}</span></div><div class="text-right shrink-0"><span class="text-slate-600 mr-2">${formatRupiah(eff)}</span>${badge}</div></div>`;
-      }).join('');
+      }).join('') || `<p class="text-slate-400 py-3">Tidak ada pos biaya terdaftar untuk jenjang ini.</p>`;
 
       const allLogs = appState.attendanceLogs.filter(a => a.nis === st.nis);
       const attFilter = document.getElementById('wali-att-filter')?.value || 'all';
@@ -8271,8 +9219,9 @@
         return items;
       }
 
-      // MODE 2: ADMIN / PENGURUS LOGIN
+      // MODE 2: ADMIN / PENGURUS / BENDAHARA LOGIN
       if (isAdminLoggedIn) {
+        const isBendahara = adminRole === 'bendahara';
         // 1. Konfirmasi QRIS Baru Menunggu
         (appState.pendingQrisPayments || []).filter(q => q.status === 'pending').forEach(q => {
           items.push({
@@ -8287,33 +9236,34 @@
           });
         });
 
-        // 2. Pengajuan Izin Pulang Menunggu
-        (appState.permits || []).filter(p => p.status === 'Menunggu Persetujuan').forEach(p => {
-          items.push({
-            id: `adm-prm-${p.id}`,
-            kind: 'info',
-            icon: 'file-check-2',
-            title: `🏠 Pengajuan Izin Pulang — ${p.studentName}`,
-            body: `${p.type} (${p.outDate} s.d. ${p.returnDate}). Menunggu persetujuan pengurus.`,
-            time: p.outDate,
-            actionType: 'admin-permit',
-            actionPayload: ''
+        // 2 & 3. Izin Pulang & PPDB (Hanya untuk Pengasuh / Admin Utama, TIDAK tampil di Bendahara)
+        if (!isBendahara) {
+          (appState.permits || []).filter(p => p.status === 'Menunggu Persetujuan').forEach(p => {
+            items.push({
+              id: `adm-prm-${p.id}`,
+              kind: 'info',
+              icon: 'file-check-2',
+              title: `🏠 Pengajuan Izin Pulang — ${p.studentName}`,
+              body: `${p.type} (${p.outDate} s.d. ${p.returnDate}). Menunggu persetujuan pengurus.`,
+              time: p.outDate,
+              actionType: 'admin-permit',
+              actionPayload: ''
+            });
           });
-        });
 
-        // 3. Pendaftar PPDB Baru Menunggu
-        (appState.ppdbApplicants || []).filter(a => a.status === 'Menunggu Verifikasi').forEach(a => {
-          items.push({
-            id: `adm-ppdb-${a.id}`,
-            kind: 'info',
-            icon: 'user-plus',
-            title: `📝 Pendaftar PPDB Baru — ${a.name}`,
-            body: `${a.regNo} • ${a.jenjang} (${a.program}). Menunggu pemeriksaan berkas.`,
-            time: a.submittedAt || 'Baru',
-            actionType: 'admin-ppdb',
-            actionPayload: ''
+          (appState.ppdbApplicants || []).filter(a => a.status === 'Menunggu Verifikasi').forEach(a => {
+            items.push({
+              id: `adm-ppdb-${a.id}`,
+              kind: 'info',
+              icon: 'user-plus',
+              title: `📝 Pendaftar PPDB Baru — ${a.name}`,
+              body: `${a.regNo} • ${a.jenjang} (${a.program}). Menunggu pemeriksaan berkas.`,
+              time: a.submittedAt || 'Baru',
+              actionType: 'admin-ppdb',
+              actionPayload: ''
+            });
           });
-        });
+        }
 
         // 4. Ringkasan Santri Belum Lunas Bulan Ini
         const unpaidStudents = appState.students.filter(st => getStudentMonthSummary(st, curMonth).remaining > 0);
@@ -8348,7 +9298,9 @@
       if (!isVisible) { closeNotifDropdown(); return; }
 
       updateBrowserNotifPermissionUI();
-      if (subEl) subEl.textContent = isAdminLoggedIn ? 'Antrean verifikasi & pengingat SPP' : 'Kehadiran, pembayaran & pengingat SPP';
+      if (subEl) subEl.textContent = isAdminLoggedIn
+        ? (adminRole === 'bendahara' ? 'Antrean QRIS & tunggakan SPP' : 'Antrean verifikasi & pengingat SPP')
+        : 'Kehadiran, pembayaran & pengingat SPP';
 
       currentNotifItems = buildNotificationsForCurrentUser();
       const readSet = getStoredIdSet(NOTIF_READ_KEY);
