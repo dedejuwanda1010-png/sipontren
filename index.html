@@ -195,6 +195,25 @@
       z-index: 65;
       color: var(--sip-ink);
     }
+    @media (max-width: 640px) {
+      .sip-notif-dropdown {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: 68px;
+        width: auto;
+        max-width: none;
+        max-height: calc(100vh - 96px);
+        z-index: 80;
+      }
+      .sip-staff-dropdown {
+        position: fixed;
+        right: 12px;
+        top: 68px;
+        width: min(260px, calc(100vw - 24px));
+        z-index: 80;
+      }
+    }
     .sip-staff-dropdown button {
       width: 100%;
       display: flex;
@@ -933,6 +952,15 @@
                   <span class="block text-[10.5px] font-medium text-slate-500">Dashboard manajemen penuh</span>
                 </span>
               </button>
+              <button type="button" id="btn-kantin-login" onclick="closeStaffDropdown(); openKantinPortal()">
+                <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="store" class="w-4 h-4"></i>
+                </span>
+                <span>
+                  <span class="block leading-tight">Kasir Kantin POS</span>
+                  <span class="block text-[10.5px] font-medium text-slate-500">E-Wallet jajan & stok kantin</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -1386,6 +1414,45 @@
             <p id="wali-fin-unpaid" class="text-xl font-extrabold text-rose-600 mt-1 sip-kpi-value">Rp 0</p>
           </div>
         </div>
+
+        <!-- Kartu Saldo E-Wallet Kantin Santri (Terintegrasi Real-time) -->
+        <div class="sip-card p-4 sm:p-5 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/70 border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-emerald-800 text-amber-300 grid place-items-center shrink-0 shadow-xs">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </span>
+            <div class="min-w-0">
+              <span class="inline-flex px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">E-Wallet Kantin Pesantren</span>
+              <p id="wali-kantin-balance" class="text-xl font-extrabold text-emerald-900 sip-kpi-value leading-tight mt-0.5">Rp 0</p>
+              <p id="wali-kantin-limit" class="text-[11px] text-slate-600 font-semibold">Jajan hari ini: Rp 0</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="setWaliMobileTab('costs'); document.getElementById('wali-kantin-history-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });"
+              class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold cursor-pointer">
+              🧾 Riwayat Jajan
+            </button>
+            <button type="button" onclick="sendWaliKantinTopupWa()"
+              class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">
+              📲 Top-Up WA
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Jadwal Pelajaran Hari Ini (Portal Wali) -->
+        <div class="sip-card p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="wali-today-sched-day" class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10.5px] font-extrabold uppercase">Jadwal Hari Ini</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">📚 Jadwal Pelajaran & Kitab Hari Ini</h3>
+            </div>
+            <button type="button" onclick="setWaliMobileTab('attendance'); document.getElementById('wali-schedule-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });"
+              class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold cursor-pointer">
+              Lihat 1 Pekan →
+            </button>
+          </div>
+          <div id="wali-today-schedule-strip" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
       </div>
 
       <!-- Status Izin Pulang -->
@@ -1470,6 +1537,29 @@
         </div>
       </div>
 
+      <!-- Jadwal Pelajaran & Kitab Mingguan Kelas Santri (Otomatis dari Jadwal Guru/Pondok) -->
+      <div data-wali-mobile-panel="attendance" id="wali-schedule-card">
+        <div class="sip-card p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-700"></i>
+                <span>Jadwal Kelas Mingguan (Sekolah & Pondok)</span>
+              </h3>
+              <p id="wali-schedule-subtitle" class="text-xs text-slate-500 mt-0.5">Menyesuaikan otomatis dengan kelas formal & kelas pondok ananda.</p>
+            </div>
+            <select id="wali-sched-filter" onchange="renderWaliSchedule()"
+              class="px-3 py-1.5 text-xs font-bold border bg-slate-50 text-slate-800">
+              <option value="all">Semua Jadwal (1 Pekan)</option>
+              <option value="today">Hari Ini Saja</option>
+              <option value="mapel">Sekolah Formal</option>
+              <option value="pondok">Kitab / Pondok</option>
+            </select>
+          </div>
+          <div id="wali-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </div>
+
       <!-- Riwayat Transaksi -->
       <div data-wali-mobile-panel="costs">
         <div class="sip-card p-5 space-y-3">
@@ -1485,6 +1575,23 @@
             </button>
           </div>
           <div id="wali-payment-history" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Riwayat Jajan & Top-Up Kantin Santri -->
+      <div data-wali-mobile-panel="costs" id="wali-kantin-history-card">
+        <div class="sip-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-700"></i>
+                <span>Riwayat Jajan & Saldo Kantin</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Tercatat otomatis setiap transaksi di Kantin Pesantren atau Top-Up Uang Jajan.</p>
+            </div>
+            <span id="wali-kantin-balance-pill" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Saldo: Rp 0</span>
+          </div>
+          <div id="wali-kantin-tx-list" class="divide-y divide-slate-100 text-xs sm:text-sm max-h-80 overflow-y-auto"></div>
         </div>
       </div>
 
@@ -1854,6 +1961,367 @@
   </section>
 
   <!-- ===================================================================== -->
+  <!-- VIEW 1D: KANTIN PESANTREN — KASIR POS, E-WALLET SALDO & STOK TERPADU  -->
+  <!-- ===================================================================== -->
+  <section id="view-kantin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Login Card Khusus Penjaga Kantin (Jika Belum Login Admin/Kantin) -->
+    <div id="knt-login-card" class="max-w-sm mx-auto sip-card-elevated overflow-hidden my-6">
+      <div class="islamic-header p-6 text-white text-center">
+        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center mx-auto mb-3 shadow">
+          <i data-lucide="store" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-xl font-extrabold">Login Kasir Kantin</h2>
+        <p class="text-xs text-emerald-100 mt-1">Masukkan PIN Admin Kantin atau PIN Kasir Penjaga</p>
+      </div>
+      <form onsubmit="handleKantinLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">PIN Akses Kantin</label>
+          <input type="password" id="knt-login-pin-input" required placeholder="Masukkan PIN..."
+            class="w-full px-4 py-3 text-center text-lg font-mono font-extrabold rounded-xl border border-slate-300" />
+          <p class="text-[11px] text-slate-500 text-center mt-2">
+            Default: Admin <code class="font-bold text-emerald-800">123456</code> • Kasir <code class="font-bold text-amber-700">1111</code>
+          </p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shadow-sm cursor-pointer">
+          Masuk Kasir Kantin
+        </button>
+        <div id="knt-back-from-login-wrap" class="pt-2 border-t border-slate-100 text-center">
+          <button type="button" onclick="closeKantinPortal()" class="text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
+            ← Kembali ke Halaman Utama
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Workspace Kantin Aktif -->
+    <div id="knt-app-workspace" class="hidden space-y-5">
+      <!-- Top Bar Kantin -->
+      <div class="islamic-header rounded-3xl p-4 sm:p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-11 h-11 rounded-2xl bg-amber-400 text-emerald-950 grid place-items-center shrink-0 shadow">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="knt-hdr-name" class="text-base sm:text-lg font-extrabold truncate">Kantin Pondok Pesantren</h2>
+              <span id="knt-role-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10.5px] font-extrabold">Admin Kantin</span>
+            </div>
+            <p class="text-[11px] text-emerald-100/90 truncate">1 Aplikasi SIPONTREN • Data santri, QR & Saldo otomatis sinkron real-time</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-knt-back-dashboard" onclick="closeKantinPortal()"
+            class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Kembali ke Dashboard</span>
+          </button>
+          <button type="button" id="btn-knt-logout" onclick="logoutKantin()"
+            class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Keluar Kantin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs Kantin -->
+      <nav class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="switchKantinTab('pos')" data-knt-tab="pos" class="knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 bg-emerald-800 text-white shadow-xs cursor-pointer">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i><span>Kasir POS</span>
+        </button>
+        <button type="button" onclick="switchKantinTab('santri')" data-knt-tab="santri" class="knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
+          <i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i><span>Saldo & Top-Up Santri</span>
+          <span id="knt-tab-santri-count" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">0</span>
+        </button>
+        <button type="button" onclick="switchKantinTab('produk')" data-knt-tab="produk" class="knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
+          <i data-lucide="package" class="w-4 h-4 text-amber-600"></i><span>Produk & Stok</span>
+        </button>
+        <button type="button" onclick="switchKantinTab('laporan')" data-knt-tab="laporan" class="knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i><span>Laporan & Tutup Kasir</span>
+        </button>
+        <button type="button" onclick="switchKantinTab('pengaturan')" data-knt-tab="pengaturan" class="knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-600"></i><span>Pengaturan Kantin</span>
+        </button>
+      </nav>
+
+      <!-- KANTIN TAB 1: KASIR POS -->
+      <div id="knt-panel-pos" class="knt-tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-7 sip-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900">Katalog Jajanan & Barang</h3>
+            <div class="flex flex-wrap gap-2">
+              <select id="knt-cat-filter" onchange="renderKantinProductsGrid()" class="px-3 py-1.5 text-xs font-bold border bg-slate-50">
+                <option value="all">Semua Kategori</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Minuman">Minuman</option>
+                <option value="Snack">Snack</option>
+                <option value="ATK & Kebutuhan">ATK & Kebutuhan</option>
+                <option value="Titipan">Titipan / Konsinyasi</option>
+              </select>
+              <input type="text" id="knt-search-product" oninput="renderKantinProductsGrid()" placeholder="Cari barang..."
+                class="px-3 py-1.5 text-xs border w-40 sm:w-48" />
+            </div>
+          </div>
+
+          <div id="knt-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+
+          <form onsubmit="kntAddQuickCustomItem(event)" class="pt-3 border-t border-slate-100 flex flex-wrap gap-2 text-xs">
+            <input type="text" id="knt-quick-name" placeholder="Item bebas (cth: Gorengan 3 pcs)" class="flex-1 min-w-[140px] px-3 py-2 border" />
+            <input type="number" id="knt-quick-price" min="100" required placeholder="Harga Rp" class="w-28 px-3 py-2 font-bold border" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold cursor-pointer">+ Tambah Cepat</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 sip-card border-2 border-emerald-300 p-5 space-y-4 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-base font-extrabold text-emerald-950">Keranjang Belanja</h3>
+            <button type="button" onclick="kntClearCart()" class="text-rose-600 hover:underline font-bold cursor-pointer">Kosongkan</button>
+          </div>
+
+          <div id="knt-cart-list" class="divide-y divide-slate-100 max-h-52 overflow-y-auto"></div>
+
+          <div class="p-3.5 rounded-2xl bg-emerald-950 text-white flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-200">Total Belanja:</span>
+            <span id="knt-total-display" class="text-xl font-extrabold text-amber-300 sip-kpi-value">Rp 0</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="knt-btn-pay-saldo" onclick="kntSetPayMethod('saldo')"
+              class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-extrabold cursor-pointer">
+              💳 Saldo Santri
+            </button>
+            <button type="button" id="knt-btn-pay-tunai" onclick="kntSetPayMethod('tunai')"
+              class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold cursor-pointer">
+              💵 Tunai (Cash)
+            </button>
+          </div>
+
+          <div id="knt-box-pay-saldo" class="space-y-3 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex gap-2">
+              <input type="text" id="knt-scan-nis" list="datalist-knt-santri" oninput="kntOnSantriInput()" placeholder="Scan QR Kartu / Ketik NIS atau Nama..."
+                class="flex-1 px-3 py-2 font-bold border-2 border-emerald-600 bg-white" />
+              <button type="button" onclick="kntToggleScanner()"
+                class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold cursor-pointer shrink-0">
+                📷 Scan
+              </button>
+            </div>
+            <div id="knt-cam-wrap" class="hidden rounded-xl overflow-hidden border-2 border-emerald-600 bg-slate-950 space-y-1.5 p-1.5">
+              <div id="qr-reader-kantin" class="w-full"></div>
+              <div class="flex justify-end gap-2 px-1">
+                <button type="button" onclick="kntSwitchScannerCamera()" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-[11px] font-bold cursor-pointer">🔄 Balik Kamera</button>
+                <button type="button" onclick="kntStopScanner()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer">Tutup</button>
+              </div>
+            </div>
+
+            <div id="knt-selected-santri-card" class="hidden p-3 rounded-xl bg-white border border-emerald-300 space-y-2">
+              <div class="flex items-start gap-2.5">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0">
+                  <span id="knt-st-photo-fallback" class="text-lg">👤</span>
+                  <img id="knt-st-photo" src="" alt="Foto" class="hidden w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p id="knt-st-name" class="font-extrabold text-slate-900 text-sm truncate">-</p>
+                  <p id="knt-st-meta" class="text-[11px] text-slate-500 truncate">-</p>
+                </div>
+                <span id="knt-st-balance" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold text-xs shrink-0">Rp 0</span>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Jajan Hari Ini / Limit Harian:</span>
+                <strong id="knt-st-limit-info" class="text-slate-800">Rp 0 / Rp 15.000</strong>
+              </div>
+            </div>
+
+            <div id="knt-pin-wrap" class="hidden">
+              <label class="block font-bold text-emerald-950 mb-1">PIN Santri (Sama dengan PIN Portal Wali)</label>
+              <input type="password" id="knt-santri-pin" placeholder="Masukkan 4 digit PIN santri"
+                class="w-full px-3 py-2 font-mono font-bold border border-amber-400 bg-white" />
+            </div>
+          </div>
+
+          <div id="knt-box-pay-tunai" class="hidden space-y-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nama Pembeli (Opsional)</label>
+              <input type="text" id="knt-cash-buyer" placeholder="Cth: Umum / Ustadz / Tamu" class="w-full px-3 py-2 border bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Uang Diterima (Rp)</label>
+              <input type="number" id="knt-cash-received" oninput="kntUpdateCashChange()" placeholder="Masukkan nominal uang..."
+                class="w-full px-3 py-2 font-extrabold border bg-white" />
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="font-bold text-slate-600">Kembalian:</span>
+              <strong id="knt-cash-change" class="text-sm font-extrabold text-emerald-800">Rp 0</strong>
+            </div>
+          </div>
+
+          <button type="button" onclick="kntProcessCheckout()"
+            class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shadow-md cursor-pointer">
+            ✅ Proses Pembayaran & Simpan
+          </button>
+        </div>
+      </div>
+
+      <!-- KANTIN TAB 2: SALDO & TOP-UP SANTRI -->
+      <div id="knt-panel-santri" class="knt-tab-panel hidden space-y-4">
+        <div class="sip-card overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Data Santri & Saldo Uang Saku (E-Wallet)</h3>
+              <p class="text-xs text-slate-500">Otomatis sinkron dari Data Induk Santri SIPONTREN & Auto Top-Up pos Uang Jajan di Kasir SPP.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="knt-filter-balance" onchange="renderKantinSantriTable()" class="px-3 py-2 text-xs font-bold border bg-slate-50">
+                <option value="all">Semua Saldo</option>
+                <option value="low">Saldo Tipis (&lt; Rp 10.000)</option>
+                <option value="has">Ada Saldo (&gt; Rp 0)</option>
+              </select>
+              <input type="text" id="knt-search-santri" oninput="renderKantinSantriTable()" placeholder="Cari NIS / Nama / Kelas..."
+                class="px-3 py-2 text-xs border" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs min-w-[680px]">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
+                  <th class="py-3 px-4">NIS</th>
+                  <th class="py-3 px-4">Nama Santri & Kelas</th>
+                  <th class="py-3 px-4 text-right">Saldo Aktif</th>
+                  <th class="py-3 px-4 text-right">Jajan Hari Ini / Limit</th>
+                  <th class="py-3 px-4">PIN</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="knt-tbody-santri" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANTIN TAB 3: PRODUK & STOK -->
+      <div id="knt-panel-produk" class="knt-tab-panel hidden sip-card overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Manajemen Produk, Harga Modal & Stok Kantin</h3>
+            <p class="text-xs text-slate-500">Kelola barang milik kantin maupun barang titipan (konsinyasi) lengkap dengan stok otomatis.</p>
+          </div>
+          <button type="button" onclick="kntOpenProductModal()"
+            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">
+            + Tambah Barang
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
+                <th class="py-3 px-4">Nama Barang</th>
+                <th class="py-3 px-4">Kategori & Pemilik</th>
+                <th class="py-3 px-4 text-right">Modal (HPP)</th>
+                <th class="py-3 px-4 text-right">Harga Jual</th>
+                <th class="py-3 px-4 text-center">Stok</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="knt-tbody-products" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- KANTIN TAB 4: LAPORAN & TUTUP KASIR -->
+      <div id="knt-panel-laporan" class="knt-tab-panel hidden space-y-4">
+        <div class="sip-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">Filter Tanggal:</span>
+            <input type="date" id="knt-rep-date" onchange="renderKantinLaporan()" class="px-3 py-1.5 font-bold border" />
+            <button type="button" onclick="kntSetReportToday()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold cursor-pointer">Hari Ini</button>
+            <button type="button" onclick="kntSetReportAllDates()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">Semua Tanggal</button>
+          </div>
+          <button type="button" onclick="kntExportTransactionsCsv()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">
+            📥 Ekspor Laporan CSV
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="sip-card p-4"><p class="text-[11px] font-bold text-slate-500 uppercase">Total Omzet</p><p id="knt-kpi-omzet" class="text-lg font-extrabold text-slate-900 mt-1 sip-kpi-value">Rp 0</p></div>
+          <div class="sip-card p-4 border-emerald-200"><p class="text-[11px] font-bold text-emerald-700 uppercase">Potong Saldo Santri</p><p id="knt-kpi-saldo" class="text-lg font-extrabold text-emerald-700 mt-1 sip-kpi-value">Rp 0</p></div>
+          <div class="sip-card p-4 border-amber-200"><p class="text-[11px] font-bold text-amber-700 uppercase">Uang Tunai (Laci)</p><p id="knt-kpi-tunai" class="text-lg font-extrabold text-amber-700 mt-1 sip-kpi-value">Rp 0</p></div>
+          <div class="sip-card p-4 border-sky-200"><p class="text-[11px] font-bold text-sky-700 uppercase">Estimasi Laba Bersih</p><p id="knt-kpi-laba" class="text-lg font-extrabold text-sky-700 mt-1 sip-kpi-value">Rp 0</p></div>
+          <div class="sip-card p-4 border-purple-200"><p class="text-[11px] font-bold text-purple-700 uppercase">Total Saldo Mengendap</p><p id="knt-kpi-mengendap" class="text-lg font-extrabold text-purple-800 mt-1 sip-kpi-value">Rp 0</p></div>
+        </div>
+
+        <div class="sip-card overflow-hidden">
+          <div class="p-4 border-b border-slate-100">
+            <h3 class="text-sm font-extrabold text-slate-900">Riwayat Transaksi Kantin & Top-Up (Manual + Auto Kasir SPP)</h3>
+          </div>
+          <div class="overflow-x-auto max-h-[420px]">
+            <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
+                  <th class="py-2.5 px-4">Waktu</th>
+                  <th class="py-2.5 px-4">Jenis & Pembeli</th>
+                  <th class="py-2.5 px-4">Rincian Item</th>
+                  <th class="py-2.5 px-4 text-right">Nominal</th>
+                  <th class="py-2.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="knt-tbody-tx" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANTIN TAB 5: PENGATURAN & MIGRASI BACKUP -->
+      <div id="knt-panel-pengaturan" class="knt-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+        <form onsubmit="kntSaveSettings(event)" class="lg:col-span-7 sip-card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-base font-extrabold text-slate-900">Pengaturan Kantin & Keamanan</h3>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">Simpan</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Nama Kantin / Pesantren</label>
+              <input type="text" id="knt-cfg-name" required class="w-full px-3 py-2 border font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Limit Jajan Harian Default (Rp)</label>
+              <input type="number" id="knt-cfg-limit" min="0" required class="w-full px-3 py-2 border font-bold" />
+              <p class="text-[10px] text-slate-500 mt-1">Isi 0 jika tanpa batas harian.</p>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Wajib PIN Santri Saat Bayar?</label>
+              <select id="knt-cfg-req-pin" class="w-full px-3 py-2 border bg-white font-bold">
+                <option value="no">Tidak (Scan Langsung Potong — Cepat)</option>
+                <option value="yes">Ya (Minta PIN 4 Digit Santri)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">PIN Admin Kantin</label>
+              <input type="text" id="knt-cfg-admin-pin" required class="w-full px-3 py-2 border font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">PIN Kasir Penjaga</label>
+              <input type="text" id="knt-cfg-kasir-pin" required class="w-full px-3 py-2 border font-mono font-bold" />
+            </div>
+          </div>
+        </form>
+
+        <div class="lg:col-span-5 sip-card p-5 space-y-4">
+          <h3 class="text-sm font-extrabold text-slate-900">Tautan Khusus Penjaga Kantin & Backup</h3>
+          <p class="text-slate-600 leading-relaxed">Bagikan tautan khusus di bawah ke HP penjaga kantin agar langsung terbuka di layar Login Kasir Kantin (terisolasi dari menu Admin/SPP).</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="kntCopyPortalLink()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">🔗 Salin Link Kasir Kantin</button>
+            <button type="button" onclick="kntExportJsonBackup()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">Unduh Backup JSON</button>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1">Pulihkan / Migrasi JSON Kantin (termasuk backup lama Firebase):</label>
+            <input type="file" accept=".json" onchange="kntImportJsonBackup(event)" class="w-full text-[11px]" />
+          </div>
+        </div>
+      </div>
+
+      <datalist id="datalist-knt-santri"></datalist>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
   <!-- VIEW 2: ADMIN DASHBOARD (FOCUSED WORKSPACE + SIDEBAR + OVERVIEW TAB)  -->
   <!-- ===================================================================== -->
   <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
@@ -1903,6 +2371,9 @@
       <button type="button" onclick="openKioskMode()" class="pengasuh-only-nav sip-nav-item sip-nav-kiosk">
         <i data-lucide="monitor"></i><span>Mode Layar Piket</span>
       </button>
+      <button type="button" onclick="openKantinPortal()" class="pengasuh-only-nav sip-nav-item">
+        <i data-lucide="store"></i><span>Kasir Kantin POS</span>
+      </button>
 
       <!-- Menu Sidebar Khusus Bendahara (Terisolasi 100% Keuangan) -->
       <span class="sip-nav-section-label bendahara-only-nav hidden">Ruang Kerja Bendahara</span>
@@ -1918,6 +2389,9 @@
       </button>
       <button type="button" onclick="switchFinanceSubTab('tunggakan')" data-bendahara-subtab="tunggakan" class="bendahara-only-nav bendahara-subtab-btn hidden sip-nav-item">
         <i data-lucide="alert-circle"></i><span>Daftar Tunggakan</span>
+      </button>
+      <button type="button" onclick="openKantinPortal()" class="bendahara-only-nav hidden sip-nav-item">
+        <i data-lucide="store"></i><span>Kasir Kantin POS</span>
       </button>
     </nav>
 
@@ -1955,6 +2429,7 @@
           <button type="button" class="sip-mobile-drawer-item" data-mobile-tab="guru" onclick="switchAdminTab('guru')"><i data-lucide="graduation-cap"></i>Akun Guru & Presensi</button>
           <button type="button" class="sip-mobile-drawer-item" data-mobile-tab="keuangan" onclick="switchAdminTab('keuangan')"><i data-lucide="wallet"></i>Keuangan & Kasir POS</button>
           <button type="button" class="sip-mobile-drawer-item" onclick="closeMobileAdminDrawer(); openKioskMode()"><i data-lucide="monitor"></i>Mode Layar Piket (Kiosk)</button>
+          <button type="button" class="sip-mobile-drawer-item" onclick="closeMobileAdminDrawer(); openKantinPortal()"><i data-lucide="store"></i>Kasir Kantin POS & E-Wallet</button>
           <button type="button" class="sip-mobile-drawer-item" data-mobile-tab="pengaturan" onclick="switchAdminTab('pengaturan')"><i data-lucide="settings"></i>Pengaturan & Cloud</button>
         </div>
       </details>
@@ -2097,6 +2572,11 @@
             <button type="button" onclick="openKioskMode()"
               class="p-3 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-800 font-bold flex items-center gap-2 cursor-pointer">
               <i data-lucide="monitor" class="w-4 h-4 text-amber-600"></i><span>Layar Piket</span>
+            </button>
+            <button type="button" onclick="openKantinPortal()"
+              class="col-span-2 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-extrabold flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2"><i data-lucide="store" class="w-4 h-4 text-emerald-700"></i><span>Kasir Kantin POS & Saldo Santri</span></span>
+              <span class="text-[11px] text-emerald-700">Buka →</span>
             </button>
           </div>
         </div>
@@ -2464,8 +2944,9 @@
               <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-700"></i>
               <span>Manajemen Jadwal Mengajar Guru & Ustadz</span>
               <span id="sched-total-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">0 Jadwal</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-900 border border-sky-200 text-[10.5px] font-extrabold">✓ Tayang di Portal Wali</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pilih Guru / Ustadz, tentukan hari & jam pelajaran, lalu klik Simpan. Jadwal otomatis tampil di Portal HP Guru.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Pilih Guru / Ustadz, tentukan hari & jam pelajaran, lalu klik Simpan. Jadwal otomatis tampil di Portal HP Guru <strong>dan</strong> Portal Wali Santri sesuai kelasnya.</p>
           </div>
           <select id="filter-sched-teacher" onchange="renderAdminScheduleTable()" class="px-3 py-1.5 font-bold border bg-slate-50">
             <option value="all">Semua Guru</option>
@@ -2622,6 +3103,36 @@
           <p id="fin-kpi-pending-sub" class="text-[10.5px] text-slate-500 mt-1 truncate">0 santri belum lunas</p>
         </article>
       </section>
+
+      <!-- Ringkasan Integrasi Kantin POS & E-Wallet Santri -->
+      <div class="sip-card p-3.5 sm:p-4 bg-gradient-to-r from-emerald-950 to-emerald-900 text-white flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-400 text-emerald-950 grid place-items-center shrink-0">
+              <i data-lucide="store" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <p class="font-extrabold text-amber-300 text-xs">Kantin POS & E-Wallet Santri (Terintegrasi)</p>
+              <p class="text-[11px] text-emerald-100/85">Bayar pos <strong>Uang Jajan</strong> di Kasir SPP otomatis mengisi Saldo Kantin santri.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 pl-2 sm:border-l sm:border-white/20">
+            <div>
+              <span class="block text-[10px] text-emerald-200 uppercase font-bold">Omzet Kantin Hari Ini</span>
+              <strong id="fin-kantin-today-omzet" class="text-sm font-extrabold text-amber-300">Rp 0</strong>
+            </div>
+            <div>
+              <span class="block text-[10px] text-emerald-200 uppercase font-bold">Saldo Mengendap Santri</span>
+              <strong id="fin-kantin-total-wallet" class="text-sm font-extrabold text-white">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="openKantinPortal()"
+          class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+          <i data-lucide="store" class="w-3.5 h-3.5"></i>
+          <span>Buka Kasir Kantin POS</span>
+        </button>
+      </div>
 
       <!-- Sub-Tab Navigation -->
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3995,6 +4506,154 @@
     </div>
   </div>
 
+  <!-- MODALS KHUSUS KANTIN POS (1 APLIKASI TERPADU) -->
+  <div id="modal-knt-topup" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden text-xs">
+      <div class="islamic-header p-4 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">💰 Isi Ulang (Top-Up) Saldo Santri</h3>
+        <button type="button" onclick="closeModal('modal-knt-topup')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="kntHandleTopUpSubmit(event)" class="p-5 space-y-3">
+        <input type="hidden" id="knt-topup-nis" />
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p id="knt-topup-name" class="font-extrabold text-emerald-950 text-sm">-</p>
+          <p id="knt-topup-current" class="text-emerald-800 font-bold mt-0.5">Saldo saat ini: Rp 0</p>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="document.getElementById('knt-topup-amount').value=10000" class="py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 font-extrabold cursor-pointer">10rb</button>
+          <button type="button" onclick="document.getElementById('knt-topup-amount').value=20000" class="py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 font-extrabold cursor-pointer">20rb</button>
+          <button type="button" onclick="document.getElementById('knt-topup-amount').value=50000" class="py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 font-extrabold cursor-pointer">50rb</button>
+          <button type="button" onclick="document.getElementById('knt-topup-amount').value=100000" class="py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 font-extrabold cursor-pointer">100rb</button>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nominal Top-Up (Rp) *</label>
+          <input type="number" id="knt-topup-amount" min="1000" required class="w-full px-3 py-2 text-sm font-extrabold border" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Sumber Dana / Catatan</label>
+          <input type="text" id="knt-topup-note" placeholder="Cth: Titipan Tunai Orang Tua / Transfer" class="w-full px-3 py-2 border" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-knt-topup')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">Simpan Top-Up</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-knt-wallet" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden text-xs">
+      <div class="islamic-header p-4 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">⚙️ Atur Limit & Dompet Santri</h3>
+        <button type="button" onclick="closeModal('modal-knt-wallet')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="kntHandleWalletSave(event)" class="p-5 space-y-3">
+        <input type="hidden" id="knt-wlt-nis" />
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <p id="knt-wlt-name" class="font-extrabold text-slate-900 text-sm">-</p>
+          <p id="knt-wlt-meta" class="text-[11px] text-slate-500 mt-0.5">-</p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Limit Jajan Harian Khusus (Rp)</label>
+          <input type="number" id="knt-wlt-limit" min="0" placeholder="Kosong / 0 = ikut default kantin" class="w-full px-3 py-2 font-bold border" />
+        </div>
+        <div id="knt-wlt-bal-wrap">
+          <label class="block font-bold text-slate-700 mb-1">Koreksi Saldo Langsung (Admin)</label>
+          <input type="number" id="knt-wlt-balance" min="0" class="w-full px-3 py-2 font-extrabold border border-amber-300 bg-amber-50/40" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-knt-wallet')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-knt-history" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden text-xs">
+      <div class="islamic-header p-4 text-white flex items-center justify-between">
+        <div>
+          <h3 id="knt-hist-title" class="text-sm font-extrabold">Riwayat Jajan Santri</h3>
+          <p id="knt-hist-sub" class="text-[11px] text-emerald-100">-</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-knt-history')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="knt-hist-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto"></div>
+        <div class="flex justify-end">
+          <button type="button" onclick="closeModal('modal-knt-history')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-knt-product" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden text-xs">
+      <div class="islamic-header p-4 text-white flex items-center justify-between">
+        <h3 id="knt-prd-modal-title" class="text-sm font-extrabold">+ Tambah Barang Kantin</h3>
+        <button type="button" onclick="closeModal('modal-knt-product')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="kntHandleProductSave(event)" class="p-5 space-y-3">
+        <input type="hidden" id="knt-prd-id" />
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Barang / Jajanan *</label>
+          <input type="text" id="knt-prd-name" required placeholder="Cth: Nasi Goreng / Es Teh / Pulpen" class="w-full px-3 py-2 font-bold border" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kategori</label>
+            <select id="knt-prd-cat" class="w-full px-3 py-2 font-bold border bg-white">
+              <option value="Makanan">Makanan</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Snack">Snack</option>
+              <option value="ATK & Kebutuhan">ATK & Kebutuhan</option>
+              <option value="Titipan">Titipan / Konsinyasi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Stok Saat Ini *</label>
+            <input type="number" id="knt-prd-stock" min="0" required value="20" class="w-full px-3 py-2 font-bold border" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Harga Modal / HPP (Rp)</label>
+            <input type="number" id="knt-prd-cost" min="0" required value="0" class="w-full px-3 py-2 font-bold border" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Harga Jual (Rp) *</label>
+            <input type="number" id="knt-prd-price" min="0" required class="w-full px-3 py-2 font-extrabold border border-emerald-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pemilik / Penitip (Opsional jika Titipan)</label>
+          <input type="text" id="knt-prd-vendor" placeholder="Kosongkan jika milik Kantin Pondok" class="w-full px-3 py-2 border" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-knt-product')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">Simpan Barang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-knt-struk" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden text-xs">
+      <div class="islamic-header p-4 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🧾 Struk Transaksi Kantin</h3>
+        <button type="button" onclick="closeModal('modal-knt-struk')" class="p-1 rounded-lg bg-white/15 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="knt-struk-body" class="p-4 rounded-xl border border-dashed border-slate-400 bg-white font-mono text-[11px] space-y-2"></div>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" id="knt-btn-struk-wa" onclick="kntSendLastStrukWa()" class="hidden px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold cursor-pointer">📲 Kirim WA Wali</button>
+          <button type="button" onclick="kntPrintStruk()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">🖨️ Cetak</button>
+          <button type="button" onclick="closeModal('modal-knt-struk')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT LOGIC + SUPABASE REALTIME SYNC + v4.8 UX ENHANCEMENTS      -->
   <!-- ===================================================================== -->
@@ -4003,7 +4662,19 @@
     const ADMIN_AUTH_SESSION_KEY = 'sipontren_v45_admin_auth';
     const GURU_AUTH_SESSION_KEY = 'sipontren_v45_guru_code';
     const GURU_AUTH_LOCAL_KEY = 'sipontren_v45_guru_code_persist';
+    const KANTIN_AUTH_SESSION_KEY = 'sipontren_kantin_role';
     const DEFAULT_PUBLIC_APP_URL = 'https://dedejuwanda1010-png.github.io/sipontren/';
+
+    const DEFAULT_KANTIN_PRODUCTS = [
+      { id: 'p1', name: 'Nasi Uduk / Kuning', cat: 'Makanan', cost: 5000, price: 7000, stock: 25, vendor: '' },
+      { id: 'p2', name: 'Roti Bakar / Isi', cat: 'Snack', cost: 2000, price: 3000, stock: 30, vendor: '' },
+      { id: 'p3', name: 'Air Mineral Gelas', cat: 'Minuman', cost: 500, price: 1000, stock: 60, vendor: '' },
+      { id: 'p4', name: 'Es Teh Manis', cat: 'Minuman', cost: 1500, price: 3000, stock: 40, vendor: '' },
+      { id: 'p5', name: 'Susu Kotak UHT', cat: 'Minuman', cost: 4000, price: 5000, stock: 24, vendor: '' },
+      { id: 'p6', name: 'Buku Tulis 38 Lbr', cat: 'ATK & Kebutuhan', cost: 2500, price: 4000, stock: 30, vendor: '' },
+      { id: 'p7', name: 'Pulpen Standard', cat: 'ATK & Kebutuhan', cost: 1500, price: 2500, stock: 40, vendor: '' },
+      { id: 'p8', name: 'Gorengan / Risoles', cat: 'Titipan', cost: 800, price: 1000, stock: 40, vendor: 'Ibu Warung' }
+    ];
 
     function getPublicPortalBaseUrl() {
       const configured = String(appState?.settings?.publicUrl || '').trim();
@@ -4020,7 +4691,8 @@
     const STATE_NODE_KEYS = [
       'settings', 'feeVariables', 'subjects', 'students',
       'teachers', 'attendanceLogs', 'payments', 'permits',
-      'ppdbApplicants', 'pendingQrisPayments', 'announcements', 'teacherAttendanceLogs', 'cashbook'
+      'ppdbApplicants', 'pendingQrisPayments', 'announcements', 'teacherAttendanceLogs', 'cashbook',
+      'kantinSettings', 'kantinProducts', 'kantinWallets', 'kantinTransactions'
     ];
 
     const DEFAULT_FEE_VARIABLES = [
@@ -4148,6 +4820,16 @@
         ppdbApplicants: [],
         pendingQrisPayments: [],
         cashbook: [],
+        kantinSettings: {
+          kantinName: 'Kantin Pondok Pesantren Al-Jailani Firdaus',
+          dailyLimit: 15000,
+          requirePin: false,
+          adminPin: '123456',
+          kasirPin: '1111'
+        },
+        kantinProducts: JSON.parse(JSON.stringify(DEFAULT_KANTIN_PRODUCTS)),
+        kantinWallets: {},
+        kantinTransactions: [],
         announcements: [
           {
             id: 'ann-seed-1',
@@ -4225,6 +4907,10 @@
         ppdbApplicants: toSafeArray(raw.ppdbApplicants).filter(x => x && typeof x === 'object'),
         pendingQrisPayments: toSafeArray(raw.pendingQrisPayments).filter(x => x && typeof x === 'object'),
         cashbook: toSafeArray(raw.cashbook).filter(x => x && typeof x === 'object'),
+        kantinSettings: { ...base.kantinSettings, ...(raw.kantinSettings && typeof raw.kantinSettings === 'object' ? raw.kantinSettings : {}) },
+        kantinProducts: (() => { const arr = toSafeArray(raw.kantinProducts).filter(x => x && typeof x === 'object'); return arr.length > 0 ? arr : base.kantinProducts; })(),
+        kantinWallets: (raw.kantinWallets && typeof raw.kantinWallets === 'object' && !Array.isArray(raw.kantinWallets)) ? raw.kantinWallets : {},
+        kantinTransactions: toSafeArray(raw.kantinTransactions).filter(x => x && typeof x === 'object'),
         announcements: raw.announcements !== undefined ? toSafeArray(raw.announcements).filter(x => x && typeof x === 'object') : base.announcements
       };
     }
@@ -4247,6 +4933,14 @@
     let isLockedToParentLink = false;
     let isLockedToGuruLink = false;
     let isLockedToPpdbLink = false;
+    let isLockedToKantinLink = false;
+    let isKantinViewOpen = false;
+    let kantinRole = sessionStorage.getItem(KANTIN_AUTH_SESSION_KEY) || '';
+    let kntCart = [];
+    let kntPayMethod = 'saldo';
+    let kntScanner = null;
+    let kntCamFacing = 'environment';
+    let kntLastStrukTx = null;
     let loggedWaliNis = null;
     let loggedGuruCode = null;
     let adminScanMode = 'sekolah';
@@ -4496,6 +5190,12 @@
       const guruParam = (params.get('guru') || '').trim().toUpperCase();
 
       if (portal === 'ppdb') { isLockedToPpdbLink = true; updateViewLayout(); return; }
+      if (portal === 'kantin') {
+        isLockedToKantinLink = true;
+        isKantinViewOpen = true;
+        updateViewLayout();
+        return;
+      }
       if (portal === 'wali' || nisParam) {
         isLockedToParentLink = true;
         if (nisParam) {
@@ -4526,6 +5226,7 @@
       } else {
         const savedGuru = sessionStorage.getItem(GURU_AUTH_SESSION_KEY);
         if (savedGuru) loggedGuruCode = savedGuru;
+        else if (kantinRole) isKantinViewOpen = true;
       }
       updateViewLayout();
     }
@@ -4537,9 +5238,25 @@
       const viewGuru = document.getElementById('view-guru');
       const viewWali = document.getElementById('view-wali');
       const viewPpdb = document.getElementById('view-ppdb');
+      const viewKantin = document.getElementById('view-kantin');
 
       // Reset body admin mode class first (prevents header offset outside admin!)
       document.body.classList.remove('mode-admin');
+      viewKantin?.classList.add('hidden');
+
+      if (isLockedToKantinLink || isKantinViewOpen) {
+        publicTop?.classList.add('hidden');
+        adminTop?.classList.add('hidden');
+        viewAdmin?.classList.add('hidden');
+        viewGuru?.classList.add('hidden');
+        viewWali?.classList.add('hidden');
+        viewPpdb?.classList.add('hidden');
+        viewKantin?.classList.remove('hidden');
+        updateKantinAuthView();
+        renderKantinAll();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
 
       if (isLockedToPpdbLink) {
         publicTop?.classList.add('hidden');
@@ -4943,6 +5660,7 @@
       safeRun(renderFinanceTab);
       safeRun(renderCashbookTable);
       safeRun(renderPendingQrisQueue);
+      if (isKantinViewOpen || isLockedToKantinLink) safeRun(renderKantinAll);
 
       if (loggedGuruCode) safeRun(renderGuruDashboard);
       if (loggedWaliNis) safeRun(renderWaliDashboard);
@@ -7173,6 +7891,95 @@
       }).reduce((sum, p) => sum + Number(p.amount || 0), 0);
     }
 
+    function isUangJajanFeeItem(item) {
+      if (!item) return false;
+      const key = String(item.varKey || item.key || '').toLowerCase();
+      const lbl = String(item.varLabel || item.label || '').toLowerCase();
+      return key === 'uang_jajan' || /uang\s*jajan|uang\s*saku|saldo\s*kantin/.test(lbl);
+    }
+
+    function getLocalTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getKantinWallet(nis) {
+      const key = String(nis || '');
+      const w = (appState.kantinWallets && appState.kantinWallets[key]) || {};
+      return {
+        balance: Math.max(0, Number(w.balance || 0)),
+        limit: Math.max(0, Number(w.limit || 0))
+      };
+    }
+
+    function getKantinSpentToday(nis) {
+      const t = getLocalTodayIso();
+      return (appState.kantinTransactions || [])
+        .filter(tx => tx.type === 'sale' && tx.method === 'saldo' && String(tx.nis) === String(nis) && tx.dateISO === t)
+        .reduce((s, tx) => s + Number(tx.total || 0), 0);
+    }
+
+    function getKantinEffectiveLimit(nis) {
+      const w = getKantinWallet(nis);
+      if (w.limit > 0) return w.limit;
+      return Number(appState.kantinSettings?.dailyLimit || 15000);
+    }
+
+    function creditKantinWalletFromSpp(student, payId, item) {
+      const amt = Math.max(0, Number(item.amount || 0));
+      if (!student || amt <= 0) return false;
+      if (!appState.kantinWallets || typeof appState.kantinWallets !== 'object') appState.kantinWallets = {};
+      if (!Array.isArray(appState.kantinTransactions)) appState.kantinTransactions = [];
+      const cur = getKantinWallet(student.nis);
+      const newBalance = cur.balance + amt;
+      appState.kantinWallets[student.nis] = { balance: newBalance, limit: cur.limit, updatedAt: Date.now() };
+      appState.kantinTransactions.unshift({
+        id: 'kspp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        sourcePaymentId: payId,
+        type: 'topup',
+        method: 'spp_auto',
+        nis: student.nis,
+        buyerName: student.name,
+        items: [{ name: `Auto Top-Up dari Kasir SPP (${item.varLabel}${item.month ? ' - ' + item.month : ''})`, qty: 1, price: amt }],
+        total: amt,
+        totalCost: 0,
+        balanceAfter: newBalance,
+        dateISO: getLocalTodayIso(),
+        timeStr: new Date().toTimeString().slice(0, 5)
+      });
+      return true;
+    }
+
+    function reverseKantinWalletFromDeletedPayment(payId) {
+      if (!Array.isArray(appState.kantinTransactions)) return false;
+      const linked = appState.kantinTransactions.find(t => t.sourcePaymentId === payId);
+      if (!linked) return false;
+      if (linked.nis && appState.kantinWallets && appState.kantinWallets[linked.nis]) {
+        const cur = getKantinWallet(linked.nis);
+        appState.kantinWallets[linked.nis] = {
+          balance: Math.max(0, cur.balance - Number(linked.total || 0)),
+          limit: cur.limit,
+          updatedAt: Date.now()
+        };
+      }
+      appState.kantinTransactions = appState.kantinTransactions.filter(t => t.sourcePaymentId !== payId);
+      return true;
+    }
+
+    function sendWaliKantinTopupWa() {
+      const st = appState.students.find(s => s.nis === loggedWaliNis);
+      if (!st) return;
+      const w = getKantinWallet(st.nis);
+      const bendWa = String(appState.settings.bendaharaWa || '').replace(/[^0-9]/g, '');
+      const msg = [
+        `Assalamu'alaikum Bendahara / Pengurus *${appState.settings.pesantrenName}*,`,
+        `Saya Wali dari ananda *${st.name}* (NIS: ${st.nis}, ${st.jenjang}) bermaksud mengisi ulang (Top-Up) *Saldo Uang Jajan Kantin*.`,
+        `• Saldo saat ini: *${formatRupiah(w.balance)}*`,
+        `Mohon informasinya untuk konfirmasi pengisian saldo. Terima kasih.`
+      ].join('\n');
+      window.open(bendWa.length >= 9 ? `https://wa.me/${bendWa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
     function updateFinanceKpiCards() {
       const totalAllPayments = appState.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
       const activeMonth = selectedFinanceMonth || getCurrentIndonesianMonth();
@@ -7219,6 +8026,16 @@
       setEl('fin-kpi-balance-sub', `Saldo Kumulatif: ${formatRupiah(allNet)}`);
       setEl('fin-kpi-pending', `${pendingQrisCount} QRIS`);
       setEl('fin-kpi-pending-sub', `${unpaidCount} santri belum lunas (${activeMonth})`);
+
+      // Update Ringkasan Integrasi Kantin POS
+      const todayIso = getLocalTodayIso();
+      const kantinTodayOmzet = (appState.kantinTransactions || [])
+        .filter(t => t.type === 'sale' && t.dateISO === todayIso)
+        .reduce((s, t) => s + Number(t.total || 0), 0);
+      const kantinTotalWallet = Object.values(appState.kantinWallets || {})
+        .reduce((s, w) => s + Number(w?.balance || 0), 0);
+      setEl('fin-kantin-today-omzet', formatRupiah(kantinTodayOmzet));
+      setEl('fin-kantin-total-wallet', formatRupiah(kantinTotalWallet));
     }
 
     function onFinanceJenjangChange() {
@@ -7478,7 +8295,8 @@
       const varSig = applicableVars
         .map(v => `${v.key}:${v.amount}:${v.cycle || 'bulanan'}:${v.isOptional ? 1 : 0}:${v.label}`)
         .join(',');
-      const posSig = `${student.nis}|${selectedFinanceMonth}|${student.category}|${student.customMonthlyFee || 0}|${student.jenjang}|${student.pondokKelas || ''}|${varSig}|${relevantPaySig}`;
+      const kantinBalSig = getKantinWallet(student.nis).balance;
+      const posSig = `${student.nis}|${selectedFinanceMonth}|${student.category}|${student.customMonthlyFee || 0}|${student.jenjang}|${student.pondokKelas || ''}|${kantinBalSig}|${varSig}|${relevantPaySig}`;
 
       if (!forceReset && posDraftState.nis === student.nis && posDraftState.month === selectedFinanceMonth && box.dataset.posSig === posSig) {
         return;
@@ -7504,8 +8322,12 @@
         const checked = useDraft ? Boolean(draft.checked) : (autoCheckIfUnpaid && !isPaidFull && rem > 0);
         const displayVal = useDraft ? Number(draft.amount || 0) : (isPaidFull ? 0 : defVal);
         const halfVal = Math.round((rem > 0 ? rem : defVal) / 2);
+        const isJajanItem = isUangJajanFeeItem(v);
+        const kantinBalBadge = isJajanItem
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">💳 Auto Saldo Kantin (Sisa ${formatRupiah(getKantinWallet(student.nis).balance)})</span>`
+          : '';
         const statusChip = v.isOptional
-          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Opsional</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Opsional</span>${kantinBalBadge}`
           : eff === 0
             ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">Bebas</span>`
             : isPaidFull
@@ -7866,6 +8688,7 @@
       const createdIds = [];
       const itemsSummary = itemsToSave.map(i => `${i.varLabel}${i.month ? ' (' + i.month + ')' : ''}: ${formatRupiah(i.amount)}`);
 
+      let kantinAutoCredited = 0;
       itemsToSave.forEach((item, idx) => {
         const payId = `pay-${Date.now()}-${idx}`;
         createdIds.push(payId);
@@ -7875,6 +8698,11 @@
           amount: Number(item.amount || 0), date: todayStr, note: finalNote,
           method, cashReceived: idx === 0 ? cashReceived : 0, changeAmount: idx === 0 ? changeAmount : 0
         });
+        if (isUangJajanFeeItem(item)) {
+          if (creditKantinWalletFromSpp(student, payId, item)) {
+            kantinAutoCredited += Number(item.amount || 0);
+          }
+        }
       });
 
       const updatedMonthSum = getStudentMonthSummary(student, selectedFinanceMonth);
@@ -7902,7 +8730,8 @@
       if (chkBox) chkBox.dataset.posSig = '';
       document.getElementById('pos-note-input').value = '';
       document.getElementById('pos-cash-received').value = '';
-      persistNode('payments');
+      if (kantinAutoCredited > 0) persistNodes(['payments', 'kantinWallets', 'kantinTransactions']);
+      else persistNode('payments');
       renderAll();
 
       const lastBar = document.getElementById('pos-last-tx-bar');
@@ -7924,9 +8753,10 @@
         }
       }
 
+      const kantinToastSuffix = kantinAutoCredited > 0 ? ` (+ Auto Saldo Kantin ${formatRupiah(kantinAutoCredited)})` : '';
       showToast(isPartialResult
-        ? `Cicilan ${student.name} (${formatRupiah(batchTotal)}) tersimpan. Sisa ${selectedFinanceMonth}: ${formatRupiah(updatedMonthSum.remaining)}.`
-        : `Pembayaran ${student.name} (${formatRupiah(batchTotal)}) tersimpan.`);
+        ? `Cicilan ${student.name} (${formatRupiah(batchTotal)}) tersimpan. Sisa ${selectedFinanceMonth}: ${formatRupiah(updatedMonthSum.remaining)}.${kantinToastSuffix}`
+        : `Pembayaran ${student.name} (${formatRupiah(batchTotal)}) tersimpan.${kantinToastSuffix}`);
       if (andPrint) openBatchPaymentReceipt(nis, createdIds, { method, cashReceived, changeAmount, month: selectedFinanceMonth });
     }
 
@@ -8064,11 +8894,13 @@
 
     function deletePayment(id) {
       if (!confirm('Hapus transaksi pembayaran ini?')) return;
+      const reversedKantin = reverseKantinWalletFromDeletedPayment(id);
       appState.payments = appState.payments.filter(p => p.id !== id);
       posDraftState = { nis: '', month: '', items: {} };
-      persistNode('payments');
+      if (reversedKantin) persistNodes(['payments', 'kantinWallets', 'kantinTransactions']);
+      else persistNode('payments');
       renderAll();
-      showToast('Transaksi pembayaran dihapus.');
+      showToast(reversedKantin ? 'Transaksi dihapus & saldo kantin otomatis disesuaikan.' : 'Transaksi pembayaran dihapus.');
     }
 
     // =========================================================================
@@ -8832,6 +9664,111 @@
       showToast('Konfirmasi pembayaran QRIS ditolak.');
     }
 
+    function doesScheduleMatchStudent(sched, st) {
+      if (!sched || !st) return false;
+      const target = String(sched.kelas || '').toLowerCase().trim();
+      if (!target) return false;
+      const jenjang = String(st.jenjang || '').toLowerCase().trim();
+      const kelas = String(st.kelas || '').toLowerCase().trim();
+      const pondok = String(st.pondokKelas || '').toLowerCase().trim();
+      const isNonMukim = pondok.includes('non-mukim');
+
+      if (sched.category === 'pondok') {
+        if (isNonMukim) return false;
+        if (target === 'semua' || target === 'semua pondok' || target === 'semua santri') return true;
+        return pondok === target || pondok.startsWith(target + ' ') || target.startsWith(pondok + ' ');
+      }
+      if (target === 'semua' || target === 'semua kelas' || target === 'semua sekolah') return true;
+      const exactMatch = (v) => v && (v === target || v.startsWith(target + ' ') || target.startsWith(v + ' '));
+      return exactMatch(jenjang) || exactMatch(kelas);
+    }
+
+    function renderWaliSchedule() {
+      const st = appState.students.find(s => s.nis === loggedWaliNis);
+      if (!st) return;
+      const teachers = appState.teachers || [];
+      const allScheds = Array.isArray(appState.settings.teacherLessonSchedule) ? appState.settings.teacherLessonSchedule : [];
+      const matched = allScheds
+        .filter(item => doesScheduleMatchStudent(item, st))
+        .sort((a, b) => (SCHEDULE_DAYS.indexOf(a.day) - SCHEDULE_DAYS.indexOf(b.day)) || String(a.startTime || '').localeCompare(String(b.startTime || '')));
+
+      const todayDay = getTodayIndonesianDayName();
+      const todayItems = matched.filter(s => s.day === todayDay);
+
+      const dayPill = document.getElementById('wali-today-sched-day');
+      if (dayPill) dayPill.textContent = `Hari Ini • ${todayDay}`;
+      const strip = document.getElementById('wali-today-schedule-strip');
+      if (strip) {
+        if (!todayItems.length) {
+          strip.innerHTML = `<div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-500">Belum ada jadwal kelas tercatat untuk hari <strong>${escapeHtml(todayDay)}</strong> (${escapeHtml(st.jenjang)} / ${escapeHtml(st.pondokKelas || '-')}).</div>`;
+        } else {
+          strip.innerHTML = todayItems.map(item => {
+            const tr = teachers.find(t => String(t.code).toUpperCase() === String(item.teacherCode).toUpperCase());
+            const isPondok = item.category === 'pondok';
+            return `
+              <div class="p-3 rounded-xl border ${isPondok ? 'bg-amber-50/70 border-amber-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono font-extrabold text-[11px] ${isPondok ? 'text-amber-900' : 'text-emerald-900'}">${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${isPondok ? 'bg-amber-200/80 text-amber-950' : 'bg-emerald-200/70 text-emerald-950'}">${isPondok ? '🕌 Pondok' : '🏫 Sekolah'}</span>
+                  </div>
+                  <p class="font-extrabold text-slate-900 truncate mt-0.5">${escapeHtml(item.mapel)}</p>
+                  <p class="text-[11px] text-slate-600 truncate">${escapeHtml(tr ? tr.name : item.teacherCode)}</p>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      const subEl = document.getElementById('wali-schedule-subtitle');
+      if (subEl) subEl.textContent = `Kelas Formal: ${st.jenjang || '-'} • Kelas Pondok: ${st.pondokKelas || '-'} (${matched.length} sesi/pekan)`;
+
+      const grid = document.getElementById('wali-schedule-grid');
+      if (!grid) return;
+      const filterVal = document.getElementById('wali-sched-filter')?.value || 'all';
+      const filtered = matched.filter(item => {
+        if (filterVal === 'today') return item.day === todayDay;
+        if (filterVal === 'mapel') return item.category !== 'pondok';
+        if (filterVal === 'pondok') return item.category === 'pondok';
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="md:col-span-2 p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-slate-500">Belum ada jadwal kelas yang dipublikasikan untuk filter ini.</div>`;
+        return;
+      }
+
+      const daysToShow = SCHEDULE_DAYS.filter(d => filtered.some(it => it.day === d));
+      grid.innerHTML = daysToShow.map(day => {
+        const dayList = filtered.filter(it => it.day === day);
+        const isToday = day === todayDay;
+        return `
+          <div class="rounded-2xl border ${isToday ? 'border-emerald-400 bg-emerald-50/40 ring-1 ring-emerald-200' : 'border-slate-200 bg-white'} overflow-hidden">
+            <div class="px-3.5 py-2 ${isToday ? 'bg-emerald-800 text-white' : 'bg-slate-50 text-slate-800 border-b border-slate-200'} flex items-center justify-between">
+              <span class="font-extrabold text-xs">${escapeHtml(day)}</span>
+              ${isToday ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[10px] font-extrabold">HARI INI</span>` : `<span class="text-[10.5px] opacity-70 font-bold">${dayList.length} sesi</span>`}
+            </div>
+            <div class="divide-y divide-slate-100 p-2.5 space-y-1.5">
+              ${dayList.map(item => {
+                const tr = teachers.find(t => String(t.code).toUpperCase() === String(item.teacherCode).toUpperCase());
+                const isPondok = item.category === 'pondok';
+                return `
+                  <div class="pt-1.5 first:pt-0 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-slate-900 leading-snug">${escapeHtml(item.mapel)}</p>
+                      <p class="text-[11px] text-slate-500 truncate">${escapeHtml(tr ? tr.name : item.teacherCode)} • ${escapeHtml(item.kelas)}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="block font-mono font-extrabold text-[11px] text-emerald-900">${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</span>
+                      <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${isPondok ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-emerald-900'}">${isPondok ? 'Pondok' : 'Sekolah'}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
     function renderWaliDashboard() {
       const st = appState.students.find(s => s.nis === loggedWaliNis);
       if (!st) return;
@@ -8912,6 +9849,52 @@
       document.getElementById('wali-fin-total').textContent = formatRupiah(summary.totalBilled);
       document.getElementById('wali-fin-paid').textContent = formatRupiah(summary.totalPaidWajib);
       document.getElementById('wali-fin-unpaid').textContent = formatRupiah(summary.totalRemaining);
+
+      // Kartu & Riwayat E-Wallet Kantin Santri (Real-time)
+      const kWallet = getKantinWallet(st.nis);
+      const kSpentToday = getKantinSpentToday(st.nis);
+      const kLimit = getKantinEffectiveLimit(st.nis);
+      const kBalEl = document.getElementById('wali-kantin-balance');
+      const kLimEl = document.getElementById('wali-kantin-limit');
+      const kPillEl = document.getElementById('wali-kantin-balance-pill');
+      const kListEl = document.getElementById('wali-kantin-tx-list');
+      if (kBalEl) {
+        kBalEl.textContent = formatRupiah(kWallet.balance);
+        kBalEl.className = `text-xl font-extrabold sip-kpi-value leading-tight mt-0.5 ${kWallet.balance < 10000 ? 'text-rose-700' : 'text-emerald-900'}`;
+      }
+      if (kLimEl) {
+        kLimEl.textContent = kLimit > 0
+          ? `Jajan hari ini: ${formatRupiah(kSpentToday)} / Limit ${formatRupiah(kLimit)}`
+          : `Jajan hari ini: ${formatRupiah(kSpentToday)} (Tanpa batas harian)`;
+      }
+      if (kPillEl) kPillEl.textContent = `Saldo: ${formatRupiah(kWallet.balance)}`;
+      if (kListEl) {
+        const kTxs = (appState.kantinTransactions || []).filter(t => String(t.nis) === String(st.nis));
+        kListEl.innerHTML = kTxs.length
+          ? kTxs.slice(0, 20).map(t => {
+              const isTop = t.type === 'topup';
+              const badge = t.method === 'spp_auto'
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">AUTO SPP</span>`
+                : isTop
+                  ? `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold text-[10px]">TOP-UP</span>`
+                  : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold text-[10px]">JAJAN</span>`;
+              const itemsText = (t.items || []).map(i => `${i.name}${i.qty > 1 ? ' x' + i.qty : ''}`).join(', ');
+              return `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">${badge} <span class="text-slate-500 text-[11px]">${escapeHtml(t.dateISO || '')} ${escapeHtml(t.timeStr || '')}</span></div>
+                    <p class="font-bold text-slate-800 mt-0.5">${escapeHtml(itemsText || '-')}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="font-extrabold ${isTop ? 'text-emerald-700' : 'text-rose-700'}">${isTop ? '+' : '-'}${formatRupiah(t.total)}</p>
+                    <p class="text-[10.5px] text-slate-400">Sisa: ${formatRupiah(t.balanceAfter)}</p>
+                  </div>
+                </div>`;
+            }).join('')
+          : `<p class="text-slate-400 py-4 text-center">Belum ada transaksi jajan atau top-up kantin.</p>`;
+      }
+
+      renderWaliSchedule();
 
       // Interactive 12-Month SPP Grid (Shows ✓ Lunas, ⏳ Dicek Bendahara, or clickable Bayar)
       document.getElementById('wali-month-grid').innerHTML = ACADEMIC_MONTHS.map(m => {
@@ -9697,6 +10680,786 @@
       else if (item.actionType === 'admin-arrears') { switchAdminTab('keuangan'); switchFinanceSubTab('tunggakan'); }
       else if (item.actionType === 'admin-permit') switchAdminTab('perizinan');
       else if (item.actionType === 'admin-ppdb') switchAdminTab('ppdb');
+    }
+
+    // =========================================================================
+    // KANTIN POS & E-WALLET SANTRI (1 APLIKASI TERPADU SIPONTREN)
+    // =========================================================================
+    function openKantinPortal() {
+      isKantinViewOpen = true;
+      if (isAdminLoggedIn) {
+        kantinRole = 'admin';
+      }
+      updateViewLayout();
+      if (!kantinRole) setTimeout(() => document.getElementById('knt-login-pin-input')?.focus(), 100);
+    }
+
+    function closeKantinPortal() {
+      kntStopScanner();
+      if (isLockedToKantinLink && !isAdminLoggedIn) return;
+      isKantinViewOpen = false;
+      updateViewLayout();
+    }
+
+    function handleKantinLogin(e) {
+      e.preventDefault();
+      const pin = (document.getElementById('knt-login-pin-input')?.value || '').trim();
+      const ks = appState.kantinSettings || {};
+      if (pin === String(ks.adminPin || '123456')) {
+        kantinRole = 'admin';
+      } else if (pin === String(ks.kasirPin || '1111')) {
+        kantinRole = 'kasir';
+      } else {
+        showToast('PIN Kantin tidak sesuai!', 'error');
+        return;
+      }
+      sessionStorage.setItem(KANTIN_AUTH_SESSION_KEY, kantinRole);
+      document.getElementById('knt-login-pin-input').value = '';
+      updateKantinAuthView();
+      renderKantinAll();
+      showToast(`Selamat bertugas (${kantinRole === 'admin' ? 'Admin Kantin' : 'Kasir Penjaga'})`);
+    }
+
+    function logoutKantin() {
+      kntStopScanner();
+      kantinRole = '';
+      sessionStorage.removeItem(KANTIN_AUTH_SESSION_KEY);
+      if (isAdminLoggedIn || !isLockedToKantinLink) {
+        isKantinViewOpen = false;
+        updateViewLayout();
+      } else {
+        updateKantinAuthView();
+      }
+    }
+
+    function updateKantinAuthView() {
+      const effectiveRole = isAdminLoggedIn ? 'admin' : kantinRole;
+      const logged = Boolean(effectiveRole);
+      document.getElementById('knt-login-card')?.classList.toggle('hidden', logged);
+      document.getElementById('knt-app-workspace')?.classList.toggle('hidden', !logged);
+      document.getElementById('knt-back-from-login-wrap')?.classList.toggle('hidden', isLockedToKantinLink && !isAdminLoggedIn);
+      document.getElementById('btn-knt-back-dashboard')?.classList.toggle('hidden', !isAdminLoggedIn);
+      document.getElementById('btn-knt-logout')?.classList.toggle('hidden', isAdminLoggedIn);
+      const badge = document.getElementById('knt-role-badge');
+      if (badge) {
+        badge.textContent = isAdminLoggedIn
+          ? (adminRole === 'bendahara' ? '💼 Bendahara • Akses Kantin' : '👑 Pengasuh • Akses Kantin')
+          : (effectiveRole === 'admin' ? '👑 Admin Kantin' : '🛒 Kasir Penjaga');
+      }
+      document.querySelectorAll('.knt-nav-tab').forEach(btn => {
+        const t = btn.getAttribute('data-knt-tab');
+        if (effectiveRole === 'kasir' && t === 'pengaturan') btn.classList.add('hidden');
+        else btn.classList.remove('hidden');
+      });
+    }
+
+    function switchKantinTab(tab) {
+      document.querySelectorAll('.knt-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`knt-panel-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.knt-nav-tab').forEach(btn => {
+        const active = btn.getAttribute('data-knt-tab') === tab;
+        btn.className = active
+          ? 'knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 bg-emerald-800 text-white shadow-xs cursor-pointer'
+          : 'knt-nav-tab px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 cursor-pointer';
+      });
+      if (tab === 'laporan') renderKantinLaporan();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function kntSetWallet(nis, patch) {
+      const key = String(nis || '');
+      if (!key) return;
+      if (!appState.kantinWallets || typeof appState.kantinWallets !== 'object') appState.kantinWallets = {};
+      const cur = getKantinWallet(key);
+      appState.kantinWallets[key] = {
+        balance: Math.max(0, Number(patch.balance !== undefined ? patch.balance : cur.balance)),
+        limit: Math.max(0, Number(patch.limit !== undefined ? patch.limit : cur.limit)),
+        updatedAt: Date.now()
+      };
+    }
+
+    function kntGetSantriList() {
+      return (appState.students || []).map(st => {
+        const w = getKantinWallet(st.nis);
+        return { ...st, balance: w.balance, limit: w.limit };
+      });
+    }
+
+    function kntExtractNisFromQr(rawText) {
+      const txt = String(rawText || '').trim();
+      if (!txt) return '';
+      try {
+        if (/^https?:\/\//i.test(txt)) {
+          const u = new URL(txt);
+          const nisParam = u.searchParams.get('nis');
+          if (nisParam) return nisParam.trim();
+        }
+      } catch (e) {}
+      return txt;
+    }
+
+    function kntFindSantriByInput(val) {
+      const q = kntExtractNisFromQr(val).toLowerCase();
+      if (!q) return null;
+      const list = kntGetSantriList();
+      return list.find(s => s.nis.toLowerCase() === q) || list.find(s => s.name.toLowerCase() === q);
+    }
+
+    function renderKantinAll() {
+      const ks = appState.kantinSettings || {};
+      const hdr = document.getElementById('knt-hdr-name');
+      if (hdr) hdr.textContent = ks.kantinName || `Kantin ${appState.settings.pesantrenName}`;
+      const cnt = document.getElementById('knt-tab-santri-count');
+      if (cnt) cnt.textContent = String((appState.students || []).length);
+
+      const dl = document.getElementById('datalist-knt-santri');
+      if (dl) {
+        dl.innerHTML = (appState.students || []).map(s => `<option value="${escapeHtml(s.nis)}">${escapeHtml(s.name)} (${escapeHtml(s.jenjang || s.kelas || '-')})</option>`).join('');
+      }
+
+      const repDate = document.getElementById('knt-rep-date');
+      if (repDate && !repDate.dataset.initialized) {
+        repDate.value = getLocalTodayIso();
+        repDate.dataset.initialized = '1';
+      }
+
+      const cfgName = document.getElementById('knt-cfg-name');
+      if (cfgName && !document.activeElement?.closest('#knt-panel-pengaturan')) {
+        cfgName.value = ks.kantinName || `Kantin ${appState.settings.pesantrenName}`;
+        document.getElementById('knt-cfg-limit').value = Number(ks.dailyLimit || 0);
+        document.getElementById('knt-cfg-req-pin').value = ks.requirePin ? 'yes' : 'no';
+        document.getElementById('knt-cfg-admin-pin').value = ks.adminPin || '123456';
+        document.getElementById('knt-cfg-kasir-pin').value = ks.kasirPin || '1111';
+      }
+
+      document.getElementById('knt-pin-wrap')?.classList.toggle('hidden', !ks.requirePin);
+      renderKantinProductsGrid();
+      renderKantinCart();
+      kntOnSantriInput();
+      renderKantinSantriTable();
+      renderKantinProductsTable();
+      renderKantinLaporan();
+    }
+
+    function renderKantinProductsGrid() {
+      const grid = document.getElementById('knt-product-grid');
+      if (!grid) return;
+      const cat = document.getElementById('knt-cat-filter')?.value || 'all';
+      const q = (document.getElementById('knt-search-product')?.value || '').toLowerCase().trim();
+      const list = (appState.kantinProducts || []).filter(p => (cat === 'all' || p.cat === cat) && (!q || String(p.name || '').toLowerCase().includes(q)));
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">Barang tidak ditemukan.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const out = Number(p.stock) <= 0;
+        return `
+          <button type="button" onclick="kntAddProductToCart('${escapeHtml(p.id)}')" ${out ? 'disabled' : ''}
+            class="p-3 rounded-2xl border text-left transition cursor-pointer ${out ? 'bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold">${escapeHtml(p.cat)}</span>
+              <span class="text-[10px] font-extrabold ${Number(p.stock) <= 5 ? 'text-rose-600' : 'text-emerald-700'}">Stok: ${Number(p.stock || 0)}</span>
+            </div>
+            <p class="font-extrabold text-slate-900 text-xs mt-1.5 leading-snug line-clamp-2">${escapeHtml(p.name)}</p>
+            <p class="font-extrabold text-emerald-800 text-sm mt-1">${formatRupiah(p.price)}</p>
+          </button>`;
+      }).join('');
+    }
+
+    function kntAddProductToCart(id) {
+      const p = (appState.kantinProducts || []).find(x => x.id === id);
+      if (!p) return;
+      const existing = kntCart.find(c => c.id === id);
+      const nextQty = (existing ? existing.qty : 0) + 1;
+      if (nextQty > Number(p.stock)) { showToast(`Stok ${p.name} hanya tersisa ${p.stock}!`, 'warning'); return; }
+      if (existing) existing.qty++;
+      else kntCart.push({ id: p.id, name: p.name, price: Number(p.price), cost: Number(p.cost || 0), qty: 1, isCatalog: true });
+      renderKantinCart();
+    }
+
+    function kntAddQuickCustomItem(e) {
+      e.preventDefault();
+      const name = (document.getElementById('knt-quick-name')?.value || '').trim() || 'Jajanan Bebas';
+      const price = Number(document.getElementById('knt-quick-price')?.value || 0);
+      if (price <= 0) return;
+      kntCart.push({ id: 'custom-' + Date.now(), name, price, cost: 0, qty: 1, isCatalog: false });
+      document.getElementById('knt-quick-name').value = '';
+      document.getElementById('knt-quick-price').value = '';
+      renderKantinCart();
+    }
+
+    function kntChangeCartQty(idx, delta) {
+      const item = kntCart[idx];
+      if (!item) return;
+      if (delta > 0 && item.isCatalog) {
+        const p = (appState.kantinProducts || []).find(x => x.id === item.id);
+        if (p && item.qty + delta > Number(p.stock)) { showToast(`Stok ${p.name} tidak mencukupi.`, 'warning'); return; }
+      }
+      item.qty += delta;
+      if (item.qty <= 0) kntCart.splice(idx, 1);
+      renderKantinCart();
+    }
+
+    function kntClearCart() { kntCart = []; renderKantinCart(); }
+    function kntGetCartTotal() { return kntCart.reduce((s, i) => s + (i.price * i.qty), 0); }
+
+    function renderKantinCart() {
+      const list = document.getElementById('knt-cart-list');
+      const totEl = document.getElementById('knt-total-display');
+      if (!list || !totEl) return;
+      totEl.textContent = formatRupiah(kntGetCartTotal());
+      kntUpdateCashChange();
+      if (!kntCart.length) {
+        list.innerHTML = `<p class="py-6 text-center text-slate-400">Belum ada barang di keranjang.</p>`;
+        return;
+      }
+      list.innerHTML = kntCart.map((item, idx) => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-900 truncate">${escapeHtml(item.name)}</p>
+            <p class="text-[11px] text-slate-500">${formatRupiah(item.price)} × ${item.qty}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="kntChangeCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold cursor-pointer">-</button>
+            <span class="w-5 text-center font-extrabold">${item.qty}</span>
+            <button type="button" onclick="kntChangeCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold cursor-pointer">+</button>
+            <span class="w-20 text-right font-extrabold text-emerald-800">${formatRupiah(item.price * item.qty)}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function kntSetPayMethod(m) {
+      kntPayMethod = m;
+      const bSaldo = document.getElementById('knt-btn-pay-saldo');
+      const bTunai = document.getElementById('knt-btn-pay-tunai');
+      const activeCls = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-extrabold cursor-pointer';
+      const inactiveCls = 'py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold cursor-pointer';
+      if (bSaldo) bSaldo.className = m === 'saldo' ? activeCls : inactiveCls;
+      if (bTunai) bTunai.className = m === 'tunai' ? activeCls : inactiveCls;
+      document.getElementById('knt-box-pay-saldo')?.classList.toggle('hidden', m !== 'saldo');
+      document.getElementById('knt-box-pay-tunai')?.classList.toggle('hidden', m !== 'tunai');
+    }
+
+    function kntOnSantriInput() {
+      const val = document.getElementById('knt-scan-nis')?.value || '';
+      const st = kntFindSantriByInput(val);
+      const card = document.getElementById('knt-selected-santri-card');
+      if (!st) { card?.classList.add('hidden'); return; }
+      card?.classList.remove('hidden');
+      const spent = getKantinSpentToday(st.nis);
+      const lim = getKantinEffectiveLimit(st.nis);
+      document.getElementById('knt-st-name').textContent = st.name;
+      document.getElementById('knt-st-meta').textContent = `NIS: ${st.nis} • ${st.jenjang || st.kelas || '-'}`;
+      const balEl = document.getElementById('knt-st-balance');
+      balEl.textContent = formatRupiah(st.balance);
+      balEl.className = `px-2.5 py-1 rounded-lg font-extrabold text-xs shrink-0 ${st.balance < 10000 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-900'}`;
+      document.getElementById('knt-st-limit-info').textContent = lim > 0 ? `${formatRupiah(spent)} / ${formatRupiah(lim)}` : `${formatRupiah(spent)} (Tanpa Limit)`;
+      const img = document.getElementById('knt-st-photo');
+      const fb = document.getElementById('knt-st-photo-fallback');
+      if (st.photoData) { img.src = st.photoData; img.classList.remove('hidden'); fb.classList.add('hidden'); }
+      else { img.removeAttribute('src'); img.classList.add('hidden'); fb.classList.remove('hidden'); }
+    }
+
+    function kntUpdateCashChange() {
+      const total = kntGetCartTotal();
+      const rec = Number(document.getElementById('knt-cash-received')?.value || 0);
+      const el = document.getElementById('knt-cash-change');
+      if (!el) return;
+      if (!rec) { el.textContent = 'Rp 0'; return; }
+      const diff = rec - total;
+      el.textContent = diff >= 0 ? formatRupiah(diff) : `Kurang ${formatRupiah(Math.abs(diff))}`;
+    }
+
+    function kntProcessCheckout() {
+      if (!kntCart.length) { showToast('Keranjang belanja masih kosong!', 'warning'); return; }
+      const total = kntGetCartTotal();
+      const totalCost = kntCart.reduce((s, i) => s + (Number(i.cost || 0) * i.qty), 0);
+      const dirtyNodes = ['kantinTransactions', 'kantinProducts'];
+      let tx = null;
+
+      if (kntPayMethod === 'saldo') {
+        const st = kntFindSantriByInput(document.getElementById('knt-scan-nis')?.value || '');
+        if (!st) { playBeep(false); showToast('Pilih atau scan kartu QR santri terlebih dahulu!', 'error'); return; }
+        if (appState.kantinSettings?.requirePin) {
+          const enteredPin = (document.getElementById('knt-santri-pin')?.value || '').trim();
+          if (enteredPin !== String(st.pin || '')) { playBeep(false); showToast('PIN santri tidak sesuai!', 'error'); return; }
+        }
+        if (Number(st.balance) < total) { playBeep(false); showToast(`Saldo ${st.name} tidak cukup! Sisa: ${formatRupiah(st.balance)}`, 'error'); return; }
+        const lim = getKantinEffectiveLimit(st.nis);
+        const spent = getKantinSpentToday(st.nis);
+        if (lim > 0 && (spent + total) > lim) { playBeep(false); showToast(`Melebihi limit jajan harian ${st.name} (${formatRupiah(lim)}/hari)!`, 'error'); return; }
+
+        const newBalance = Number(st.balance) - total;
+        kntSetWallet(st.nis, { balance: newBalance });
+        dirtyNodes.push('kantinWallets');
+        tx = {
+          id: 'ktx-' + Date.now(), type: 'sale', method: 'saldo',
+          nis: st.nis, buyerName: st.name,
+          items: JSON.parse(JSON.stringify(kntCart)),
+          total, totalCost, balanceAfter: newBalance,
+          dateISO: getLocalTodayIso(), timeStr: new Date().toTimeString().slice(0, 5)
+        };
+        document.getElementById('knt-santri-pin').value = '';
+      } else {
+        const buyer = (document.getElementById('knt-cash-buyer')?.value || '').trim() || 'Pembeli Tunai';
+        const rec = Number(document.getElementById('knt-cash-received')?.value || 0);
+        if (rec > 0 && rec < total) { showToast('Uang diterima kurang dari total belanja!', 'error'); return; }
+        tx = {
+          id: 'ktx-' + Date.now(), type: 'sale', method: 'tunai',
+          nis: '', buyerName: buyer,
+          items: JSON.parse(JSON.stringify(kntCart)),
+          total, totalCost, cashReceived: rec || total,
+          dateISO: getLocalTodayIso(), timeStr: new Date().toTimeString().slice(0, 5)
+        };
+        document.getElementById('knt-cash-buyer').value = '';
+        document.getElementById('knt-cash-received').value = '';
+      }
+
+      kntCart.forEach(item => {
+        if (item.isCatalog) {
+          const p = (appState.kantinProducts || []).find(x => x.id === item.id);
+          if (p) p.stock = Math.max(0, Number(p.stock) - item.qty);
+        }
+      });
+
+      if (!Array.isArray(appState.kantinTransactions)) appState.kantinTransactions = [];
+      appState.kantinTransactions.unshift(tx);
+      kntCart = [];
+      playBeep(true);
+      persistNodes(dirtyNodes);
+      renderAll();
+      showToast(`Transaksi kantin ${formatRupiah(total)} berhasil disimpan!`);
+      kntOpenStrukModal(tx);
+    }
+
+    function kntOpenStrukModal(tx) {
+      kntLastStrukTx = tx;
+      const itemsHtml = (tx.items || []).map(i => `<div class="flex justify-between gap-2"><span>${escapeHtml(i.name)} x${i.qty}</span><span class="shrink-0">${formatRupiah(i.price * i.qty)}</span></div>`).join('');
+      const kName = appState.kantinSettings?.kantinName || `Kantin ${appState.settings.pesantrenName}`;
+      document.getElementById('knt-struk-body').innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2">
+          <p class="font-extrabold text-xs uppercase">${escapeHtml(kName)}</p>
+          <p>${escapeHtml(tx.dateISO)} ${escapeHtml(tx.timeStr || '')}</p>
+        </div>
+        <div class="space-y-1 border-b border-dashed border-slate-400 pb-2">
+          <div>Pembeli: <strong>${escapeHtml(tx.buyerName)}</strong></div>
+          <div>Metode: <strong>${tx.method === 'saldo' ? 'POTONG SALDO SANTRI' : 'TUNAI'}</strong></div>
+        </div>
+        <div class="space-y-1 border-b border-dashed border-slate-400 pb-2">${itemsHtml}</div>
+        <div class="flex justify-between font-extrabold text-xs"><span>TOTAL</span><span>${formatRupiah(tx.total)}</span></div>
+        ${tx.method === 'saldo' ? `<div class="flex justify-between"><span>Sisa Saldo</span><strong>${formatRupiah(tx.balanceAfter)}</strong></div>` : ''}
+        <p class="text-center text-[10px] pt-2 text-slate-500">Jazakumullah khairan katsiran</p>`;
+      document.getElementById('knt-btn-struk-wa')?.classList.toggle('hidden', !tx.nis);
+      openModal('modal-knt-struk');
+    }
+
+    function kntPrintStruk() {
+      const box = document.getElementById('knt-struk-body');
+      if (!box) return;
+      try {
+        const w = window.open('', '_blank', 'width=360,height=600');
+        if (w) {
+          w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/><title>Struk Kantin</title><style>@page{size:80mm auto;margin:4mm;}body{font-family:ui-monospace,monospace;font-size:11px;color:#0f172a;margin:0;padding:8px;}.flex{display:flex;}.justify-between{justify-content:space-between;}.text-center{text-align:center;}.font-extrabold,strong{font-weight:800;}.border-b{border-bottom:1px dashed #64748b;padding-bottom:6px;margin-bottom:6px;}</style></head><body>${box.innerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>`);
+          w.document.close();
+          return;
+        }
+      } catch (e) {}
+      window.print();
+    }
+
+    function kntSendLastStrukWa() {
+      if (!kntLastStrukTx || !kntLastStrukTx.nis) return;
+      const st = (appState.students || []).find(s => s.nis === kntLastStrukTx.nis);
+      const itemsLines = (kntLastStrukTx.items || []).map(i => `• ${i.name} x${i.qty} = ${formatRupiah(i.price * i.qty)}`);
+      const kName = appState.kantinSettings?.kantinName || `Kantin ${appState.settings.pesantrenName}`;
+      const msg = [
+        `Assalamu'alaikum Bapak/Ibu Wali dari *${kntLastStrukTx.buyerName}*,`,
+        `Info jajan kantin pada ${kntLastStrukTx.dateISO} pukul ${kntLastStrukTx.timeStr || ''}:`,
+        ...itemsLines,
+        `Total: *${formatRupiah(kntLastStrukTx.total)}*`,
+        `Sisa Saldo Kantin: *${formatRupiah(kntLastStrukTx.balanceAfter)}*`,
+        `— *${kName}*`
+      ].join('\n');
+      let phone = String(st?.waliWa || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      window.open(phone.length >= 9 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    async function kntToggleScanner() {
+      if (kntScanner) { await kntStopScanner(); return; }
+      const wrap = document.getElementById('knt-cam-wrap');
+      wrap?.classList.remove('hidden');
+      try {
+        if (!window.Html5Qrcode) throw new Error('Scanner belum siap');
+        kntScanner = new Html5Qrcode('qr-reader-kantin');
+        await kntScanner.start(
+          { facingMode: kntCamFacing },
+          { fps: 10, qrbox: { width: 210, height: 150 } },
+          (decodedText) => {
+            const nis = kntExtractNisFromQr(decodedText);
+            document.getElementById('knt-scan-nis').value = nis;
+            kntOnSantriInput();
+            playBeep(true);
+            kntStopScanner();
+            const found = kntFindSantriByInput(nis);
+            showToast(found ? `Santri terpilih: ${found.name} (Saldo ${formatRupiah(found.balance)})` : `Kode terbaca: ${nis}`, found ? 'success' : 'warning');
+          },
+          () => {}
+        );
+      } catch (e) {
+        wrap?.classList.add('hidden');
+        kntScanner = null;
+        showToast('Kamera tidak tersedia atau izin ditolak.', 'warning');
+      }
+    }
+
+    async function kntSwitchScannerCamera() {
+      kntCamFacing = kntCamFacing === 'environment' ? 'user' : 'environment';
+      if (kntScanner) { await kntStopScanner(); await kntToggleScanner(); }
+    }
+
+    async function kntStopScanner() {
+      if (kntScanner) { try { await kntScanner.stop(); kntScanner.clear(); } catch (e) {} }
+      kntScanner = null;
+      document.getElementById('knt-cam-wrap')?.classList.add('hidden');
+    }
+
+    function renderKantinSantriTable() {
+      const tbody = document.getElementById('knt-tbody-santri');
+      if (!tbody) return;
+      const q = (document.getElementById('knt-search-santri')?.value || '').toLowerCase().trim();
+      const balFilter = document.getElementById('knt-filter-balance')?.value || 'all';
+      const list = kntGetSantriList().filter(s => {
+        if (balFilter === 'low' && s.balance >= 10000) return false;
+        if (balFilter === 'has' && s.balance <= 0) return false;
+        if (!q) return true;
+        return s.nis.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || String(s.jenjang || '').toLowerCase().includes(q) || String(s.kelas || '').toLowerCase().includes(q);
+      });
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data santri yang cocok.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(st => {
+        const spent = getKantinSpentToday(st.nis);
+        const lim = getKantinEffectiveLimit(st.nis);
+        const low = Number(st.balance) < 10000;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono font-bold text-emerald-900">${escapeHtml(st.nis)}</td>
+            <td class="py-3 px-4"><div class="font-bold text-slate-900">${escapeHtml(st.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(st.jenjang || st.kelas || '-')}${st.pondokKelas ? ' • ' + escapeHtml(st.pondokKelas) : ''} • WA: ${escapeHtml(st.waliWa || '-')}</div></td>
+            <td class="py-3 px-4 text-right"><span class="px-2.5 py-1 rounded-lg font-extrabold ${low ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-900'}">${formatRupiah(st.balance)}</span></td>
+            <td class="py-3 px-4 text-right text-slate-700 font-semibold">${formatRupiah(spent)} / ${lim > 0 ? formatRupiah(lim) : 'Bebas'}</td>
+            <td class="py-3 px-4 font-mono font-bold text-amber-900">${escapeHtml(st.pin || '-')}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex flex-wrap justify-end gap-1.5">
+                <button type="button" onclick="kntOpenTopUpModal('${escapeHtml(st.nis)}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">+ Top-Up</button>
+                <button type="button" onclick="kntOpenHistoryModal('${escapeHtml(st.nis)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold cursor-pointer">Riwayat</button>
+                ${low ? `<button type="button" onclick="kntSendLowBalanceWa('${escapeHtml(st.nis)}')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 font-extrabold cursor-pointer">WA Saldo</button>` : ''}
+                <button type="button" onclick="kntOpenWalletModal('${escapeHtml(st.nis)}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">Limit</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function kntOpenTopUpModal(nis) {
+      const st = kntGetSantriList().find(s => s.nis === nis);
+      if (!st) return;
+      document.getElementById('knt-topup-nis').value = st.nis;
+      document.getElementById('knt-topup-name').textContent = `${st.name} (${st.nis})`;
+      document.getElementById('knt-topup-current').textContent = `Saldo saat ini: ${formatRupiah(st.balance)}`;
+      document.getElementById('knt-topup-amount').value = '';
+      document.getElementById('knt-topup-note').value = '';
+      openModal('modal-knt-topup');
+    }
+
+    function kntHandleTopUpSubmit(e) {
+      e.preventDefault();
+      const nis = document.getElementById('knt-topup-nis').value;
+      const amt = Math.max(0, Number(document.getElementById('knt-topup-amount').value || 0));
+      const note = document.getElementById('knt-topup-note').value.trim() || 'Top-Up Saldo Kantin';
+      const st = kntGetSantriList().find(s => s.nis === nis);
+      if (!st || amt <= 0) return;
+      const newBalance = Number(st.balance || 0) + amt;
+      kntSetWallet(st.nis, { balance: newBalance });
+      if (!Array.isArray(appState.kantinTransactions)) appState.kantinTransactions = [];
+      appState.kantinTransactions.unshift({
+        id: 'ktop-' + Date.now(), type: 'topup', method: 'topup',
+        nis: st.nis, buyerName: st.name,
+        items: [{ name: note, qty: 1, price: amt }],
+        total: amt, totalCost: 0, balanceAfter: newBalance,
+        dateISO: getLocalTodayIso(), timeStr: new Date().toTimeString().slice(0, 5)
+      });
+      persistNodes(['kantinWallets', 'kantinTransactions']);
+      closeModal('modal-knt-topup');
+      renderAll();
+      showToast(`Top-Up ${formatRupiah(amt)} untuk ${st.name} berhasil!`);
+    }
+
+    function kntOpenWalletModal(nis) {
+      const st = kntGetSantriList().find(s => s.nis === nis);
+      if (!st) return;
+      const isKntAdmin = isAdminLoggedIn || kantinRole === 'admin';
+      document.getElementById('knt-wlt-nis').value = st.nis;
+      document.getElementById('knt-wlt-name').textContent = st.name;
+      document.getElementById('knt-wlt-meta').textContent = `NIS: ${st.nis} • ${st.jenjang || st.kelas || '-'}`;
+      document.getElementById('knt-wlt-limit').value = st.limit || '';
+      document.getElementById('knt-wlt-balance').value = st.balance || 0;
+      document.getElementById('knt-wlt-bal-wrap')?.classList.toggle('hidden', !isKntAdmin);
+      openModal('modal-knt-wallet');
+    }
+
+    function kntHandleWalletSave(e) {
+      e.preventDefault();
+      const nis = document.getElementById('knt-wlt-nis').value;
+      const limit = Math.max(0, Number(document.getElementById('knt-wlt-limit').value || 0));
+      const patch = { limit };
+      if (isAdminLoggedIn || kantinRole === 'admin') patch.balance = Math.max(0, Number(document.getElementById('knt-wlt-balance').value || 0));
+      kntSetWallet(nis, patch);
+      persistNode('kantinWallets');
+      closeModal('modal-knt-wallet');
+      renderAll();
+      showToast('Pengaturan dompet santri disimpan.');
+    }
+
+    function kntOpenHistoryModal(nis) {
+      const st = kntGetSantriList().find(s => s.nis === nis);
+      if (!st) return;
+      document.getElementById('knt-hist-title').textContent = `Riwayat Jajan — ${st.name}`;
+      document.getElementById('knt-hist-sub').textContent = `NIS: ${st.nis} • Saldo Aktif: ${formatRupiah(st.balance)}`;
+      const txs = (appState.kantinTransactions || []).filter(t => String(t.nis) === String(nis));
+      const box = document.getElementById('knt-hist-list');
+      box.innerHTML = txs.length ? txs.slice(0, 40).map(t => {
+        const isTop = t.type === 'topup';
+        const itemsStr = (t.items || []).map(i => `${i.name}${i.qty > 1 ? ' x' + i.qty : ''}`).join(', ');
+        const badge = t.method === 'spp_auto' ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">AUTO SPP</span>`
+          : isTop ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-bold text-[10px]">TOP-UP</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 font-bold text-[10px]">JAJAN</span>`;
+        return `<div class="py-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5">${badge} <span class="text-slate-500">${escapeHtml(t.dateISO)} ${escapeHtml(t.timeStr || '')}</span></div><p class="font-bold text-slate-800 mt-0.5 truncate">${escapeHtml(itemsStr || '-')}</p></div><div class="text-right shrink-0"><p class="font-extrabold ${isTop ? 'text-emerald-700' : 'text-rose-700'}">${isTop ? '+' : '-'}${formatRupiah(t.total)}</p><p class="text-[10px] text-slate-400">Sisa: ${formatRupiah(t.balanceAfter)}</p></div></div>`;
+      }).join('') : `<p class="py-8 text-center text-slate-400">Belum ada riwayat jajan atau top-up untuk santri ini.</p>`;
+      openModal('modal-knt-history');
+    }
+
+    function kntSendLowBalanceWa(nis) {
+      const st = kntGetSantriList().find(s => s.nis === nis);
+      if (!st) return;
+      const kName = appState.kantinSettings?.kantinName || `Kantin ${appState.settings.pesantrenName}`;
+      const msg = `Assalamu'alaikum Bapak/Ibu Wali dari *${st.name}* (NIS: ${st.nis}). Diinformasikan bahwa saldo uang jajan kantin ananda saat ini tersisa *${formatRupiah(st.balance)}*. Apabila berkenan mengisi ulang saldo, silakan menghubungi bendahara/pengurus kantin. Jazakumullah khairan. — *${kName}*`;
+      let phone = String(st.waliWa || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      window.open(phone.length >= 9 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function renderKantinProductsTable() {
+      const tbody = document.getElementById('knt-tbody-products');
+      if (!tbody) return;
+      const list = appState.kantinProducts || [];
+      tbody.innerHTML = list.length ? list.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(p.name)}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${escapeHtml(p.cat)}</span>${p.vendor ? `<span class="ml-1 text-[11px] text-amber-800 font-semibold">Titipan: ${escapeHtml(p.vendor)}</span>` : ''}</td>
+          <td class="py-3 px-4 text-right text-slate-600">${formatRupiah(p.cost)}</td>
+          <td class="py-3 px-4 text-right font-extrabold text-emerald-800">${formatRupiah(p.price)}</td>
+          <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full font-extrabold ${Number(p.stock) <= 5 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-900'}">${Number(p.stock || 0)}</span></td>
+          <td class="py-3 px-4 text-right"><div class="inline-flex gap-1.5"><button type="button" onclick="kntQuickRestock('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold cursor-pointer">+10 Stok</button><button type="button" onclick="kntOpenProductModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">Edit</button><button type="button" onclick="kntDeleteProduct('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Hapus</button></div></td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada barang kantin.</td></tr>`;
+    }
+
+    function kntOpenProductModal(id = null) {
+      document.getElementById('knt-prd-id').value = id || '';
+      if (id) {
+        const p = (appState.kantinProducts || []).find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('knt-prd-modal-title').textContent = 'Edit Barang Kantin';
+        document.getElementById('knt-prd-name').value = p.name;
+        document.getElementById('knt-prd-cat').value = p.cat;
+        document.getElementById('knt-prd-stock').value = p.stock;
+        document.getElementById('knt-prd-cost').value = p.cost;
+        document.getElementById('knt-prd-price').value = p.price;
+        document.getElementById('knt-prd-vendor').value = p.vendor || '';
+      } else {
+        document.getElementById('knt-prd-modal-title').textContent = '+ Tambah Barang Kantin';
+        document.getElementById('knt-prd-name').value = '';
+        document.getElementById('knt-prd-cat').value = 'Makanan';
+        document.getElementById('knt-prd-stock').value = 20;
+        document.getElementById('knt-prd-cost').value = 0;
+        document.getElementById('knt-prd-price').value = '';
+        document.getElementById('knt-prd-vendor').value = '';
+      }
+      openModal('modal-knt-product');
+    }
+
+    function kntHandleProductSave(e) {
+      e.preventDefault();
+      const id = document.getElementById('knt-prd-id').value;
+      const payload = {
+        id: id || ('p-' + Date.now()),
+        name: document.getElementById('knt-prd-name').value.trim(),
+        cat: document.getElementById('knt-prd-cat').value,
+        stock: Math.max(0, Number(document.getElementById('knt-prd-stock').value || 0)),
+        cost: Math.max(0, Number(document.getElementById('knt-prd-cost').value || 0)),
+        price: Math.max(0, Number(document.getElementById('knt-prd-price').value || 0)),
+        vendor: document.getElementById('knt-prd-vendor').value.trim()
+      };
+      if (!Array.isArray(appState.kantinProducts)) appState.kantinProducts = [];
+      if (id) {
+        const idx = appState.kantinProducts.findIndex(x => x.id === id);
+        if (idx !== -1) appState.kantinProducts[idx] = payload;
+      } else appState.kantinProducts.push(payload);
+      persistNode('kantinProducts');
+      closeModal('modal-knt-product');
+      renderAll();
+      showToast('Barang kantin disimpan.');
+    }
+
+    function kntQuickRestock(id) {
+      const p = (appState.kantinProducts || []).find(x => x.id === id);
+      if (!p) return;
+      p.stock = Number(p.stock || 0) + 10;
+      persistNode('kantinProducts');
+      renderAll();
+      showToast(`Stok ${p.name} ditambah 10.`);
+    }
+
+    function kntDeleteProduct(id) {
+      if (!confirm('Hapus barang ini dari katalog kantin?')) return;
+      appState.kantinProducts = (appState.kantinProducts || []).filter(x => x.id !== id);
+      persistNode('kantinProducts');
+      renderAll();
+      showToast('Barang dihapus.');
+    }
+
+    function kntSetReportToday() { document.getElementById('knt-rep-date').value = getLocalTodayIso(); renderKantinLaporan(); }
+    function kntSetReportAllDates() { document.getElementById('knt-rep-date').value = ''; renderKantinLaporan(); }
+
+    function renderKantinLaporan() {
+      const tbody = document.getElementById('knt-tbody-tx');
+      if (!tbody) return;
+      const dateFilter = document.getElementById('knt-rep-date')?.value || '';
+      const txs = (appState.kantinTransactions || []).filter(t => !dateFilter || t.dateISO === dateFilter);
+      const sales = txs.filter(t => t.type === 'sale');
+      const omzet = sales.reduce((s, t) => s + Number(t.total || 0), 0);
+      const saldoOmzet = sales.filter(t => t.method === 'saldo').reduce((s, t) => s + Number(t.total || 0), 0);
+      const tunaiOmzet = sales.filter(t => t.method === 'tunai').reduce((s, t) => s + Number(t.total || 0), 0);
+      const totalCost = sales.reduce((s, t) => s + Number(t.totalCost || 0), 0);
+      const mengendap = Object.values(appState.kantinWallets || {}).reduce((s, w) => s + Number(w?.balance || 0), 0);
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('knt-kpi-omzet', formatRupiah(omzet));
+      setTxt('knt-kpi-saldo', formatRupiah(saldoOmzet));
+      setTxt('knt-kpi-tunai', formatRupiah(tunaiOmzet));
+      setTxt('knt-kpi-laba', formatRupiah(omzet - totalCost));
+      setTxt('knt-kpi-mengendap', formatRupiah(mengendap));
+
+      tbody.innerHTML = txs.length ? txs.map(t => {
+        const badge = t.method === 'spp_auto' ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold text-[10px]">AUTO TOP-UP SPP</span>`
+          : t.type === 'topup' ? `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold text-[10px]">TOP-UP SALDO</span>`
+          : t.method === 'saldo' ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">POTONG SALDO</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold text-[10px]">TUNAI</span>`;
+        const itemsText = (t.items || []).map(i => `${i.name}${i.qty > 1 ? ' (x' + i.qty + ')' : ''}`).join(', ');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(t.dateISO)} <strong>${escapeHtml(t.timeStr || '')}</strong></td>
+            <td class="py-2.5 px-4"><div>${badge}</div><div class="font-bold text-slate-900 mt-0.5">${escapeHtml(t.buyerName)} ${t.nis ? `<span class="font-mono text-slate-400">(${escapeHtml(t.nis)})</span>` : ''}</div></td>
+            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(itemsText)}</td>
+            <td class="py-2.5 px-4 text-right font-extrabold whitespace-nowrap ${t.type === 'topup' ? 'text-purple-800' : 'text-emerald-800'}">${formatRupiah(t.total)}</td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap">
+              ${t.type === 'sale' ? `<button type="button" onclick="kntOpenStrukById('${escapeHtml(t.id)}')" class="text-emerald-700 hover:underline font-bold mr-2 cursor-pointer">Struk</button>` : ''}
+              ${t.method === 'spp_auto' ? `<span class="text-[10.5px] text-slate-400" title="Hapus dari riwayat Kasir SPP untuk membatalkan">Dari SPP</span>` : `<button type="button" onclick="kntCancelTransaction('${escapeHtml(t.id)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Batalkan</button>`}
+            </td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada transaksi pada tanggal ini.</td></tr>`;
+    }
+
+    function kntOpenStrukById(id) {
+      const tx = (appState.kantinTransactions || []).find(t => t.id === id);
+      if (tx) kntOpenStrukModal(tx);
+    }
+
+    function kntCancelTransaction(id) {
+      const tx = (appState.kantinTransactions || []).find(t => t.id === id);
+      if (!tx || tx.method === 'spp_auto') return;
+      if (!confirm('Batalkan transaksi ini? Saldo santri dan stok barang akan dikembalikan otomatis.')) return;
+      if (tx.type === 'sale') {
+        if (tx.method === 'saldo' && tx.nis) kntSetWallet(tx.nis, { balance: getKantinWallet(tx.nis).balance + Number(tx.total || 0) });
+        (tx.items || []).forEach(item => {
+          if (item.isCatalog) {
+            const p = (appState.kantinProducts || []).find(x => x.id === item.id);
+            if (p) p.stock = Number(p.stock) + Number(item.qty);
+          }
+        });
+      } else if (tx.type === 'topup' && tx.nis) {
+        kntSetWallet(tx.nis, { balance: Math.max(0, getKantinWallet(tx.nis).balance - Number(tx.total || 0)) });
+      }
+      appState.kantinTransactions = (appState.kantinTransactions || []).filter(t => t.id !== id);
+      persistNodes(['kantinWallets', 'kantinProducts', 'kantinTransactions']);
+      renderAll();
+      showToast('Transaksi dibatalkan & saldo/stok dikembalikan.');
+    }
+
+    function kntExportTransactionsCsv() {
+      const rows = [['Tanggal', 'Jam', 'Jenis', 'Metode', 'NIS', 'Pembeli', 'Rincian', 'Total']];
+      (appState.kantinTransactions || []).forEach(t => {
+        const items = (t.items || []).map(i => `${i.name} x${i.qty}`).join('; ');
+        rows.push([`"${t.dateISO || ''}"`, `"${t.timeStr || ''}"`, `"${t.type || ''}"`, `"${t.method || ''}"`, `"${t.nis || ''}"`, `"${String(t.buyerName || '').replace(/"/g, '""')}"`, `"${items.replace(/"/g, '""')}"`, Number(t.total || 0)]);
+      });
+      downloadCsv(rows, `laporan-kantin-${getLocalTodayIso()}.csv`);
+    }
+
+    function kntSaveSettings(e) {
+      e.preventDefault();
+      appState.kantinSettings = {
+        kantinName: document.getElementById('knt-cfg-name').value.trim(),
+        dailyLimit: Math.max(0, Number(document.getElementById('knt-cfg-limit').value || 0)),
+        requirePin: document.getElementById('knt-cfg-req-pin').value === 'yes',
+        adminPin: document.getElementById('knt-cfg-admin-pin').value.trim() || '123456',
+        kasirPin: document.getElementById('knt-cfg-kasir-pin').value.trim() || '1111'
+      };
+      persistNode('kantinSettings', true);
+      renderAll();
+    }
+
+    function kntCopyPortalLink() {
+      const url = `${getPublicPortalBaseUrl()}?portal=kantin`;
+      navigator.clipboard?.writeText(url).then(() => showToast('Link khusus Kasir Kantin disalin!'));
+    }
+
+    function kntExportJsonBackup() {
+      const payload = { exportedAt: new Date().toISOString(), kantinSettings: appState.kantinSettings, kantinProducts: appState.kantinProducts, kantinWallets: appState.kantinWallets, kantinTransactions: appState.kantinTransactions };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `backup-kantin-${getLocalTodayIso()}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON kantin diunduh.');
+    }
+
+    function kntImportJsonBackup(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.kantinProducts || parsed.kantinWallets || parsed.kantinTransactions) {
+            appState = normalizeState({ ...appState, ...parsed });
+          } else if (parsed.products || parsed.santri || parsed.transactions) {
+            const migratedWallets = { ...(appState.kantinWallets || {}) };
+            (parsed.santri || []).forEach(s => { if (s && s.nis) migratedWallets[String(s.nis)] = { balance: Math.max(0, Number(s.balance || 0)), limit: Math.max(0, Number(s.limit || 0)), updatedAt: Date.now() }; });
+            appState = normalizeState({
+              ...appState,
+              kantinSettings: parsed.settings ? { ...appState.kantinSettings, ...parsed.settings } : appState.kantinSettings,
+              kantinProducts: Array.isArray(parsed.products) ? parsed.products : appState.kantinProducts,
+              kantinWallets: migratedWallets,
+              kantinTransactions: Array.isArray(parsed.transactions) ? parsed.transactions : appState.kantinTransactions
+            });
+          } else throw new Error('Format tidak dikenal');
+          persistNodes(['kantinSettings', 'kantinProducts', 'kantinWallets', 'kantinTransactions']);
+          renderAll();
+          showToast('Data backup kantin berhasil dipulihkan!');
+        } catch (err) { showToast('File JSON tidak valid!', 'error'); }
+        finally { e.target.value = ''; }
+      };
+      r.readAsText(f);
     }
 
     // =========================================================================
