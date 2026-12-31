@@ -1,9 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "id.sipontren.aljailanifirdaus",
-        "sha256_cert_fingerprints": ["77:11:93:27:B0:75:2A:67:EC:56:2A:82:9B:27:65:70:94:CA:ED:6A:46:DB:4F:7D:7A:AA:59:DE:8A:3B:66:B5"]
-      }
-    }]
-```[cite: 11]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.digitren.aljailanifirdaus",
+      "sha256_cert_fingerprints": [
+        "EB:D4:46:F4:50:FF:8D:EA:16:A5:48:31:94:90:BF:7D:D0:C5:CB:8D:56:9C:46:A7:E8:8F:F5:FF:93:22:B3:0A",
+        "77:11:93:27:B0:75:2A:67:EC:56:2A:82:9B:27:65:70:94:CA:ED:6A:46:DB:4F:7D:7A:AA:59:DE:8A:3B:66:B5"
+      ]
+    }
+  }
+]
