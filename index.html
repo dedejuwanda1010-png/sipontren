@@ -5045,6 +5045,10 @@
       try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
     }
 
+    let isFetchingCloud = false;
+    let lastCloudSyncSignature = '';
+    let lastCloudNodeTimestamps = {};
+
     async function upsertSupabaseNodes(nodeKeys) {
       if (!supabaseClient || !Array.isArray(nodeKeys) || !nodeKeys.length) return false;
       try {
@@ -5056,6 +5060,7 @@
         }));
         const { error } = await supabaseClient.from(SUPABASE_TABLE).upsert(rows, { onConflict: 'node_key' });
         if (error) { updateCloudBadge(false); return false; }
+        nodeKeys.forEach(k => { lastCloudNodeTimestamps[k] = nowIso; });
         updateCloudBadge(true);
         return true;
       } catch (e) {
@@ -5113,25 +5118,43 @@
       }
     }
 
-    let isFetchingCloud = false;
-    let lastCloudSyncSignature = '';
-
     async function fetchAllFromSupabase(seedIfEmpty = false, forceRender = false) {
       if (!supabaseClient || isFetchingCloud) return false;
       isFetchingCloud = true;
       try {
-        const { data, error } = await supabaseClient.from(SUPABASE_TABLE).select('node_key, payload, updated_at');
-        if (error) { updateCloudBadge(false); return false; }
+        // Tahap 1: Cek metadata node_key & updated_at dulu (~1 KB saja, hemat kuota >99%)
+        const { data: metaRows, error: metaErr } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('node_key, updated_at')
+          .in('node_key', STATE_NODE_KEYS);
+        if (metaErr) { updateCloudBadge(false); return false; }
         updateCloudBadge(true);
-        if (Array.isArray(data) && data.length > 0) {
-          const sig = data.map(r => `${r.node_key}:${r.updated_at || ''}`).sort().join('|');
-          if (isInitialCloudSyncDone && !forceRender && sig === lastCloudSyncSignature) {
+
+        if (Array.isArray(metaRows) && metaRows.length > 0) {
+          const sig = metaRows.map(r => `${r.node_key}:${r.updated_at || ''}`).sort().join('|');
+          const changedKeys = metaRows
+            .filter(r => forceRender || !isInitialCloudSyncDone || lastCloudNodeTimestamps[r.node_key] !== (r.updated_at || ''))
+            .map(r => r.node_key);
+
+          if (isInitialCloudSyncDone && !forceRender && (sig === lastCloudSyncSignature || changedKeys.length === 0)) {
             return true;
           }
+
+          // Tahap 2: Tarik payload HANYA untuk node yang benar-benar berubah
+          const keysToFetch = changedKeys.length > 0 ? changedKeys : STATE_NODE_KEYS;
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_TABLE)
+            .select('node_key, payload, updated_at')
+            .in('node_key', keysToFetch);
+          if (error) { updateCloudBadge(false); return false; }
+
           lastCloudSyncSignature = sig;
           const merged = { ...appState };
-          data.forEach(row => {
-            if (row && row.node_key && STATE_NODE_KEYS.includes(row.node_key)) merged[row.node_key] = row.payload;
+          (data || []).forEach(row => {
+            if (row && row.node_key && STATE_NODE_KEYS.includes(row.node_key)) {
+              merged[row.node_key] = row.payload;
+              lastCloudNodeTimestamps[row.node_key] = row.updated_at || '';
+            }
           });
           const cloudSettings = merged.settings || {};
           const migrateCloudBrand = /al[- ]?qowam/i.test([
@@ -5172,6 +5195,7 @@
           .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_TABLE }, (payload) => {
             const row = payload.new;
             if (row && row.node_key && STATE_NODE_KEYS.includes(row.node_key)) {
+              lastCloudNodeTimestamps[row.node_key] = row.updated_at || '';
               appState = normalizeState({ ...appState, [row.node_key]: row.payload });
               try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
               renderAll();
@@ -10212,6 +10236,7 @@
 
         appState.ppdbApplicants = mergedList;
         lastCloudSyncSignature = '';
+        delete lastCloudNodeTimestamps['ppdbApplicants'];
         saveLocalStateOnly();
 
         currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '', pindah: '' };
