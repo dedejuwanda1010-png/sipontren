@@ -1202,10 +1202,12 @@
         </div>
       </div>
 
+      <div id="ppdb-submit-error-box" class="hidden p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed"></div>
+
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
         <p class="text-xs text-slate-500">Dengan mengirim formulir ini, wali santri menyatakan seluruh data dan berkas yang diunggah adalah sah.</p>
-        <button type="submit"
-          class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shadow-md cursor-pointer">
+        <button type="submit" id="btn-ppdb-submit"
+          class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 disabled:cursor-wait text-white text-sm font-extrabold shadow-md cursor-pointer">
           ✅ Kirim Pendaftaran & Berkas PPDB
         </button>
       </div>
@@ -10012,24 +10014,130 @@
       if (cs) cs.className = cat === 'dhuafa' ? 'p-3 rounded-xl bg-amber-50 border-2 border-amber-400 space-y-2' : 'p-3 rounded-xl bg-white border border-slate-200 space-y-2';
     }
 
+    let pendingPpdbUploadCount = 0;
+    let isSubmittingPpdb = false;
+
+    function compressPpdbImageStrict(dataUrl, maxWidth = 640, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+            canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (err) { reject(err); }
+        };
+        img.onerror = () => reject(new Error('Format gambar tidak didukung browser'));
+        img.src = dataUrl;
+      });
+    }
+
+    async function fetchPpdbApplicantsDirectFromCloud() {
+      try {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_TABLE)
+            .select('payload')
+            .eq('node_key', 'ppdbApplicants')
+            .maybeSingle();
+          if (!error && data) return toSafeArray(data.payload).filter(x => x && typeof x === 'object');
+        }
+      } catch (e) {}
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?node_key=eq.ppdbApplicants&select=payload`, {
+          method: 'GET',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]) return toSafeArray(rows[0].payload).filter(x => x && typeof x === 'object');
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function upsertPpdbApplicantsDirectToCloud(listPayload) {
+      const nowIso = new Date().toISOString();
+      const row = { node_key: 'ppdbApplicants', payload: listPayload, updated_at: nowIso };
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          if (supabaseClient) {
+            const { error } = await supabaseClient.from(SUPABASE_TABLE).upsert([row], { onConflict: 'node_key' });
+            if (!error) { updateCloudBadge(true); return { ok: true, error: '' }; }
+          }
+        } catch (e) {}
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=node_key`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify([row])
+          });
+          if (res.ok) { updateCloudBadge(true); return { ok: true, error: '' }; }
+          const errText = await res.text().catch(() => `HTTP ${res.status}`);
+          if (attempt === 2) return { ok: false, error: errText || `HTTP ${res.status}` };
+        } catch (err) {
+          if (attempt === 2) return { ok: false, error: err?.message || 'Koneksi terputus' };
+        }
+        await new Promise(r => setTimeout(r, 1200));
+      }
+      return { ok: false, error: 'Gagal menghubungi server' };
+    }
+
     function handlePpdbFileUpload(e, docKey) {
       const file = e.target.files?.[0];
       if (!file) return;
+      const stat = document.getElementById(`ppdb-status-${docKey}`);
+      if (stat) { stat.textContent = '⏳ Memproses...'; stat.className = 'text-[11px] font-bold text-amber-700'; }
+      pendingPpdbUploadCount++;
       const r = new FileReader();
       r.onload = async (ev) => {
-        const comp = await compressDataUrl(String(ev.target.result || ''), docKey === 'photo' ? 320 : 680, 0.78, false);
-        currentPpdbUploads[docKey] = comp;
-        const prev = document.getElementById(`ppdb-prev-${docKey}`);
-        const stat = document.getElementById(`ppdb-status-${docKey}`);
-        if (prev) prev.innerHTML = `<img src="${comp}" alt="${docKey}" class="w-full h-full object-contain" />`;
-        if (stat) { stat.textContent = '✓ Terunggah'; stat.className = 'text-[11px] font-extrabold text-emerald-700'; }
-        showToast(`Berkas ${docKey.toUpperCase()} diunggah.`);
+        try {
+          const comp = await compressPpdbImageStrict(String(ev.target.result || ''), docKey === 'photo' ? 280 : 640, docKey === 'photo' ? 0.72 : 0.68);
+          currentPpdbUploads[docKey] = comp;
+          const prev = document.getElementById(`ppdb-prev-${docKey}`);
+          if (prev) prev.innerHTML = `<img src="${comp}" alt="${docKey}" class="w-full h-full object-contain" />`;
+          if (stat) { stat.textContent = '✓ Terunggah'; stat.className = 'text-[11px] font-extrabold text-emerald-700'; }
+          showToast(`Berkas ${docKey.toUpperCase()} siap dikirim.`);
+        } catch (err) {
+          currentPpdbUploads[docKey] = '';
+          e.target.value = '';
+          if (stat) { stat.textContent = '✕ Gagal (Gunakan JPG/PNG)'; stat.className = 'text-[11px] font-bold text-rose-600'; }
+          showToast('File tidak terbaca. Gunakan foto JPG/PNG dari kamera atau galeri HP.', 'error');
+        } finally {
+          pendingPpdbUploadCount = Math.max(0, pendingPpdbUploadCount - 1);
+        }
+      };
+      r.onerror = () => {
+        pendingPpdbUploadCount = Math.max(0, pendingPpdbUploadCount - 1);
+        if (stat) { stat.textContent = '✕ Gagal dibaca'; stat.className = 'text-[11px] font-bold text-rose-600'; }
       };
       r.readAsDataURL(file);
     }
 
-    function handlePpdbPublicSubmit(e) {
+    async function handlePpdbPublicSubmit(e) {
       e.preventDefault();
+      if (isSubmittingPpdb) return;
+      const errBox = document.getElementById('ppdb-submit-error-box');
+      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+
+      if (pendingPpdbUploadCount > 0) {
+        showToast('Mohon tunggu 1-2 detik sampai semua foto selesai diproses, lalu klik Kirim lagi.', 'warning');
+        return;
+      }
       const category = document.getElementById('ppdb-category').value;
       if (!currentPpdbUploads.photo || !currentPpdbUploads.ktp || !currentPpdbUploads.kk || !currentPpdbUploads.ijazah) {
         showToast('Unggah Foto 3x4, KTP, KK, dan Ijazah/SKL terlebih dahulu.', 'error'); return;
@@ -10037,60 +10145,136 @@
       if (category === 'yatim' && !currentPpdbUploads.kematian) { showToast('Jalur Yatim wajib mengunggah Surat Kematian.', 'warning'); return; }
       if (category === 'dhuafa' && !currentPpdbUploads.sktm) { showToast('Jalur Dhuafa wajib mengunggah SKTM.', 'warning'); return; }
 
-      let waliWa = document.getElementById('ppdb-wali-wa').value.trim().replace(/[^0-9]/g, '');
-      if (waliWa.startsWith('0')) waliWa = '62' + waliWa.slice(1);
-      if (!Array.isArray(appState.ppdbApplicants)) appState.ppdbApplicants = [];
-      const regNo = `PPDB-${new Date().getFullYear()}-${String(appState.ppdbApplicants.length + 1).padStart(3, '0')}`;
+      const submitBtn = document.getElementById('btn-ppdb-submit');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
+      isSubmittingPpdb = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Mengirim pendaftaran ke server pondok...';
+      }
 
-      appState.ppdbApplicants.unshift({
-        id: 'ppdb-' + Date.now(), regNo, submittedAt: new Date().toLocaleDateString('id-ID'),
-        name: document.getElementById('ppdb-name').value.trim(),
-        nisn: document.getElementById('ppdb-nisn').value.trim(),
-        gender: document.getElementById('ppdb-gender').value,
-        ttl: document.getElementById('ppdb-ttl').value.trim(),
-        prevSchool: document.getElementById('ppdb-prev-school').value.trim(),
-        jenjang: document.getElementById('ppdb-jenjang').value,
-        program: document.getElementById('ppdb-program').value,
-        entryType: document.getElementById('ppdb-entry-type')?.value || 'Baru',
-        transferFrom: (document.getElementById('ppdb-transfer-from')?.value || '').trim(),
-        transferReason: (document.getElementById('ppdb-transfer-reason')?.value || '').trim(),
-        category, address: document.getElementById('ppdb-address').value.trim(),
-        father: document.getElementById('ppdb-father').value.trim(),
-        mother: document.getElementById('ppdb-mother').value.trim(),
-        waliName: document.getElementById('ppdb-wali-name').value.trim(),
-        waliWa, docs: { ...currentPpdbUploads }, status: 'Menunggu Verifikasi', assignedNis: '', assignedPin: '', adminNote: ''
-      });
-      persistNode('ppdbApplicants');
+      try {
+        let waliWa = document.getElementById('ppdb-wali-wa').value.trim().replace(/[^0-9]/g, '');
+        if (waliWa.startsWith('0')) waliWa = '62' + waliWa.slice(1);
 
-      currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '', pindah: '' };
-      e.target.reset();
-      togglePpdbTransferFields();
-      togglePpdbSpecialDocNotice();
-      const defaultLabels = { photo: ['Wajib', 'text-rose-600'], ktp: ['Wajib', 'text-rose-600'], kk: ['Wajib', 'text-rose-600'], ijazah: ['Wajib', 'text-rose-600'], kematian: ['Jika Yatim', 'text-slate-400'], sktm: ['Jika Dhuafa', 'text-slate-400'], pindah: ['Khusus Pindahan', 'text-sky-700'] };
-      Object.entries(defaultLabels).forEach(([k, [txt, cls]]) => {
-        const p = document.getElementById(`ppdb-prev-${k}`);
-        const s = document.getElementById(`ppdb-status-${k}`);
-        if (p) p.textContent = 'Pratinjau';
-        if (s) { s.textContent = txt; s.className = `text-[11px] font-bold ${cls}`; }
-      });
+        // Tarik daftar PPDB terbaru dari Supabase agar tidak menimpa pendaftar lain
+        const latestCloudList = await fetchPpdbApplicantsDirectFromCloud();
+        const baseList = Array.isArray(latestCloudList)
+          ? latestCloudList
+          : (Array.isArray(appState.ppdbApplicants) ? [...appState.ppdbApplicants] : []);
 
-      renderAll();
-      showToast(`Pendaftaran berhasil! No. Reg: ${regNo}`);
-      document.getElementById('ppdb-check-query').value = regNo;
-      openPpdbStatusCheckModal();
-      searchPpdbStatus();
+        const year = new Date().getFullYear();
+        const maxSeq = baseList.reduce((mx, a) => {
+          const m = String(a?.regNo || '').match(/(\d+)$/);
+          return Math.max(mx, m ? Number(m[1]) : 0);
+        }, baseList.length);
+        const regNo = `PPDB-${year}-${String(maxSeq + 1).padStart(3, '0')}`;
+
+        const newApplicant = {
+          id: 'ppdb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          regNo,
+          submittedAt: new Date().toLocaleDateString('id-ID'),
+          name: document.getElementById('ppdb-name').value.trim(),
+          nisn: document.getElementById('ppdb-nisn').value.trim(),
+          gender: document.getElementById('ppdb-gender').value,
+          ttl: document.getElementById('ppdb-ttl').value.trim(),
+          prevSchool: document.getElementById('ppdb-prev-school').value.trim(),
+          jenjang: document.getElementById('ppdb-jenjang').value,
+          program: document.getElementById('ppdb-program').value,
+          entryType: document.getElementById('ppdb-entry-type')?.value || 'Baru',
+          transferFrom: (document.getElementById('ppdb-transfer-from')?.value || '').trim(),
+          transferReason: (document.getElementById('ppdb-transfer-reason')?.value || '').trim(),
+          category,
+          address: document.getElementById('ppdb-address').value.trim(),
+          father: document.getElementById('ppdb-father').value.trim(),
+          mother: document.getElementById('ppdb-mother').value.trim(),
+          waliName: document.getElementById('ppdb-wali-name').value.trim(),
+          waliWa,
+          docs: { ...currentPpdbUploads },
+          status: 'Menunggu Verifikasi',
+          assignedNis: '',
+          assignedPin: '',
+          adminNote: ''
+        };
+
+        const mergedList = [newApplicant, ...baseList.filter(a => a && a.id !== newApplicant.id)];
+        const uploadResult = await upsertPpdbApplicantsDirectToCloud(mergedList);
+
+        if (!uploadResult.ok) {
+          if (errBox) {
+            errBox.textContent = `⚠️ Gagal mengirim pendaftaran ke server pondok (${uploadResult.error || 'koneksi terganggu'}). Data isian & foto Anda masih tersimpan di formulir ini — mohon periksa sinyal internet lalu tekan "Kirim Pendaftaran" sekali lagi.`;
+            errBox.classList.remove('hidden');
+            errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showToast('Gagal mengirim ke server pondok! Cek internet lalu coba kirim ulang.', 'error');
+          return;
+        }
+
+        appState.ppdbApplicants = mergedList;
+        lastCloudSyncSignature = '';
+        saveLocalStateOnly();
+
+        currentPpdbUploads = { photo: '', ktp: '', kk: '', ijazah: '', kematian: '', sktm: '', pindah: '' };
+        e.target.reset();
+        togglePpdbTransferFields();
+        togglePpdbSpecialDocNotice();
+        const defaultLabels = { photo: ['Wajib', 'text-rose-600'], ktp: ['Wajib', 'text-rose-600'], kk: ['Wajib', 'text-rose-600'], ijazah: ['Wajib', 'text-rose-600'], kematian: ['Jika Yatim', 'text-slate-400'], sktm: ['Jika Dhuafa', 'text-slate-400'], pindah: ['Khusus Pindahan', 'text-sky-700'] };
+        Object.entries(defaultLabels).forEach(([k, [txt, cls]]) => {
+          const p = document.getElementById(`ppdb-prev-${k}`);
+          const s = document.getElementById(`ppdb-status-${k}`);
+          if (p) p.textContent = 'Pratinjau';
+          if (s) { s.textContent = txt; s.className = `text-[11px] font-bold ${cls}`; }
+        });
+
+        renderAll();
+        showToast(`✅ Pendaftaran berhasil terkirim ke server pondok! No. Reg: ${regNo}`);
+        document.getElementById('ppdb-check-query').value = regNo;
+        openPpdbStatusCheckModal();
+        searchPpdbStatus(false);
+      } finally {
+        isSubmittingPpdb = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText || '✅ Kirim Pendaftaran & Berkas PPDB';
+        }
+      }
+    }
+
+    function sendPpdbConfirmationWa(regNo) {
+      const a = (appState.ppdbApplicants || []).find(item => item.regNo === regNo);
+      if (!a) return;
+      const panitiaWa = String(appState.settings.bendaharaWa || '').replace(/[^0-9]/g, '');
+      const msg = [
+        `Assalamu'alaikum Panitia PPDB *${appState.settings.pesantrenName}*,`,
+        `Saya telah mendaftar PPDB Online:`,
+        `• No. Registrasi: *${a.regNo}*`,
+        `• Nama Calon Santri: *${a.name}*`,
+        `• Jenjang / Program: *${a.jenjang} (${a.program})*`,
+        `• Jalur: *${getCategoryMeta(a.category).shortLabel}*`,
+        `• Nama Wali: *${a.waliName}* (${a.waliWa})`,
+        `Mohon bantuan verifikasi berkas. Terima kasih.`
+      ].join('\n');
+      window.open(panitiaWa.length >= 9 ? `https://wa.me/${panitiaWa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
     function openPpdbStatusCheckModal() { openModal('modal-ppdb-status'); }
-    function searchPpdbStatus() {
+    async function searchPpdbStatus(fetchFresh = true) {
       const q = (document.getElementById('ppdb-check-query')?.value || '').trim().toLowerCase();
       const box = document.getElementById('ppdb-check-result');
       if (!q) { box.innerHTML = `<p class="text-slate-400">Masukkan No. Registrasi atau No. WA.</p>`; return; }
+      if (fetchFresh) {
+        box.innerHTML = `<p class="text-slate-500 font-semibold">⏳ Mengecek data terbaru dari server pondok...</p>`;
+        const cloudList = await fetchPpdbApplicantsDirectFromCloud();
+        if (Array.isArray(cloudList)) {
+          appState.ppdbApplicants = cloudList;
+          saveLocalStateOnly();
+        }
+      }
       const digits = q.replace(/[^0-9]/g, '');
-      const matches = (appState.ppdbApplicants || []).filter(a => a.regNo.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || (digits.length >= 6 && String(a.waliWa || '').includes(digits.replace(/^0/, '62'))));
+      const matches = (appState.ppdbApplicants || []).filter(a => String(a.regNo || '').toLowerCase().includes(q) || String(a.name || '').toLowerCase().includes(q) || (digits.length >= 6 && String(a.waliWa || '').includes(digits.replace(/^0/, '62'))));
       box.innerHTML = matches.length
-        ? matches.map(a => `<div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 space-y-1.5"><div class="flex items-center justify-between"><span class="font-mono font-extrabold text-emerald-900">${escapeHtml(a.regNo)}</span><span class="px-2 py-0.5 rounded-full bg-emerald-900 text-amber-300 text-[10px] font-extrabold">${escapeHtml(a.status)}</span></div><p class="font-extrabold text-slate-900 text-sm">${escapeHtml(a.name)}</p><p class="text-slate-600">${escapeHtml(a.jenjang)} • ${escapeHtml(a.program)}</p>${a.assignedNis ? `<div class="p-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-950 font-bold">🎉 NIS: <span class="font-mono">${escapeHtml(a.assignedNis)}</span> • PIN Wali: <span class="font-mono">${escapeHtml(a.assignedPin)}</span></div>` : ''}${a.adminNote ? `<p class="text-amber-900 font-semibold">Catatan: ${escapeHtml(a.adminNote)}</p>` : ''}</div>`).join('')
-        : `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">Data pendaftaran tidak ditemukan.</div>`;
+        ? matches.map(a => `<div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 space-y-2"><div class="flex items-center justify-between"><span class="font-mono font-extrabold text-emerald-900">${escapeHtml(a.regNo)}</span><span class="px-2 py-0.5 rounded-full bg-emerald-900 text-amber-300 text-[10px] font-extrabold">${escapeHtml(a.status)}</span></div><p class="font-extrabold text-slate-900 text-sm">${escapeHtml(a.name)}</p><p class="text-slate-600">${escapeHtml(a.jenjang)} • ${escapeHtml(a.program)}</p>${a.assignedNis ? `<div class="p-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-950 font-bold">🎉 NIS: <span class="font-mono">${escapeHtml(a.assignedNis)}</span> • PIN Wali: <span class="font-mono">${escapeHtml(a.assignedPin)}</span></div>` : `<button type="button" onclick="sendPpdbConfirmationWa('${escapeHtml(a.regNo)}')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">📲 Kirim Konfirmasi WA ke Panitia PPDB</button>`}${a.adminNote ? `<p class="text-amber-900 font-semibold">Catatan: ${escapeHtml(a.adminNote)}</p>` : ''}</div>`).join('')
+        : `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">Data pendaftaran tidak ditemukan di server pondok.</div>`;
     }
 
     function sharePpdbPublicLinkWa() {
