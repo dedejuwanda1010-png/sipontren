@@ -3794,7 +3794,7 @@
               <p class="text-[11px] text-slate-600">Jika diisi, guru hanya bisa Check-In di dalam radius pondok. Kosongkan / Radius 0 jika tidak ingin mengunci GPS.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <a href="https://www.google.com/maps?q=-6.2765862,107.2582813" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold">🗺️ Cek di Maps</a>
+              <button type="button" onclick="openPesantrenMapsPreview()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold cursor-pointer">🗺️ Cek di Maps</button>
               <button type="button" onclick="capturePesantrenGpsLocation(this)" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold cursor-pointer">📍 Ambil Lokasi Saat Ini</button>
               <button type="button" onclick="clearPesantrenGpsLocation()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">Matikan</button>
             </div>
@@ -3817,6 +3817,10 @@
           <div class="pt-3 border-t border-sky-200 space-y-2.5">
             <p class="font-extrabold text-sky-950 text-xs">🔒 Kunci Pengisian Daftar Hadir Santri / Siswa oleh Guru (Sekolah & Pondok)</p>
             <div class="flex flex-col gap-1.5 text-[11.5px] font-bold text-slate-700">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfg-lock-checkin-schedule" checked class="rounded w-4 h-4" />
+                <span>Hanya izinkan guru Check-In pada hari yang memiliki jadwal mengajar (badal/rapat dicatat Pengurus lewat Input Manual, kecuali akun berstatus Guru Harian/Piket)</span>
+              </label>
               <label class="inline-flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" id="cfg-lock-require-checkin" checked class="rounded w-4 h-4" />
                 <span>Wajib Check-In Hadir dulu sebelum guru bisa membuka/mengisi absen kelas (Sekolah & Pondok)</span>
@@ -4340,6 +4344,13 @@
             </div>
             <p class="text-[10px] text-slate-500">Isi 0 pada komponen yang tidak dipakai. Honor otomatis terakumulasi saat guru presensi & mengajar.</p>
           </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-sky-200 bg-sky-50/60 cursor-pointer">
+            <input type="checkbox" id="tr-daily-exempt" class="rounded w-4 h-4 mt-0.5 shrink-0" />
+            <span class="text-[11px] text-slate-700 leading-snug">
+              <strong class="text-sky-950 block">📋 Guru Harian / Piket / Musyrif</strong>
+              Boleh Check-In setiap hari walau tidak memiliki jadwal mapel pada hari tersebut.
+            </span>
+          </label>
         </div>
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0">
           <button type="button" onclick="closeModal('modal-teacher')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 font-bold cursor-pointer">Batal</button>
@@ -5050,6 +5061,7 @@
           jamPondok: '18:30',
           sppDueDay: 10,
           presensiGpsLat: '-6.2765862', presensiGpsLng: '107.2582813', presensiGpsRadius: 150,
+          requireScheduleForCheckIn: true,
           requireCheckInBeforeAbsen: true,
           lockAbsenByTimeWindow: true,
           absenGraceMinutes: 60,
@@ -5970,6 +5982,7 @@
         if (gpsLatEl) gpsLatEl.value = s.presensiGpsLat || '';
         if (gpsLngEl) gpsLngEl.value = s.presensiGpsLng || '';
         if (gpsRadEl) gpsRadEl.value = s.presensiGpsRadius !== undefined && s.presensiGpsRadius !== '' ? Number(s.presensiGpsRadius) : 150;
+        const lockChkSched = document.getElementById('cfg-lock-checkin-schedule');
         const lockChkIn = document.getElementById('cfg-lock-require-checkin');
         const lockTimeWin = document.getElementById('cfg-lock-time-window');
         const graceEl = document.getElementById('cfg-absen-grace');
@@ -5977,6 +5990,7 @@
         const sekEndEl = document.getElementById('cfg-sekolah-open-end');
         const ponStartEl = document.getElementById('cfg-pondok-open-start');
         const ponEndEl = document.getElementById('cfg-pondok-open-end');
+        if (lockChkSched) lockChkSched.checked = s.requireScheduleForCheckIn !== false;
         if (lockChkIn) lockChkIn.checked = s.requireCheckInBeforeAbsen !== false;
         if (lockTimeWin) lockTimeWin.checked = s.lockAbsenByTimeWindow !== false;
         if (graceEl) graceEl.value = s.absenGraceMinutes !== undefined ? Number(s.absenGraceMinutes) : 60;
@@ -7002,7 +7016,7 @@
               ${tr.photoData ? `<img src="${tr.photoData}" alt="" class="w-9 h-9 rounded-full object-cover border border-emerald-100 shrink-0" />` : `<span class="w-9 h-9 rounded-full grid place-items-center bg-emerald-100 text-emerald-800 font-extrabold shrink-0">${escapeHtml(String(tr.name || 'G').trim().charAt(0).toUpperCase())}</span>`}
               <div class="min-w-0">
                 <span class="font-bold text-slate-900 block">${escapeHtml(tr.name)}</span>
-                <div class="flex flex-wrap items-center gap-1 mt-0.5">${renderTeacherJenjangBadges(units)}</div>
+                <div class="flex flex-wrap items-center gap-1 mt-0.5">${renderTeacherJenjangBadges(units)}${tr.dailyDutyExempt ? '<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-900 border border-sky-200 text-[10px] font-extrabold">📋 Harian/Piket</span>' : ''}</div>
                 ${tariffLine}
               </div>
             </div>
@@ -7546,6 +7560,8 @@
         document.getElementById('tr-base-salary').value = Number(tr.baseSalary || 0);
         document.getElementById('tr-daily-honor').value = Number(tr.dailyHonor || 0);
         document.getElementById('tr-session-honor').value = Number(tr.sessionHonor || 0);
+        const exChk = document.getElementById('tr-daily-exempt');
+        if (exChk) exChk.checked = Boolean(tr.dailyDutyExempt);
         updateTeacherPhotoPreview(tr.photoData || '');
       } else {
         document.getElementById('modal-teacher-title').textContent = '+ Tambah Akun Guru / Ustadz';
@@ -7560,6 +7576,8 @@
         document.getElementById('tr-base-salary').value = 0;
         document.getElementById('tr-daily-honor').value = 0;
         document.getElementById('tr-session-honor').value = 0;
+        const exChk = document.getElementById('tr-daily-exempt');
+        if (exChk) exChk.checked = false;
         updateTeacherPhotoPreview('');
       }
       renderTeacherQuickClassChips();
@@ -7591,7 +7609,8 @@
         photoData: document.getElementById('tr-photo-data')?.value || '',
         baseSalary: Math.max(0, Number(document.getElementById('tr-base-salary')?.value || 0)),
         dailyHonor: Math.max(0, Number(document.getElementById('tr-daily-honor')?.value || 0)),
-        sessionHonor: Math.max(0, Number(document.getElementById('tr-session-honor')?.value || 0))
+        sessionHonor: Math.max(0, Number(document.getElementById('tr-session-honor')?.value || 0)),
+        dailyDutyExempt: Boolean(document.getElementById('tr-daily-exempt')?.checked)
       };
       if (origCode) {
         const idx = appState.teachers.findIndex(t => t.code.toUpperCase() === origCode);
@@ -10106,6 +10125,7 @@
       s.presensiGpsLat = (document.getElementById('cfg-gps-lat')?.value || '').trim();
       s.presensiGpsLng = (document.getElementById('cfg-gps-lng')?.value || '').trim();
       s.presensiGpsRadius = Math.max(0, Number(document.getElementById('cfg-gps-radius')?.value || 0));
+      s.requireScheduleForCheckIn = Boolean(document.getElementById('cfg-lock-checkin-schedule')?.checked);
       s.requireCheckInBeforeAbsen = Boolean(document.getElementById('cfg-lock-require-checkin')?.checked);
       s.lockAbsenByTimeWindow = Boolean(document.getElementById('cfg-lock-time-window')?.checked);
       s.absenGraceMinutes = Math.max(0, Number(document.getElementById('cfg-absen-grace')?.value || 60));
@@ -11212,6 +11232,12 @@
       showToast('Kunci GPS dikosongkan. Klik "Simpan Semua" untuk menerapkan.');
     }
 
+    function openPesantrenMapsPreview() {
+      const lat = (document.getElementById('cfg-gps-lat')?.value || appState.settings?.presensiGpsLat || '-6.2765862').trim();
+      const lng = (document.getElementById('cfg-gps-lng')?.value || appState.settings?.presensiGpsLng || '107.2582813').trim();
+      window.open(`https://www.google.com/maps?q=${encodeURIComponent(lat + ',' + lng)}`, '_blank', 'noopener,noreferrer');
+    }
+
     function isPesantrenGpsLockActive() {
       const lat = parseFloat(appState.settings.presensiGpsLat);
       const lng = parseFloat(appState.settings.presensiGpsLng);
@@ -11219,24 +11245,45 @@
       return Number.isFinite(lat) && Number.isFinite(lng) && rad > 0;
     }
 
+    function checkGuruCheckInEligibility(teacher) {
+      if (!teacher) return { allowed: false, code: 'no_teacher', reason: 'Akun guru tidak ditemukan.' };
+      const s = appState.settings || {};
+      if (s.requireScheduleForCheckIn === false) return { allowed: true };
+      if (teacher.dailyDutyExempt) return { allowed: true };
+      const todayDay = getTodayIndonesianDayName();
+      const hasTodaySchedule = (s.teacherLessonSchedule || []).some(item =>
+        item &&
+        String(item.teacherCode || '').toUpperCase() === String(teacher.code || '').toUpperCase() &&
+        item.day === todayDay
+      );
+      if (hasTodaySchedule) return { allowed: true };
+      return {
+        allowed: false,
+        code: 'no_schedule_today',
+        reason: `Anda tidak memiliki jadwal mengajar pada hari ${todayDay}. Check-In hanya dibuka di hari jadwal Anda (untuk badal/rapat, hubungi Pengurus agar dicatat lewat Input Manual).`
+      };
+    }
+
     function renderGuruLessonAttendance() {
       const section = document.getElementById('guru-lesson-attendance');
       if (!section || !loggedGuruCode) return;
+      const teacher = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode).toUpperCase());
       const dateText = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
       const log = getGuruDailyAttendance();
       const isLeaveLog = Boolean(log && (log.status === 'Izin' || log.status === 'Sakit'));
       const isCheckedIn = Boolean(log?.checkInAt) || isLeaveLog;
+      const checkInElig = isCheckedIn ? { allowed: true } : checkGuruCheckInEligibility(teacher);
 
       document.getElementById('guru-presensi-date').textContent = dateText;
       document.getElementById('guru-checkin-time').textContent = isLeaveLog ? log.status : (log?.checkInTime || '--:--');
       document.getElementById('guru-checkout-time').textContent = isLeaveLog ? '-' : (log?.checkOutTime || '--:--');
       const inBtn = document.getElementById('guru-checkin-btn');
       const outBtn = document.getElementById('guru-checkout-btn');
-      inBtn.disabled = isCheckedIn;
-      inBtn.textContent = isLeaveLog ? log.status.toUpperCase() : (log?.checkInAt ? 'SUDAH CHECK-IN' : 'CHECK-IN');
+      inBtn.disabled = Boolean(isCheckedIn || !checkInElig.allowed);
+      inBtn.textContent = isLeaveLog ? log.status.toUpperCase() : (log?.checkInAt ? 'SUDAH CHECK-IN' : (!checkInElig.allowed ? '🔒 TIDAK ADA JADWAL' : 'CHECK-IN'));
       outBtn.disabled = isLeaveLog || !log?.checkInAt || !!log?.checkOutAt;
       outBtn.textContent = log?.checkOutAt ? 'SUDAH CHECK-OUT' : 'CHECK-OUT';
-      document.getElementById('guru-leave-actions')?.classList.toggle('hidden', Boolean(isCheckedIn));
+      document.getElementById('guru-leave-actions')?.classList.toggle('hidden', Boolean(isCheckedIn || !checkInElig.allowed));
 
       const gpsBanner = document.getElementById('guru-gps-info-banner');
       if (gpsBanner) {
@@ -11254,7 +11301,9 @@
           ? `Presensi lengkap (${log.status || 'Hadir'}${log.distanceMeters !== undefined ? ' • ' + log.distanceMeters + ' m' : ''}). Terima kasih.`
           : log?.checkInAt
             ? `Check-in tercatat (${log.status || 'Hadir'}${log.distanceMeters !== undefined ? ' • ' + log.distanceMeters + ' m' : ''}). Jangan lupa Check-out saat pulang.`
-            : 'Silakan lakukan Check-in saat tiba di pesantren (atau lapor Izin/Sakit jika berhalangan).';
+            : !checkInElig.allowed
+              ? `🔒 ${checkInElig.reason}`
+              : 'Silakan lakukan Check-in saat tiba di pesantren (atau lapor Izin/Sakit jika berhalangan).';
 
       // Auto-collapse into compact 1-line bar after Check-In so checklist is immediately visible
       const compactBar = document.getElementById('guru-presensi-compact-bar');
@@ -11295,6 +11344,12 @@
       if (action === 'checkin') {
         if (log?.checkInAt || log?.status === 'Izin' || log?.status === 'Sakit') {
           showToast('Presensi hari ini sudah tercatat.', 'warning'); return;
+        }
+        const checkInElig = checkGuruCheckInEligibility(teacher);
+        if (!checkInElig.allowed) {
+          showToast(checkInElig.reason, 'warning');
+          renderGuruLessonAttendance();
+          return;
         }
         let distanceMeters = undefined;
         if (isPesantrenGpsLockActive()) {
@@ -11361,9 +11416,11 @@
       if (!loggedGuruCode) return;
       const existing = getGuruDailyAttendance();
       if (existing) { showToast('Presensi hari ini sudah tercatat.', 'warning'); return; }
+      const teacher = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode).toUpperCase());
+      const checkInElig = checkGuruCheckInEligibility(teacher);
+      if (!checkInElig.allowed) { showToast(checkInElig.reason, 'warning'); return; }
       const note = prompt(`Masukkan keterangan singkat untuk ${kind} hari ini (mis. alasan / kelas yang butuh badal):`, '');
       if (note === null) return;
-      const teacher = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode).toUpperCase());
       const now = presensiNowTime();
       const isDuty = kind === 'Tugas Luar';
       const entry = {
