@@ -11224,7 +11224,7 @@
       if (!section || !loggedGuruCode) return;
       const dateText = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
       const log = getGuruDailyAttendance();
-      const isLeaveLog = log && (log.status === 'Izin' || log.status === 'Sakit');
+      const isLeaveLog = Boolean(log && (log.status === 'Izin' || log.status === 'Sakit'));
       const isCheckedIn = Boolean(log?.checkInAt) || isLeaveLog;
 
       document.getElementById('guru-presensi-date').textContent = dateText;
@@ -11236,7 +11236,7 @@
       inBtn.textContent = isLeaveLog ? log.status.toUpperCase() : (log?.checkInAt ? 'SUDAH CHECK-IN' : 'CHECK-IN');
       outBtn.disabled = isLeaveLog || !log?.checkInAt || !!log?.checkOutAt;
       outBtn.textContent = log?.checkOutAt ? 'SUDAH CHECK-OUT' : 'CHECK-OUT';
-      document.getElementById('guru-leave-actions')?.classList.toggle('hidden', isCheckedIn);
+      document.getElementById('guru-leave-actions')?.classList.toggle('hidden', Boolean(isCheckedIn));
 
       const gpsBanner = document.getElementById('guru-gps-info-banner');
       if (gpsBanner) {
@@ -11259,7 +11259,7 @@
       // Auto-collapse into compact 1-line bar after Check-In so checklist is immediately visible
       const compactBar = document.getElementById('guru-presensi-compact-bar');
       const fullBox = document.getElementById('guru-presensi-full-box');
-      const shouldCompact = isCheckedIn && !guruPresensiForceExpanded;
+      const shouldCompact = Boolean(isCheckedIn && !guruPresensiForceExpanded);
       if (compactBar && fullBox) {
         compactBar.classList.toggle('hidden', !shouldCompact);
         fullBox.classList.toggle('hidden', shouldCompact);
