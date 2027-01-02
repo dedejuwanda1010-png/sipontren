@@ -1807,6 +1807,21 @@
 
       <!-- TAB GURU 2: ABSENSI & JURNAL MENGAJAR -->
       <div id="guru-panel-absen" class="guru-panel hidden space-y-5">
+      <!-- Banner Kunci Jam & Check-In Absensi Kelas (Sekolah & Pondok) -->
+      <div id="guru-absen-lock-banner" class="hidden p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+          <span class="w-8 h-8 rounded-xl bg-amber-200 text-amber-950 grid place-items-center shrink-0 font-extrabold">🔒</span>
+          <div class="min-w-0">
+            <p class="font-extrabold text-amber-950 text-sm">Daftar Hadir Siswa/Santri Sedang Terkunci</p>
+            <p id="guru-absen-lock-reason" class="text-amber-900 mt-0.5 leading-relaxed">-</p>
+          </div>
+        </div>
+        <button type="button" id="btn-guru-lock-goto-checkin" onclick="setGuruTab('today')"
+          class="hidden px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shrink-0 cursor-pointer">
+          📍 Ke Tombol Check-In →
+        </button>
+      </div>
+
       <!-- Area Absensi Siswa Kelas (Fokus Utama Guru) -->
       <div class="sip-card p-5 space-y-4 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -3798,6 +3813,42 @@
               <input type="number" id="cfg-gps-radius" min="0" max="5000" value="150" placeholder="150" class="w-full px-3 py-2 border bg-white font-extrabold" />
             </div>
           </div>
+
+          <div class="pt-3 border-t border-sky-200 space-y-2.5">
+            <p class="font-extrabold text-sky-950 text-xs">🔒 Kunci Pengisian Daftar Hadir Santri / Siswa oleh Guru (Sekolah & Pondok)</p>
+            <div class="flex flex-col gap-1.5 text-[11.5px] font-bold text-slate-700">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfg-lock-require-checkin" checked class="rounded w-4 h-4" />
+                <span>Wajib Check-In Hadir dulu sebelum guru bisa membuka/mengisi absen kelas (Sekolah & Pondok)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfg-lock-time-window" checked class="rounded w-4 h-4" />
+                <span>Kunci di luar jam jadwal / jam operasional Sekolah & Pondok (hanya buka di jam mengajar + masa tenggang)</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1 text-[10.5px]">Tenggang (mnt)</label>
+                <input type="number" id="cfg-absen-grace" min="0" max="300" value="60" class="w-full px-2.5 py-1.5 border bg-white font-extrabold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1 text-[10.5px]">Sekolah Buka</label>
+                <input type="time" id="cfg-sekolah-open-start" value="06:30" class="w-full px-2 py-1.5 border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1 text-[10.5px]">Sekolah Tutup</label>
+                <input type="time" id="cfg-sekolah-open-end" value="16:00" class="w-full px-2 py-1.5 border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1 text-[10.5px]">Pondok Buka</label>
+                <input type="time" id="cfg-pondok-open-start" value="17:30" class="w-full px-2 py-1.5 border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1 text-[10.5px]">Pondok Tutup</label>
+                <input type="time" id="cfg-pondok-open-end" value="22:30" class="w-full px-2 py-1.5 border bg-white font-bold" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
@@ -4999,6 +5050,11 @@
           jamPondok: '18:30',
           sppDueDay: 10,
           presensiGpsLat: '-6.2765862', presensiGpsLng: '107.2582813', presensiGpsRadius: 150,
+          requireCheckInBeforeAbsen: true,
+          lockAbsenByTimeWindow: true,
+          absenGraceMinutes: 60,
+          sekolahOpenStart: '06:30', sekolahOpenEnd: '16:00',
+          pondokOpenStart: '17:30', pondokOpenEnd: '22:30',
           teacherLessonSchedule: [
             { id: 'sch-seed-1', teacherCode: 'GR01', day: 'Senin', startTime: '07:30', endTime: '09:00', category: 'mapel', kelas: 'Kelas 7', mapel: 'Bahasa Inggris' },
             { id: 'sch-seed-2', teacherCode: 'GR01', day: 'Selasa', startTime: '09:15', endTime: '10:45', category: 'mapel', kelas: 'Kelas 9', mapel: 'Bahasa Inggris' },
@@ -5914,6 +5970,20 @@
         if (gpsLatEl) gpsLatEl.value = s.presensiGpsLat || '';
         if (gpsLngEl) gpsLngEl.value = s.presensiGpsLng || '';
         if (gpsRadEl) gpsRadEl.value = s.presensiGpsRadius !== undefined && s.presensiGpsRadius !== '' ? Number(s.presensiGpsRadius) : 150;
+        const lockChkIn = document.getElementById('cfg-lock-require-checkin');
+        const lockTimeWin = document.getElementById('cfg-lock-time-window');
+        const graceEl = document.getElementById('cfg-absen-grace');
+        const sekStartEl = document.getElementById('cfg-sekolah-open-start');
+        const sekEndEl = document.getElementById('cfg-sekolah-open-end');
+        const ponStartEl = document.getElementById('cfg-pondok-open-start');
+        const ponEndEl = document.getElementById('cfg-pondok-open-end');
+        if (lockChkIn) lockChkIn.checked = s.requireCheckInBeforeAbsen !== false;
+        if (lockTimeWin) lockTimeWin.checked = s.lockAbsenByTimeWindow !== false;
+        if (graceEl) graceEl.value = s.absenGraceMinutes !== undefined ? Number(s.absenGraceMinutes) : 60;
+        if (sekStartEl) sekStartEl.value = s.sekolahOpenStart || '06:30';
+        if (sekEndEl) sekEndEl.value = s.sekolahOpenEnd || '16:00';
+        if (ponStartEl) ponStartEl.value = s.pondokOpenStart || '17:30';
+        if (ponEndEl) ponEndEl.value = s.pondokOpenEnd || '22:30';
         const qrisMerch = document.getElementById('cfg-qris-merchant');
         const bankNameEl = document.getElementById('cfg-bank-name');
         const bankAccEl = document.getElementById('cfg-bank-account');
@@ -7069,6 +7139,12 @@
         if (btn.getAttribute('data-guru-tab') === tab) btn.setAttribute('aria-current', 'page');
         else btn.removeAttribute('aria-current');
       });
+      if (tab === 'absen') {
+        renderGuruStudentChecklist();
+      } else if ((tab === 'today' || tab === 'jadwal') && loggedGuruCode) {
+        const tr = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode).toUpperCase());
+        if (tr) renderGuruSchedules(tr);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.lucide) lucide.createIcons();
     }
@@ -7081,6 +7157,143 @@
         String(a.mapel || '').toLowerCase() === String(item.mapel || '').toLowerCase() &&
         (!item.kelas || String(a.kelas || '').toLowerCase().includes(String(item.kelas || '').toLowerCase()))
       );
+    }
+
+    function hhmmToMinutes(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2})[:.](\d{2})$/);
+      if (!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+
+    function minutesToHHMM(totalMin) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMin)));
+      return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+    }
+
+    function checkGuruAttendanceAccess(teacher, schedItem = null) {
+      if (!teacher) return { allowed: false, code: 'no_teacher', reason: 'Akun guru tidak ditemukan.' };
+      const s = appState.settings || {};
+
+      // 1. Wajib Check-In Hadir dulu (berlaku untuk Sekolah & Pondok)
+      if (s.requireCheckInBeforeAbsen !== false) {
+        const log = getGuruDailyAttendance();
+        if (!log) {
+          return {
+            allowed: false,
+            code: 'no_checkin',
+            reason: 'Anda belum Check-In hari ini. Silakan lakukan Check-In di lokasi pesantren/sekolah terlebih dahulu sebelum mengisi daftar hadir siswa/santri.'
+          };
+        }
+        if (log.status === 'Sakit' || log.status === 'Izin') {
+          return {
+            allowed: false,
+            code: 'leave',
+            reason: `Status Anda hari ini tercatat ${log.status}, sehingga pengisian daftar hadir kelas dinonaktifkan.`
+          };
+        }
+        if (log.checkOutAt) {
+          return {
+            allowed: false,
+            code: 'checked_out',
+            reason: `Anda sudah Check-Out pulang pukul ${log.checkOutTime || '--:--'}. Pengisian absen kelas hari ini telah ditutup.`
+          };
+        }
+      }
+
+      // 2. Kunci Jam Jadwal / Jam Operasional (berlaku untuk Sekolah & Pondok)
+      if (s.lockAbsenByTimeWindow !== false) {
+        const todayIso = presensiToday();
+        const todayDay = getTodayIndonesianDayName();
+        const nowMin = hhmmToMinutes(presensiNowTime());
+        const graceMin = Math.max(0, Number(s.absenGraceMinutes !== undefined ? s.absenGraceMinutes : 60));
+        const earlyMin = 15;
+
+        if (!schedItem) {
+          const rawDate = document.getElementById('guru-session-date')?.value;
+          if (rawDate && rawDate !== todayIso) {
+            return {
+              allowed: false,
+              code: 'wrong_date',
+              reason: `Pengisian absen guru hanya dibuka untuk tanggal hari ini (${todayIso}). Untuk koreksi tanggal lain, hubungi Pengurus/Admin.`
+            };
+          }
+        }
+
+        if (schedItem) {
+          if (schedItem.day && schedItem.day !== todayDay) {
+            return {
+              allowed: false,
+              code: 'outside_time',
+              reason: `Jadwal ini untuk hari ${schedItem.day}, bukan hari ini (${todayDay}).`
+            };
+          }
+          const stMin = hhmmToMinutes(schedItem.startTime);
+          const enMin = hhmmToMinutes(schedItem.endTime);
+          if (stMin !== null && enMin !== null && nowMin !== null) {
+            const openFrom = stMin - earlyMin;
+            const openUntil = enMin + graceMin;
+            if (nowMin < openFrom) {
+              return {
+                allowed: false,
+                code: 'outside_time',
+                shortLabel: `🔒 Buka ${minutesToHHMM(openFrom)}`,
+                reason: `Belum masuk jam pelajaran. Daftar hadir ${schedItem.mapel} baru terbuka pukul ${minutesToHHMM(openFrom)} WIB (15 menit sebelum jadwal).`
+              };
+            }
+            if (nowMin > openUntil) {
+              return {
+                allowed: false,
+                code: 'outside_time',
+                shortLabel: '🔒 Jam Berakhir',
+                reason: `Waktu pengisian absen ${schedItem.mapel} (${schedItem.startTime}–${schedItem.endTime} + tenggang ${graceMin} menit) telah ditutup pukul ${minutesToHHMM(openUntil)} WIB.`
+              };
+            }
+          }
+          return { allowed: true };
+        }
+
+        // Cek jadwal hari ini di kategori aktif (Sekolah atau Pondok)
+        const sessionCat = document.getElementById('guru-session-category')?.value || 'mapel';
+        const isPondok = sessionCat === 'pondok';
+        const todayCatScheds = (s.teacherLessonSchedule || []).filter(item =>
+          item &&
+          String(item.teacherCode || '').toUpperCase() === String(teacher.code || '').toUpperCase() &&
+          item.day === todayDay &&
+          (isPondok ? item.category === 'pondok' : item.category !== 'pondok')
+        );
+
+        if (todayCatScheds.length > 0 && nowMin !== null) {
+          const anyOpen = todayCatScheds.some(item => {
+            const stMin = hhmmToMinutes(item.startTime);
+            const enMin = hhmmToMinutes(item.endTime);
+            return stMin !== null && enMin !== null && nowMin >= (stMin - earlyMin) && nowMin <= (enMin + graceMin);
+          });
+          if (!anyOpen) {
+            const slots = todayCatScheds.map(i => `${i.startTime}–${i.endTime}`).join(', ');
+            return {
+              allowed: false,
+              code: 'outside_time',
+              reason: `Di luar jam jadwal mengajar ${isPondok ? 'Pondok' : 'Sekolah'} Anda hari ini (${slots} + tenggang ${graceMin} menit). Daftar hadir hanya bisa diisi pada jam mengajar.`
+            };
+          }
+          return { allowed: true };
+        }
+
+        // Fallback ke jam operasional harian Sekolah / Pondok jika guru belum punya jadwal khusus hari ini
+        const openStartStr = isPondok ? (s.pondokOpenStart || '17:30') : (s.sekolahOpenStart || '06:30');
+        const openEndStr = isPondok ? (s.pondokOpenEnd || '22:30') : (s.sekolahOpenEnd || '16:00');
+        const opStart = hhmmToMinutes(openStartStr);
+        const opEnd = hhmmToMinutes(openEndStr);
+        if (opStart !== null && opEnd !== null && nowMin !== null && (nowMin < opStart || nowMin > opEnd)) {
+          return {
+            allowed: false,
+            code: 'outside_time',
+            reason: `Di luar jam operasional absensi ${isPondok ? 'Pondok' : 'Sekolah'} (${openStartStr}–${openEndStr} WIB). Daftar hadir siswa/santri hanya terbuka pada jam tersebut.`
+          };
+        }
+      }
+
+      return { allowed: true };
     }
 
     function renderGuruSchedules(teacher) {
@@ -7096,17 +7309,24 @@
       const dayLbl = document.getElementById('guru-today-day-label');
       const progEl = document.getElementById('guru-today-progress');
       const todayList = document.getElementById('guru-today-schedule-list');
-      if (dayLbl) dayLbl.textContent = `Hari ${todayDay} • Klik "Mulai Absen" untuk langsung mengisi kehadiran kelas.`;
+      if (dayLbl) dayLbl.textContent = `Hari ${todayDay} • Klik "Mulai Absen" pada jam mengajar untuk mengisi kehadiran kelas.`;
       if (progEl) progEl.textContent = `${doneCount} / ${todayItems.length} Selesai`;
 
       if (todayList) {
         if (!todayItems.length) {
-          todayList.innerHTML = `<div class="md:col-span-2 p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2"><p class="font-bold text-slate-700">Tidak ada jadwal terjadwal untuk hari ${todayDay}.</p><p class="text-[11px] text-slate-500">Anda tetap bisa mengisi absen manual di tab "Absen & Jurnal" atau cek jadwal hari lain.</p><button type="button" onclick="setGuruTab('absen')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-extrabold cursor-pointer">Buka Absen Manual</button></div>`;
+          todayList.innerHTML = `<div class="md:col-span-2 p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2"><p class="font-bold text-slate-700">Tidak ada jadwal terjadwal untuk hari ${todayDay}.</p><p class="text-[11px] text-slate-500">Anda tetap bisa mengisi absen manual di tab "Absen & Jurnal" pada jam operasional setelah Check-In.</p><button type="button" onclick="setGuruTab('absen')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-extrabold cursor-pointer">Buka Absen Manual</button></div>`;
         } else {
           todayList.innerHTML = todayItems.map(item => {
             const done = isScheduleDoneToday(teacher.code, item);
+            const acc = checkGuruAttendanceAccess(teacher, item);
+            const btnLabel = !acc.allowed
+              ? (acc.code === 'no_checkin' ? '🔒 Check-In Dulu' : (acc.shortLabel || '🔒 Terkunci'))
+              : (done ? 'Edit Absen' : 'Mulai Absen →');
+            const btnCls = !acc.allowed
+              ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+              : (done ? 'bg-white border border-emerald-300 text-emerald-900 cursor-pointer' : 'bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer');
             return `
-              <div class="p-4 rounded-2xl border ${done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'} flex items-center justify-between gap-3">
+              <div class="p-4 rounded-2xl border ${done ? 'bg-emerald-50/70 border-emerald-200' : !acc.allowed ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'} flex items-center justify-between gap-3">
                 <div class="min-w-0 space-y-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700">${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</span>
@@ -7116,8 +7336,8 @@
                   <p class="text-[11px] text-slate-600">${item.category === 'pondok' ? '🕌 Pondok' : '🏫 Sekolah'} • <strong>${escapeHtml(item.kelas)}</strong></p>
                 </div>
                 <button type="button" onclick="startAttendanceFromSchedule('${escapeHtml(item.id)}')"
-                  class="px-3.5 py-2.5 rounded-xl ${done ? 'bg-white border border-emerald-300 text-emerald-900' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} font-extrabold shrink-0 cursor-pointer">
-                  ${done ? 'Edit Absen' : 'Mulai Absen →'}
+                  class="px-3.5 py-2.5 rounded-xl font-extrabold shrink-0 ${btnCls}">
+                  ${btnLabel}
                 </button>
               </div>`;
           }).join('');
@@ -7142,14 +7362,20 @@
                   ${isToday ? `<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold">Hari Ini</span>` : ''}
                 </div>
                 <div class="space-y-2">
-                  ${dayScheds.map(item => `
+                  ${dayScheds.map(item => {
+                    const acc = checkGuruAttendanceAccess(teacher, item);
+                    const wBtnCls = acc.allowed
+                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 cursor-pointer'
+                      : 'bg-slate-100 text-slate-400 cursor-not-allowed';
+                    return `
                     <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                       <div class="min-w-0">
                         <div class="font-mono text-[10.5px] font-bold text-emerald-800">${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)} • ${escapeHtml(item.kelas)}</div>
                         <div class="font-extrabold text-slate-900 truncate">${escapeHtml(item.mapel)}</div>
                       </div>
-                      <button type="button" onclick="startAttendanceFromSchedule('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold shrink-0 cursor-pointer">Buka</button>
-                    </div>`).join('')}
+                      <button type="button" onclick="startAttendanceFromSchedule('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 rounded-lg font-extrabold shrink-0 ${wBtnCls}">${acc.allowed ? 'Buka' : '🔒'}</button>
+                    </div>`;
+                  }).join('')}
                 </div>
               </div>`;
           }).filter(Boolean).join('');
@@ -7160,6 +7386,12 @@
     function startAttendanceFromSchedule(schedId) {
       const item = (appState.settings.teacherLessonSchedule || []).find(s => s.id === schedId);
       if (!item) return;
+      const teacher = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode || '').toUpperCase());
+      const acc = checkGuruAttendanceAccess(teacher, item);
+      if (!acc.allowed) {
+        showToast(acc.reason, 'warning');
+        return;
+      }
       const catSel = document.getElementById('guru-session-category');
       const jSel = document.getElementById('guru-filter-jenjang');
       const mapelInp = document.getElementById('guru-session-mapel');
@@ -7176,7 +7408,7 @@
         kSel.value = item.kelas;
       }
       if (mapelInp) mapelInp.value = item.mapel;
-      if (dateInp) dateInp.value = new Date().toISOString().slice(0, 10);
+      if (dateInp) dateInp.value = presensiToday();
 
       renderGuruQuickClasses();
       renderGuruStudentChecklist();
@@ -7826,7 +8058,7 @@
       const dateInput = document.getElementById('guru-session-date');
       if (mapelInput && !mapelInput.value) mapelInput.value = teacher.mapel || '';
       if (kelasInput && !kelasInput.value) kelasInput.value = getGuruTeacherClassesList(teacher)[0] || '';
-      if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+      if (dateInput && !dateInput.value) dateInput.value = presensiToday();
 
       renderGuruQuickClasses();
       renderGuruStudentChecklist();
@@ -7841,6 +8073,17 @@
       if (!box || !loggedGuruCode) return;
       const teacher = appState.teachers.find(t => t.code.toUpperCase() === loggedGuruCode.toUpperCase());
       if (!teacher) return;
+
+      const access = checkGuruAttendanceAccess(teacher, null);
+      const lockBanner = document.getElementById('guru-absen-lock-banner');
+      const lockReason = document.getElementById('guru-absen-lock-reason');
+      const gotoBtn = document.getElementById('btn-guru-lock-goto-checkin');
+      if (lockBanner && lockReason) {
+        lockBanner.classList.toggle('hidden', access.allowed);
+        if (!access.allowed) lockReason.textContent = access.reason;
+      }
+      if (gotoBtn) gotoBtn.classList.toggle('hidden', access.allowed || access.code !== 'no_checkin');
+
       const sessionMapel = (document.getElementById('guru-session-mapel')?.value || teacher.mapel || '').trim();
       const rawDate = document.getElementById('guru-session-date')?.value;
       const formattedDate = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('id-ID') : new Date().toLocaleDateString('id-ID');
@@ -7848,6 +8091,15 @@
 
       if (!filtered.length) {
         box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Tidak ada siswa yang cocok dengan filter kelas/pencarian.</div>`;
+        return;
+      }
+
+      if (!access.allowed) {
+        box.innerHTML = `<div class="p-6 text-center space-y-2 bg-slate-50/70">
+          <div class="text-2xl">🔒</div>
+          <p class="font-extrabold text-slate-800 text-xs sm:text-sm">Daftar Hadir Siswa/Santri Terkunci</p>
+          <p class="text-[11.5px] text-slate-500 max-w-md mx-auto">${escapeHtml(access.reason)}</p>
+        </div>`;
         return;
       }
 
@@ -7882,6 +8134,8 @@
     function recordGuruStudentAttendance(nis, statusLabel = 'Hadir') {
       if (!loggedGuruCode) return;
       const teacher = appState.teachers.find(t => t.code.toUpperCase() === loggedGuruCode.toUpperCase());
+      const access = checkGuruAttendanceAccess(teacher, null);
+      if (!access.allowed) { playBeep(false); showToast(access.reason, 'warning'); return; }
       const student = appState.students.find(s => s.nis === String(nis || '').trim());
       if (!teacher || !student) { playBeep(false); showToast(`NIS "${nis}" tidak terdaftar!`, 'error'); return; }
 
@@ -7919,6 +8173,8 @@
       if (!loggedGuruCode) return;
       const teacher = appState.teachers.find(t => t.code.toUpperCase() === loggedGuruCode.toUpperCase());
       if (!teacher) return;
+      const access = checkGuruAttendanceAccess(teacher, null);
+      if (!access.allowed) { playBeep(false); showToast(access.reason, 'warning'); return; }
       const filtered = getFilteredStudentsForGuru(teacher);
       const jenjangAktif = document.getElementById('guru-filter-jenjang')?.value || 'all';
       const sessionKelas = (document.getElementById('guru-session-kelas')?.value || '').trim();
@@ -8202,6 +8458,11 @@
     // Camera Scanner
     async function toggleCameraScanner(target) {
       if (activeQrScanner && activeQrTarget === target) { await stopCameraScanner(); return; }
+      if (target === 'guru' && loggedGuruCode) {
+        const teacher = appState.teachers.find(t => String(t.code).toUpperCase() === String(loggedGuruCode).toUpperCase());
+        const access = checkGuruAttendanceAccess(teacher, null);
+        if (!access.allowed) { showToast(access.reason, 'warning'); return; }
+      }
       await stopCameraScanner();
       const camBox = document.getElementById(`cam-box-${target}`);
       const errBox = document.getElementById(`cam-err-${target}`);
@@ -9845,6 +10106,13 @@
       s.presensiGpsLat = (document.getElementById('cfg-gps-lat')?.value || '').trim();
       s.presensiGpsLng = (document.getElementById('cfg-gps-lng')?.value || '').trim();
       s.presensiGpsRadius = Math.max(0, Number(document.getElementById('cfg-gps-radius')?.value || 0));
+      s.requireCheckInBeforeAbsen = Boolean(document.getElementById('cfg-lock-require-checkin')?.checked);
+      s.lockAbsenByTimeWindow = Boolean(document.getElementById('cfg-lock-time-window')?.checked);
+      s.absenGraceMinutes = Math.max(0, Number(document.getElementById('cfg-absen-grace')?.value || 60));
+      s.sekolahOpenStart = document.getElementById('cfg-sekolah-open-start')?.value || '06:30';
+      s.sekolahOpenEnd = document.getElementById('cfg-sekolah-open-end')?.value || '16:00';
+      s.pondokOpenStart = document.getElementById('cfg-pondok-open-start')?.value || '17:30';
+      s.pondokOpenEnd = document.getElementById('cfg-pondok-open-end')?.value || '22:30';
       s.qrisMerchant = document.getElementById('cfg-qris-merchant').value.trim() || s.pesantrenName;
       s.bankName = document.getElementById('cfg-bank-name').value.trim();
       s.bankAccount = document.getElementById('cfg-bank-account').value.trim();
@@ -10885,7 +11153,12 @@
       const p = type => parts.find(x => x.type === type)?.value || '';
       return `${p('year')}-${p('month')}-${p('day')}`;
     };
-    const presensiNowTime = () => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(new Date());
+    const presensiNowTime = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).formatToParts(new Date());
+      const h = (parts.find(x => x.type === 'hour')?.value || '00').replace(/^24$/, '00');
+      const m = parts.find(x => x.type === 'minute')?.value || '00';
+      return `${h}:${m}`;
+    };
 
     function getGuruDailyAttendance() {
       return (appState.teacherAttendanceLogs || []).find(x => x.date === presensiToday() && String(x.teacherCode).toUpperCase() === String(loggedGuruCode || '').toUpperCase());
@@ -11075,6 +11348,10 @@
       renderGuruLessonAttendance();
       renderAdminTeacherAttendanceTable();
       renderTeacherHonorPanel();
+      if (teacher) {
+        renderGuruSchedules(teacher);
+        renderGuruStudentChecklist();
+      }
       showToast(action === 'checkin'
         ? `Check-in dicatat pukul ${now} (${log.status}${log.distanceMeters !== undefined ? ', ' + log.distanceMeters + ' m' : ''}).`
         : `Check-out dicatat pukul ${now}.`);
@@ -11108,6 +11385,10 @@
       renderGuruLessonAttendance();
       renderAdminTeacherAttendanceTable();
       renderTeacherHonorPanel();
+      if (teacher) {
+        renderGuruSchedules(teacher);
+        renderGuruStudentChecklist();
+      }
       showToast(`Status ${kind} hari ini telah dilaporkan ke Pengurus.`);
     }
 
